@@ -99,6 +99,12 @@ class NearLine:
 		pin = Button.new()
 		pin.name = "Pin"
 		pin.flat = true
+		# Nothing of a button's own drawn round it: the theme's focus box stood out dark behind
+		# the pin, which says it has the cursor itself, see [method _draw_pin].
+		for look: StringName in [
+			&"normal", &"hover", &"pressed", &"disabled", &"focus", &"hover_pressed"
+		]:
+			pin.add_theme_stylebox_override(look, StyleBoxEmpty.new())
 		pin.focus_mode = Control.FOCUS_ALL
 		pin.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pin.custom_minimum_size = Vector2.ONE * LoyaltySlipPage.PIN_SIDE

@@ -402,6 +402,9 @@ func test_a_pad_reaches_the_slips_pins() -> void:
 	await _runner.simulate_frames(4, 17)
 	var pins := page.pins()
 	assert_int(pins.size()).is_equal(2)
+	# Marked by its own drawing, with no box of a button's round it.
+	for look: StringName in [&"focus", &"hover", &"pressed", &"normal"]:
+		assert_bool(pins[0].get_theme_stylebox(look) is StyleBoxEmpty).is_true()
 	var foot := get_viewport().gui_get_focus_owner()
 	assert_bool(foot in [screen._rematch, screen._lobby, screen._quit]).is_true()
 	var up := InputEventAction.new()
