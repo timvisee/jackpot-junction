@@ -250,7 +250,9 @@ static func draw(rng: RandomNumberGenerator) -> PackedByteArray:
 func _ready() -> void:
 	add_to_group(GROUP)
 	collision_layer = Layers.TRIGGER
-	collision_mask = Layers.KART | Layers.PROTECTED
+	# Puppets too: every kart on a client is one, its own as well, and a client shows a kart why
+	# the machine turns it away as the host does, GAME.md 10.3. Pulling stays the host's.
+	collision_mask = Layers.KART | Layers.PROTECTED | Layers.PUPPET
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(PLATE.x * 0.85, 1.0, PLATE.y * 0.85)
@@ -306,7 +308,7 @@ func _physics_process(delta: float) -> void:
 	var on: Dictionary[int, bool] = {}
 	for body: Node3D in get_overlapping_bodies():
 		var kart := body as Kart
-		if kart == null or not kart.alive or kart.falling or kart.is_decoy():
+		if kart == null or not kart.alive or kart.falling or kart.is_decoy() or not _ours(kart):
 			continue
 		on[kart.slot] = true
 		if is_spinning():
@@ -320,6 +322,13 @@ func _physics_process(delta: float) -> void:
 		if not on.has(slot):
 			_turned.erase(slot)
 	_on = on
+
+
+## Whether [param kart] is of the match this machine is in. A host match and a puppet match can
+## share a scene tree and its physics, in tests and in a future split screen: without this a host's
+## machine would pull for a kart of the client's room standing on it.
+func _ours(kart: Kart) -> bool:
+	return _match == null or _match.is_ancestor_of(kart)
 
 
 ## [param kart] drove onto the machine and may not pull: the edge goes gray, and a kart with the

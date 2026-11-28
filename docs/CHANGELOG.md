@@ -36,6 +36,8 @@ below, and hands the notes to the release workflow.
   and its shadow fades out smoothly instead of in bands with a hard outer edge.
 - **Slot machines show their reels again.** The seven, cherries, bell, BAR, lemon and chip are back
   on the slot machines' reels, which were blank since 0.25.0, as was the touch settings button.
+- **Slot machines answer everybody online.** In an online game, a slot machine you drive onto and
+  may not pull turns its edge gray and shows the clock of your wait when you are not the host too.
 
 ## [0.25.1] - 2026-11-28
 

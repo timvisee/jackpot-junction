@@ -267,3 +267,83 @@ func test_a_pull_is_void_when_its_bettor_is_taken_out() -> void:
 	assert_bool(pad.is_spinning()).is_false()
 	await _runner.simulate_frames(110, 17)
 	assert_int(_paid.size()).is_equal(0)
+
+
+## A client's machines, GAME.md 10.3: it pulls nothing itself, the host pulls for its kart and its
+## reels spin with the host's, and it shows its own kart, on the puppet layer as every kart on a
+## client is, why a machine turns it away, as the host does. The client has a room of its own, in a
+## world of its own, as it would on a machine of its own.
+func test_a_client_sees_its_kart_pull_and_be_turned_away() -> void:
+	var host := _start_match(CROSSFIRE)
+	await _runner.simulate_frames(20, 17)
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.own_world_3d = true
+	add_child(screen)
+	var client: Match = auto_free(MATCH_SCENE.instantiate())
+	client.rules = host.rules.duplicate()
+	client.arena_layout = CROSSFIRE
+	client.with_hud = false
+	screen.add_child(client)
+	client.start_puppet()
+	client.set_local_slot(0)
+	var host_pad := host.arena.get_node("SlotPad0") as SlotPad
+	var pad := client.arena.get_node("SlotPad0") as SlotPad
+	var kart := host.kart_of(0)
+	var sync := func(frames: int) -> void:
+		for i: int in frames:
+			client.apply_snapshot(host.build_snapshot())
+			await _runner.simulate_frames(1, 17)
+	await sync.call(4)
+	kart.global_position = host_pad.global_position
+	await sync.call(6)
+	var seen := client.kart_of(0)
+	assert_object(seen).is_not_null()
+	assert_int(seen.collision_layer).is_equal(Layers.PUPPET)
+	assert_float(seen.global_position.distance_to(pad.global_position)).is_less(0.5)
+	# Too few chips: turned away on the client too.
+	assert_int(_spun.size()).is_equal(0)
+	var gray := pad._away
+	assert_float(gray).override_failure_message("not turned away on the client").is_greater(0.0)
+	assert_that(pad._rim.albedo_color).is_not_equal(Palette.CHIP_GOLD)
+	kart.pot.add_coins(40)
+	await sync.call(4)
+	assert_int(_spun.size()).is_equal(1)
+	assert_bool(pad.is_spinning()).is_true()
+	assert_int(pad.bettor()).is_equal(0)
+	await sync.call(110)
+	assert_int(_paid.size()).is_equal(1)
+	assert_bool(pad.is_spinning()).is_false()
+	# Off and on again while resting: the client shows its kart the wait.
+	kart.global_position = Vector3.ZERO
+	await sync.call(6)
+	kart.global_position = host_pad.global_position
+	await sync.call(6)
+	assert_int(_spun.size()).is_equal(1)
+	assert_int(pad._waiting).is_equal(0)
+	assert_bool(pad._dial.visible).override_failure_message("no wait shown on the client").is_true()
+
+
+## A machine pulls for the karts of its own match alone: a kart of a client's room, which shares
+## the scene tree and its physics with the host's in these tests, standing on a host's machine with
+## the chips is no bettor of the host's.
+func test_a_machine_pulls_for_its_own_match_alone() -> void:
+	var host := _start_match(CROSSFIRE)
+	await _runner.simulate_frames(20, 17)
+	var client: Match = auto_free(MATCH_SCENE.instantiate())
+	client.rules = host.rules.duplicate()
+	client.arena_layout = CROSSFIRE
+	client.with_hud = false
+	add_child(client)
+	client.start_puppet()
+	client.apply_snapshot(host.build_snapshot())
+	await _runner.simulate_frames(2, 17)
+	var pad := host.arena.get_node("SlotPad0") as SlotPad
+	var stranger := client.kart_of(1)
+	stranger.pot.add_coins(40)
+	stranger.global_position = pad.global_position
+	stranger._puppet_target = pad.global_position
+	await _runner.simulate_frames(6, 17)
+	assert_float(stranger.global_position.distance_to(pad.global_position)).is_less(0.5)
+	assert_int(_spun.size()).is_equal(0)
+	assert_bool(pad.is_spinning()).is_false()
+	assert_int(stranger.pot.coins).is_equal(40)
