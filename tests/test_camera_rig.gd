@@ -458,3 +458,28 @@ func test_the_fixed_camera_still_comes_in_at_the_start() -> void:
 		rig._process(0.05)
 	assert_float(rig._distance).is_less(opening)
 	assert_float(rig._distance).is_equal_approx(rig._fixed_distance, 0.01)
+
+
+## Down for good, in sudden death where nobody comes back, a kart driven here is let go: the camera
+## stops waiting on it and frames the karts still in play, as for a screen only watching, rather
+## than staying on the spot it went down; down while the map is played, it is waited for.
+func test_a_kart_down_for_good_is_let_go() -> void:
+	var rules: MatchRules = load("res://data/match/default.tres").duplicate()
+	rules.countdown = 0.1
+	var match_node: Match = auto_free(load("res://scenes/match/match.tscn").instantiate())
+	match_node.rules = rules
+	match_node.with_hud = false
+	match_node.offer_size = 0
+	var runner := scene_runner(match_node)
+	match_node.start([PlayerInput.new(DeviceInput.ANY, -1), KartInput.new()] as Array[KartInput], 5)
+	await runner.simulate_frames(12, 17)
+	var rig := match_node.camera_rig
+	var mine := match_node.kart_of(0)
+	assert_array(rig._driven()).contains_exactly([mine])
+	mine.alive = false
+	assert_array(rig._driven()).contains_exactly([mine])
+	assert_bool(rig._settled()).is_false()
+	match_node.state = Match.State.OVERTIME
+	assert_array(rig._driven()).is_empty()
+	mine.alive = true
+	assert_array(rig._driven()).contains_exactly([mine])

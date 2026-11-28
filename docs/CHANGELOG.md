@@ -24,6 +24,8 @@ below, and hands the notes to the release workflow.
 
 ### Fixed
 
+- **The camera moves on when you're out.** Knocked out in overtime, where nobody comes back, the
+  camera follows the karts still playing instead of staying where you went down.
 - **Smooth signs over a moving kart.** The item's button beside a kart, the marker over it and the
   ring under it glide with the kart instead of stepping along behind it.
 - **Your license from Manage players when you're alone.** Once everybody else had left an online

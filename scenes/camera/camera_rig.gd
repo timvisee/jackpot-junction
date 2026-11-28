@@ -496,7 +496,30 @@ func _alive_targets() -> Array[Node3D]:
 	if not _framed:
 		return all
 	var way := ViewChoices.follows(ViewChoices.screen_now())
-	return _framing.pick(all, _valid(listener_targets), way, _arena_size)
+	return _framing.pick(all, _driven(), way, _arena_size)
+
+
+## The karts driven here that the camera keeps to, see [member listener_targets]: not one down for
+## good, in sudden death where nobody comes back, see [method _comes_back]. With none left the
+## camera frames the field as it does for a screen only watching, rather than staying on the spot
+## the kart went down on.
+func _driven() -> Array[Node3D]:
+	var driven: Array[Node3D] = []
+	for target: Node3D in _valid(listener_targets):
+		var kart := target as Kart
+		if kart == null or kart.alive or _comes_back(kart):
+			driven.append(target)
+	return driven
+
+
+## Whether [param kart], down, comes back: not in overtime's sudden death, nor in a showdown while
+## it is played, where nobody does, see [method Match._step_respawns].
+static func _comes_back(kart: Kart) -> bool:
+	var match_node := LooseThings.match_of(kart)
+	if match_node == null:
+		return true
+	var sudden := match_node.state == Match.State.OVERTIME
+	return not sudden and not (match_node.rules.showdown() and match_node.is_running())
 
 
 static func _valid(list: Array[Node3D]) -> Array[Node3D]:
@@ -524,7 +547,7 @@ func _target_pan() -> Vector3:
 		_pan_wanted = Vector3.ZERO
 		return Vector3.ZERO
 	_ahead = _aheads()
-	var aimed := _framing.aim_places(alive, _spots.placed, _valid(listener_targets))
+	var aimed := _framing.aim_places(alive, _spots.placed, _driven())
 	var offset := (FramedKarts.box(aimed).get_center() - _center) * pan_weight
 	offset.y = 0.0
 	_led = _lead(_center + offset)
@@ -592,7 +615,7 @@ func _mine(room: float) -> Array[Vector3]:
 func _settled() -> bool:
 	if not _spots.settled(_clock):
 		return false
-	for target: Node3D in _valid(listener_targets):
+	for target: Node3D in _driven():
 		var kart := target as Kart
 		if kart != null and not kart.alive:
 			return false
@@ -753,7 +776,7 @@ func _target_framing() -> Vector2:
 	var rooms := ClearView.rooms(alive)
 	# The floor above and below balanced over what it aims at, see [method FramedKarts.aim_places],
 	# never so far off that a kart driven here leaves the screen.
-	var here := _valid(listener_targets)
+	var here := _driven()
 	var aimed := _framed_corners(_framing.aim_places(alive, _spots.placed, here), _led)
 	var lift := Vector2(0.0, _aim_lift(aimed, at, far))
 	lift = KeptInView.slide(_in_view(kept, at), _fit_view(), minf(far, _distance), lift)

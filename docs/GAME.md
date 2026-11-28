@@ -4433,7 +4433,10 @@ where it used to take a quarter, which was a jolt. A field already well inside t
 closest shot is held at the closest shot, not a little behind it. Nor does it come
 in while a kart is still gliding into the shot, below: that field is about to need
 more room, not less, and a player whose kart comes back across the room should not
-find the camera coming in away from it.
+find the camera coming in away from it. A kart driven here that is down for good,
+in overtime's sudden death or a showdown being played, where nobody comes back, is
+no longer waited on: the camera frames the karts still in play, as it does for a
+screen only watching, rather than staying on the spot it went down.
 
 The aim is held the same way. The middle of the box the karts are in moves whenever
 any of them does, and the camera drifted after it the whole time, a picture never
