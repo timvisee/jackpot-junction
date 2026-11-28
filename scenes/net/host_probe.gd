@@ -5,7 +5,8 @@ extends RefCounted
 ## a word said over it. For a game handed to a new host off Steam, see [HostHandover]: the others
 ## wait to hear the new host's game is up before they knock at it, which takes the new host the
 ## moment its room is built. [method poll] it every frame until it has [member reached] the game, or
-## [member failed] to: nobody answering in the few seconds a connection is given.
+## [member failed] to: nobody answering in the few seconds a connection is given, or in as many
+## milliseconds as it is given, its patience.
 
 ## Whether the connection was made, and whether it could not be.
 var reached := false
@@ -16,7 +17,7 @@ var _host: ENetPacketPeer
 var _made := false
 
 
-func _init(address: String, port: int) -> void:
+func _init(address: String, port: int, patience := NetLine.CONNECT_TIMEOUT_MAX) -> void:
 	_connection = ENetConnection.new()
 	if address.is_empty() or _connection.create_host(1) != OK:
 		_fail()
@@ -27,7 +28,7 @@ func _init(address: String, port: int) -> void:
 	if _host == null:
 		_fail()
 		return
-	NetLine.trying(_host)
+	_host.set_timeout(NetLine.TIMEOUT_LIMIT, mini(NetLine.CONNECT_TIMEOUT_MIN, patience), patience)
 
 
 ## Whatever the network has said since, heard: the connection made, or given up on.

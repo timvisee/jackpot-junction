@@ -11589,13 +11589,16 @@ longest first, each at the address the host reaches them at and the karts their 
 map carried over keeps their own for them; the port it hosts on; and the same match and door, the
 password with it, which only its players are told (`HostControls.succession_line`). As the connection to the host goes, the first in line hosts the
 game afresh on that port, as above. Everybody else asks at their address once a second until a game
-answers there (`HostProbe`), and follows them in with the game's password, sat in their own kart
-again by the player they were. With nobody answering in 10 s, the next in line takes it on instead,
-and so on down the line; somebody watching is never in it. With nobody left in it, Play Online says
+answers there, each asking given a second to be answered (`HostProbe`), where left to itself the
+connection asked ever more seldom, and follows them in with the game's password, sat in their own
+kart again by the player they were. With nobody answering in 10 s, the next in line takes it on
+instead, and so on down the line; somebody watching is never in it. With nobody left in it, Play
+Online says
 "Nobody could take the game on, so it is over." A host that hung up is heard to: it knocks twice a
 second, and the connection going within 2 s of a knock is the host going (`NetPing.heard_lately`).
 One gone quiet instead, its machine gone or this one's connection, is asked after at its own
-address first, which takes a few seconds: still answering, it was this machine's connection that
+address first, given 2 s to answer, which a host still there does well within, and about 3.5 s in
+all when nobody does, where it took 7.5 s: still answering, it was this machine's connection that
 went, and Play Online says "The connection to the game was lost". Over the internet the new host
 has to be reached at their address as the old one was, a forwarded port; a player nobody reaches
 ends up hosting a game of their own.

@@ -50,6 +50,8 @@ below, and hands the notes to the release workflow.
 - **A Steam game goes to its next host in seconds.** A Steam game whose host was lost without
   handing it on goes straight to the player the host named next, rather than waiting the twenty
   seconds and more Steam takes to notice the host is gone.
+- **Quicker handovers off Steam.** A game on the local network whose host was lost finds out
+  sooner whether the host is really gone, and finds the next host sooner once their game is up.
 
 ## [0.25.1] - 2026-11-28
 

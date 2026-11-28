@@ -47,9 +47,14 @@ const GIVE_UP_AFTER := 45.0
 ## [method _look_at_the_lobby].
 const LOOK_EVERY := 0.5
 ## Off Steam: how long the one in line has to have their game up before the next in line takes it
-## on, in seconds, and how often they are asked whether it is up yet.
+## on, in seconds, and how often they are asked whether it is up yet; and how long each asking
+## waits for an answer, in milliseconds, see [HostProbe]: at the one in line, a second, then asked
+## again, as ENet left to itself asks less and less often; and at the host who went quiet, see
+## [method _ask_old_host], two, which on a line that still works it answers well within.
 const STAGE := 10.0
 const ASK_EVERY := 1.0
+const ASK_FOR := 1000
+const ASK_OLD_FOR := 2000
 ## At Make host: how long the host stays after telling everybody that its players play on and,
 ## off Steam, the new order, in seconds, for it to reach them before the connection goes, which
 ## drops whatever has not.
@@ -502,7 +507,7 @@ func _step_line(delta: float) -> void:
 	_stage_left -= delta
 	_ask_left -= delta
 	if _probe == null or (_probe.failed and _ask_left <= 0.0):
-		_probe = HostProbe.new(str(next.get("address", "")), _port)
+		_probe = HostProbe.new(str(next.get("address", "")), _port, ASK_FOR)
 		_ask_left = ASK_EVERY
 	_probe.poll()
 	if _probe.reached:
@@ -519,7 +524,7 @@ func _step_line(delta: float) -> void:
 ## host, and this machine is out of it; nobody answering, the game goes down the line.
 func _ask_old_host() -> void:
 	if _probe == null:
-		_probe = HostProbe.new(_old_address, _old_port)
+		_probe = HostProbe.new(_old_address, _old_port, ASK_OLD_FOR)
 	_probe.poll()
 	if _probe.reached:
 		give_up(tr(LOST))
