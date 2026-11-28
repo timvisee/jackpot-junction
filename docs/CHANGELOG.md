@@ -24,6 +24,8 @@ below, and hands the notes to the release workflow.
 
 ### Fixed
 
+- **Your license from Manage players when you're alone.** Once everybody else had left an online
+  game, License in Manage players did nothing; it holds your license up again.
 - **No dark box behind the slip's pins.** The pins beside the loyalty bets on the payout slip show
   the cursor by their own glow, without the dark background behind them.
 - **Mute keeps the cursor.** Pressing Mute in Manage players leaves the cursor on it, now Unmute,

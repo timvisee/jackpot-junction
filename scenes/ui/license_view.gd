@@ -105,6 +105,9 @@ static func open_theirs(from: Control, holder: Dictionary, on_keyboard: bool) ->
 	var layer := CanvasLayer.new()
 	layer.name = "TheirLicense"
 	layer.layer = THEIRS_LAYER
+	# Held up and put away with the room stopped as well: the pause menu alone in a game online,
+	# everybody else gone, stops it, and a license under it never came up.
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	var room: Node = from.get_tree().current_scene
 	(room if room != null else from).add_child(layer)
 	var view := open(layer, on_keyboard, null, false, holder)

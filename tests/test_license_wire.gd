@@ -124,3 +124,15 @@ func test_stamps_go_in_english_and_are_said_where_shown() -> void:
 	Lang.apply(was)
 	assert_array(Array(sent)).contains_exactly(["LAP 3"])
 	assert_array(Array(said)).contains_exactly(["SCHOON BLAZOEN", "RONDE 3"])
+
+
+## Somebody's license held up with the room stopped comes up all the same: alone in a game online,
+## everybody else gone, the pause menu stops the room, and Manage players' License is under it.
+func test_a_license_comes_up_with_the_room_stopped() -> void:
+	var from: Control = auto_free(Control.new())
+	add_child(from)
+	get_tree().paused = true
+	var view := LicenseView.open_theirs(from, {"name": "Bo", "number": "K-77"}, true)
+	assert_bool(view.can_process()).is_true()
+	get_tree().paused = false
+	view.get_parent().queue_free()
