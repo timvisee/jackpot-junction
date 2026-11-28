@@ -26,6 +26,8 @@ below, and hands the notes to the release workflow.
 
 ### Fixed
 
+- **No kart marker over the payout slip.** The marker over your kart and the arrows at the screen's
+  edge go while the payout slip is up.
 - **The camera moves on when you're out.** Knocked out in overtime, where nobody comes back, the
   camera follows the karts still playing instead of staying where you went down.
 - **Smooth signs over a moving kart.** The item's button beside a kart, the marker over it and the

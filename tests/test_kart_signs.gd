@@ -126,6 +126,7 @@ func test_a_dummy_out_of_the_picture_is_pointed_at_as_a_rival() -> void:
 	assert_float(arrows[0].length).is_equal(KartPointers.ARROW_FAINT)
 
 
+## The marker over my kart only when asked for, and never over the payout slip.
 func test_the_marker_is_over_my_kart_only_when_asked_for() -> void:
 	var match_node := await _playing()
 	var pointers := match_node.hud.get_node("KartPointers") as KartPointers
@@ -140,6 +141,16 @@ func test_the_marker_is_over_my_kart_only_when_asked_for() -> void:
 	var marks := pointers._signs.filter(func(each: Dictionary) -> bool: return each.color == mine)
 	assert_int(marks.size()).is_equal(1)
 	assert_vector(marks[0].way as Vector2).is_equal(Vector2.DOWN)
+	# Not over the payout slip, the match being over.
+	var slip := match_node.hud.get_node_or_null("Results") as Control
+	if slip == null:
+		slip = auto_free(Control.new())
+		slip.name = "Results"
+		match_node.hud.add_child(slip)
+	slip.visible = true
+	pointers._process(0.0)
+	assert_array(pointers._signs).is_empty()
+	slip.visible = false
 
 
 ## The drive hint over my kart at the start is not hidden under the marker: the marker goes over it

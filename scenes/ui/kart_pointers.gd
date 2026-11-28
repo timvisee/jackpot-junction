@@ -6,7 +6,7 @@ extends Control
 ## dummies among the rivals; and, asked for in Accessibility, a marker over each kart driven here.
 ## A camera that keeps only some karts in the picture, see [FramedKarts], leaves the rest to these,
 ## and one that keeps them all still has a kart come back out past the edge for a moment, see
-## [FramedSpots].
+## [FramedSpots]. None over the payout slip.
 ##
 ## Drawn in a handful of triangles, again only on a frame with any to draw, GAME.md 10.7.
 
@@ -50,10 +50,17 @@ func _process(_delta: float) -> void:
 	_signs.clear()
 	var match_node := hud.match_node
 	var rig := match_node.camera_rig if match_node != null else null
-	if rig != null and rig.camera != null and not hud.dismissed and hud.visible:
+	if rig != null and rig.camera != null and not hud.dismissed and hud.visible and not _slip_up():
 		_place(match_node, rig)
 	if had or not _signs.is_empty():
 		queue_redraw()
+
+
+## Whether the payout slip is up, see [ResultsScreen]: neither a marker nor an arrow is drawn over
+## it, the match being over.
+func _slip_up() -> bool:
+	var slip := hud.get_node_or_null("Results") as Control
+	return slip != null and slip.visible
 
 
 ## [member _signs] for every kart of [param match_node] seen by [param rig].
