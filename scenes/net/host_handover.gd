@@ -188,20 +188,15 @@ func is_handing_over() -> bool:
 
 ## The connection to the host of the game [param session] plays in has gone, GAME.md 10.8: the
 ## game handed to its next host, the session closed, a Steam game's lobby kept, and the dialog up.
-## Says whether it took it on: at a client of a Steam game's lobby, or of a game hosted at a
-## player's machine that said who hosts after it.
+## Says whether it took it on, see [method would_take].
 func take(session: NetSession) -> bool:
-	if session == null or session.is_host or _kind != Kind.NONE:
+	if not would_take(session):
 		return false
 	var config := Game.pending_config
-	if Store.on() and Store.steam.lobbies.id != 0 and not Store.steam.lobbies.hosting:
+	if _in_a_lobby():
 		_take_steam(session, config)
-	elif not session.host_controls.succession.is_empty():
-		if config != null and not config.server.is_empty():
-			return false
-		_take_line(session, config)
 	else:
-		return false
+		_take_line(session, config)
 	_watching = session.watching
 	# Taken before the session closes and the room with it, in case this machine hosts next.
 	_resume = MatchResume.capture(session)
@@ -209,6 +204,25 @@ func take(session: NetSession) -> bool:
 	_open(tr("%s left") % _left_name)
 	Net.close.call_deferred()
 	return true
+
+
+## Whether the game [param session] plays in would be handed to its next host were the connection
+## to its host to go now, GAME.md 10.8: at a client of a Steam game's lobby, or of a game hosted at
+## a player's machine that said who hosts after it, not at a dedicated server's.
+func would_take(session: NetSession) -> bool:
+	if session == null or session.is_host or _kind != Kind.NONE:
+		return false
+	if _in_a_lobby():
+		return true
+	var config := Game.pending_config
+	if config != null and not config.server.is_empty():
+		return false
+	return not session.host_controls.succession.is_empty()
+
+
+## Whether this machine plays in a Steam game's lobby it does not host.
+static func _in_a_lobby() -> bool:
+	return Store.on() and Store.steam.lobbies.id != 0 and not Store.steam.lobbies.hosting
 
 
 func _take_steam(session: NetSession, config: MatchConfig) -> void:

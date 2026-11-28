@@ -84,6 +84,15 @@ func hand_over(going: NetSession) -> bool:
 	return handover != null and bool(handover.call(&"take", going))
 
 
+## Whether the game [param session] plays in would be handed to the next host, at a client, were
+## the connection to its host to go now, see [method hand_over].
+func can_hand_over(session: NetSession) -> bool:
+	var handover := get_tree().get_first_node_in_group(&"host_handover")
+	if handover == null or not handover.has_method(&"would_take"):
+		return false
+	return bool(handover.call(&"would_take", session))
+
+
 ## Whether this machine is talking to anybody.
 func online() -> bool:
 	return session != null

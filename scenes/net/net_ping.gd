@@ -22,6 +22,11 @@ const MOST := 60000.0
 ## [method heard_lately]: a few knocks' worth, well short of the wait before a connection gone quiet
 ## is let go of, see [constant NetLine.TIMEOUT_MIN].
 const LATELY := 2.0
+## Seconds of no knock after which a client takes its host for gone, see [method _listen]: six
+## knocks missed in a row, which a line that still works does not lose; and the most one frame
+## counts towards it, so a frame this machine itself took long over is not counted as the host's.
+const GONE_AFTER := 3.0
+const FRAME_MOST := 0.25
 
 ## Each client's round trip in milliseconds, settled over the last few answers.
 var _round_trips: Dictionary[int, float] = {}
@@ -29,8 +34,11 @@ var _round_trips: Dictionary[int, float] = {}
 var _waiting: Dictionary[int, int] = {}
 var _next := 0.0
 ## At a client: when the host last knocked, in milliseconds since the game started, see
-## [method heard_lately].
+## [method heard_lately]; how long it has not knocked since, in this machine's frames, and whether
+## it was taken for gone, see [method _listen].
 var _heard := 0
+var _quiet := 0.0
+var _gone := false
 
 
 func _ready() -> void:
@@ -39,7 +47,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var session := get_parent() as NetSession
-	if session == null or not session.is_host or multiplayer.multiplayer_peer == null:
+	if session == null or multiplayer.multiplayer_peer == null:
+		return
+	if not session.is_host:
+		_listen(session, delta)
 		return
 	_next -= delta
 	if _next > 0.0:
@@ -86,6 +97,23 @@ func heard_lately() -> bool:
 	return _heard > 0 and Time.get_ticks_msec() - _heard <= int(LATELY * 1000.0)
 
 
+## At a client, the host's knocks listened for, GAME.md 10.8: none for [constant GONE_AFTER] seconds
+## and the host is taken for gone, crashed, killed or cut off, and the connection to it is put down
+## as though it had hung up, for the game to be handed to its next host at once. Left to itself the
+## connection only gives up on a host gone quiet after several seconds more, on Steam twenty and
+## more, all of them spent driving on in a room nobody runs. Only in a game that would be handed
+## over, see [method Net.can_hand_over]: one whose host is a dedicated server keeps the patience of
+## its connection, as the game is over for this machine once that goes.
+func _listen(session: NetSession, delta: float) -> void:
+	if _heard == 0 or _gone:
+		return
+	_quiet += minf(delta, FRAME_MOST)
+	if _quiet < GONE_AFTER or not Net.can_hand_over(session):
+		return
+	_gone = true
+	multiplayer.multiplayer_peer.close()
+
+
 func _forget(peer: int) -> void:
 	_round_trips.erase(peer)
 	_waiting.erase(peer)
@@ -94,6 +122,7 @@ func _forget(peer: int) -> void:
 @rpc("authority", "call_remote", "unreliable")
 func _knock(sent: int) -> void:
 	_heard = Time.get_ticks_msec()
+	_quiet = 0.0
 	_answer.rpc_id(1, sent)
 
 

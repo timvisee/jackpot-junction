@@ -10,8 +10,8 @@ extends "res://tools/multiplayer_driver.gd"
 ## by Make host instead, from the lobby or with --in-a-map during the map, and follows them in with
 ## the first, back in its own kart with its score in a map. With --killed, and --in-a-map, the
 ## host's process is killed during the map, as a crash goes, saying nothing to anybody: the others
-## find it gone once its line goes quiet, and the game is handed down the line they were told
-## before, each back in its own kart by its secret. Started by tools/multiplayer_check.gd with
+## find it gone a few seconds after its knocks stop, and the game is handed down the line they were
+## told before, each back in its own kart by its secret. Started by tools/multiplayer_check.gd with
 ## --handover, and says what it saw the way tools/multiplayer_driver.gd does, a line starting
 ## MPCHECK for every step.
 ##
@@ -25,9 +25,10 @@ const MAP := &"lucky_crossing"
 const MINUTES := 3
 ## What the old host has banked as it makes another host during a map, to find again.
 const BANKED := 345
-## How long the others may take to find a killed host gone, as its line goes quiet, see [NetLine],
-## and to ask after it at its address before going down the line, see [HostHandover], in seconds.
-const FOUND_GONE := 60.0
+## How long the others may take to find a killed host gone, as its knocks stop, see [NetPing], and
+## to ask after it at its address before going down the line, see [HostHandover], in seconds: a
+## few times what it takes, which was a minute while they waited for the line to give up.
+const FOUND_GONE := 30.0
 
 var _in_a_map := false
 var _made := false

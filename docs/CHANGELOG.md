@@ -44,6 +44,9 @@ below, and hands the notes to the release workflow.
   on the slot machines' reels, which were blank since 0.25.0, as was the touch settings button.
 - **Slot machines answer everybody online.** In an online game, a slot machine you drive onto and
   may not pull turns its edge gray and shows the clock of your wait when you are not the host too.
+- **Everybody stops at once when the host is lost.** When the host's game crashes or its connection
+  drops, everybody else gets the handover's dialog within three seconds, where on Steam they drove
+  on for twenty seconds or so first.
 
 ## [0.25.1] - 2026-11-28
 

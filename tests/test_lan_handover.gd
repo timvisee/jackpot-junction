@@ -325,6 +325,49 @@ func test_following_down_the_line() -> void:
 	assert_array(_gave_up).has_size(1)
 
 
+## A host whose knocks stop, its connection still standing as a hung game's or a cut-off machine's
+## does for a while: found gone a few seconds later, the connection put down and the game handed
+## over, the dialog up, rather than played on until the connection gives up. Here the old host is
+## still there when asked after, so it was this machine's connection. A long frame here is not
+## counted as the host's silence; and at a dedicated server's game, whose host is the server and
+## which is never handed over, the connection keeps its own patience.
+func test_a_host_gone_quiet_is_found_gone() -> void:
+	var host := _a_host()
+	Game.pending_config = MatchConfig.new()
+	Game.pending_config.port = port
+	var client: NetSession = await _a_client()
+	await _until(func() -> bool: return not client.host_controls.succession.is_empty(), 4000)
+	Game.pending_config.online = "join"
+	Game.pending_config.address = "127.0.0.1"
+	Game.pending_config.server = "a server"
+	var stopped := NetPing.GONE_AFTER * 1000.0 + 600.0
+	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
+	await await_millis(roundi(stopped))
+	assert_int(client.multiplayer.multiplayer_peer.get_connection_status()).is_equal(
+		MultiplayerPeer.CONNECTION_CONNECTED
+	)
+	assert_bool(_handover.is_handing_over()).is_false()
+	host.ping.process_mode = Node.PROCESS_MODE_INHERIT
+	await _until(func() -> bool: return client.ping.heard_lately(), 2000)
+	client.ping._listen(client, 10.0)
+	assert_float(client.ping._quiet).is_less(NetPing.GONE_AFTER)
+	Game.pending_config.server = ""
+	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
+	var since := Time.get_ticks_msec()
+	var taken := func() -> bool: return _handover.is_handing_over() or not _gave_up.is_empty()
+	await _until(taken, roundi(stopped))
+	assert_bool(taken.call()).is_true()
+	var took := Time.get_ticks_msec() - since
+	assert_int(took).is_between(roundi(NetPing.GONE_AFTER * 1000.0) - 300, roundi(stopped))
+	assert_int(client.multiplayer.multiplayer_peer.get_connection_status()).is_equal(
+		MultiplayerPeer.CONNECTION_DISCONNECTED
+	)
+	# The old host asked after, which answers at once on this machine.
+	await _until(func() -> bool: return not _gave_up.is_empty(), 6000)
+	assert_array(_gave_up).contains_exactly([HostHandover.LOST])
+	host.free()
+
+
 ## The host gone quiet, not heard from as the connection went: asked after at its own address
 ## first. A game still answering there means it was this machine's connection that went, and it is
 ## out of the game; nobody answering, the game goes down the line, this machine first in it.

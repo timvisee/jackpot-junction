@@ -11522,9 +11522,17 @@ a bot's kart, as anybody joining is. One of several players at a machine just go
 **A host who goes.** The game carries on at a new host, the map being played included, on Steam
 and off it, though never at a dedicated server, whose host is the server. Steam hands the lobby to
 another player by itself when its owner goes, to the title, for good or with a lost connection;
-off Steam the host has told everybody who comes after it. Everybody's arena stops where it stands, under a short dialog over it: the old host's
-name for its title, "Kit left", a line saying "Migrating host to Bob...", and a bar while everybody
-connects to Bob. Bob's machine then runs the match from what its own screen last showed of it,
+off Steam the host has told everybody who comes after it. A host gone without a word, its game
+crashed or hung or its machine cut off, is found gone within 3 s: it knocks on every player twice a
+second, see 10.3, and a player who hears no knock for 3 s takes it for gone and puts the connection
+down as though it had hung up, rather than driving on in a room nobody runs until the connection
+gives up, which took 5 s and more off Steam and 20 s and more on it (`NetPing`). The 3 s are
+counted in the player's own frames, a quarter of a second at most each, so a frame their own
+machine was slow over is not taken for the host's silence; and only in a game that would be handed
+over, a dedicated server's game keeping the connection's own patience. Everybody's arena stops
+where it stands, under a short dialog over it: the old host's name for its title, "Kit left", a
+line saying "Migrating host to Bob...", and a bar while everybody connects to Bob. Bob's machine
+then runs the match from what its own screen last showed of it,
 read off the match it was drawing (`MatchResume`): every slot where it was, every kart where it stood
 facing the way it faced, every banked score, kill and death, pot, held item, joker hand, life and
 the wait of a kart that was out, the clock, the bounty, the Jackpot's pile, and the chips, items and
