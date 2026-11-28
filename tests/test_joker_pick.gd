@@ -120,3 +120,36 @@ func test_the_full_hand_pick_swaps_the_new_card_in() -> void:
 	picker.show_offer(offer, kart)
 	assert_bool(picker._cross.visible).is_false()
 	assert_bool(picker._swap.visible).is_true()
+
+
+## Choosing which joker to keep as a new map starts, GAME.md 9.7, the pick shows how long is left
+## before one is kept at random: a clock off the end of its title, draining with the seconds and in
+## red for the last few; none on any other pick. A client is told how long is left by the host.
+func test_a_keep_shows_how_long_is_left() -> void:
+	var match_node := _start_match()
+	var kart := match_node.kart_of(0)
+	var picker: JokerPicker = auto_free(JokerPicker.new())
+	add_child(picker)
+	await await_idle_frame()
+	picker.size = Vector2(1920.0, 1080.0)
+	var clock := picker.get_node("KeepClock") as KeepClock
+	var plain := JokerOffer.new(kart, CATALOG.offer(match_node.rng, 3, []))
+	picker.show_offer(plain, kart)
+	clock._process(0.0)
+	assert_bool(clock.visible).is_false()
+	var keep := JokerOffer.new(kart, CATALOG.offer(match_node.rng, 2, []))
+	keep.keeping = true
+	keep.keep_left = 9.2
+	picker.show_offer(keep, kart)
+	await await_idle_frame()
+	clock._process(0.0)
+	assert_bool(clock.visible).is_true()
+	assert_float(clock._left).is_equal(9.2)
+	var title := picker._title.get_global_rect()
+	assert_float(clock.get_global_rect().position.x).is_greater(title.get_center().x)
+	keep.keep_left = 0.0
+	clock._process(0.0)
+	assert_bool(clock.visible).is_false()
+	keep.keep_left = 4.0
+	var said: Dictionary = MatchSnapshot._offer(keep)
+	assert_float(said["left"]).is_equal(4.0)

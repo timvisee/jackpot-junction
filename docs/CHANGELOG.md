@@ -13,6 +13,8 @@ below, and hands the notes to the release workflow.
 
 ### Added
 
+- **A clock on the keep pick.** Choosing which joker to keep for the next map of a Grand Prix, a
+  clock beside the question shows the seconds left before one is kept for you at random.
 - **Switch between playing and watching.** In a Steam, LAN or dedicated server game, Watch instead
   on the pause menu lets a bot drive your kart while you watch, and Play instead takes a seat again.
 

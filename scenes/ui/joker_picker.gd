@@ -287,6 +287,7 @@ func _ready() -> void:
 	# card coming in, see [method _layout]: on top so a card gliding into place never crosses it.
 	_title.z_index = 3
 	add_child(_title)
+	KeepClock.add_to(self)
 	_terms = _small_print()
 	_terms.name = "Terms"
 	add_child(_terms)

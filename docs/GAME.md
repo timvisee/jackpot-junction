@@ -9383,7 +9383,10 @@ is always chosen: on the joker pick of 3.7, as the next map starts, with the jok
 at the whistle, under "Keep which joker for this map?". Skip keeps none of them, for a player who
 would rather start the map with an empty hand. The karts are frozen on the grid and the lamps wait for everybody's pick, so the stick
 that steers moves the cursor and nothing is driving while somebody reads. Nobody is waited for
-past 15 s: a pick still open then keeps one of its jokers at random. A player with only one joker
+past 15 s: a pick still open then keeps one of its jokers at random. A clock off the end of the
+title says how long is left, a ring in foil draining with the seconds and the whole seconds in its
+middle, red for the last five (`KeepClock`); a client is told how long by the host. A player with
+only one joker
 keeps it without being asked, since a choice of one is not a choice, and every bot keeps one at
 random, having nobody to choose for it. Online a client works its own pick the way it does a
 respawn's and the host's answer is the one that counts; a seat kept for a client holds its pick

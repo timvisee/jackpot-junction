@@ -131,6 +131,7 @@ static func _offer(offer: JokerOffer) -> Dictionary:
 		"choices": ids,
 		"chosen": String(offer.chosen.id) if offer.chosen != null else "",
 		"keep": offer.keeping,
+		"left": offer.keep_left,
 	}
 
 
@@ -588,6 +589,8 @@ static func _apply_slots(match_node: Match, entries: Array) -> void:
 					if offer_data["chosen"] != ""
 					else null
 				)
+			# How long is left to choose a keep, which only the host counts down, see [KeepClock].
+			slot.offer.keep_left = float(offer_data.get("left", slot.offer.keep_left))
 		else:
 			# The host has finished with it: the card is taken, the kart is coming back, and the
 			# pick comes off the screen whoever was making it.
