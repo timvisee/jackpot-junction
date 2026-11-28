@@ -13,8 +13,9 @@ below, and hands the notes to the release workflow.
 
 ### Changed
 
-- **A smaller close look at a card.** The card the catalog holds up large takes a little less of
-  the screen, and its shadow no longer shows as a dark box round its corners.
+- **A smaller close look at a card.** On a desktop, the card the catalog holds up large takes a
+  little less of the screen; on a phone, a handheld, a TV or with a bigger UI it stays as big. Its
+  shadow no longer shows as a dark box round its corners.
 
 ## [0.25.1] - 2026-11-28
 

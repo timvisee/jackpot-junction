@@ -13,10 +13,14 @@ extends Control
 ## move meanwhile and still be holding rather than dragging, in pixels.
 const HOLD := 0.25
 const DRIFT := 12.0
-## How much of the dialog's height and width the card takes at most, the shade behind it, and how
-## long it takes to come up, growing a little into its size.
+## How much of the dialog's height and width the card takes at most, and on a small screen, a
+## phone's, a handheld's, a television's or one with the UI drawn bigger, where it takes more, see
+## [method ViewChoices.small_screen]; the shade behind it, and how long it takes to come up,
+## growing a little into its size.
 const TALL := 0.58
 const WIDE := 0.63
+const SMALL_TALL := 0.82
+const SMALL_WIDE := 0.9
 const SHADE := Color(0.0, 0.0, 0.0, 0.62)
 const RISE := 0.12
 const FROM := 0.92
@@ -123,14 +127,18 @@ func _process(delta: float) -> void:
 
 
 ## [param cell]'s card made again and held up in the middle of the dialog, as big as
-## [constant TALL] and [constant WIDE] let it, growing into its size over [constant RISE]. Drawn at
+## [constant TALL] and [constant WIDE] let it, or on a small screen [constant SMALL_TALL] and
+## [constant SMALL_WIDE], growing into its size over [constant RISE]. Drawn at
 ## its own size into a picture as many of the screen's pixels as it is shown at, so its words are
 ## set at that size, sharp, rather than drawn small and blown up, see [method DrawnTexture.of].
 func _show(cell: CatalogCell) -> void:
 	var first := shown == null
 	_put_away()
 	var full := JokerCard.SIZE
-	var fit := minf(size.y * TALL / full.y, size.x * WIDE / full.x)
+	var small := ViewChoices.small_screen(ViewChoices.screen_now())
+	var tall := SMALL_TALL if small else TALL
+	var wide := SMALL_WIDE if small else WIDE
+	var fit := minf(size.y * tall / full.y, size.x * wide / full.x)
 	# With room round it for the card's shadow, which a picture only the card's size cut square.
 	var room := Vector2.ONE * CatalogCell.PICTURE_ROOM
 	var whole := full + room * 2.0

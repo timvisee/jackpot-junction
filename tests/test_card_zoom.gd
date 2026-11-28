@@ -127,3 +127,19 @@ func test_the_mouse_held_on_a_card_holds_it_up() -> void:
 	assert_object(zoom.shown).is_not_null()
 	zoom._input(_click(at, false))
 	assert_object(zoom.shown).is_null()
+
+
+## On a small screen, or with the UI drawn bigger, the card held up takes more of the dialog.
+func test_a_card_is_held_up_bigger_on_a_small_screen() -> void:
+	var dialog := await _open()
+	var zoom := dialog.get_node("Zoom") as CardZoom
+	dialog.cell_of(&"payday").grab_focus()
+	zoom._input(_accept(true))
+	await _held()
+	var plain := zoom.shown.size.y
+	zoom._input(_accept(false))
+	Game.settings.ui_scale = 1.5
+	zoom._input(_accept(true))
+	await _held()
+	assert_float(zoom.shown.size.y).is_greater(plain * 1.3)
+	zoom._input(_accept(false))
