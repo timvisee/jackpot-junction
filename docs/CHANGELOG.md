@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+### Changed
+
+- **A smaller close look at a card.** The card the catalog holds up large takes a little less of
+  the screen, and its shadow no longer shows as a dark box round its corners.
+
 ## [0.25.1] - 2026-11-28
 
 The rooms now act on the bombs, mines and dropped chips lying in them, from magnets and belts to

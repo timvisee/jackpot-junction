@@ -68,7 +68,7 @@ func test_holding_a_on_a_card_holds_it_up_large() -> void:
 	zoom._input(_accept(true))
 	await _held()
 	assert_object(zoom.shown).is_not_null()
-	assert_float(zoom.shown.size.y).is_greater(JokerCard.SIZE.y * 2.0)
+	assert_float(zoom.shown.size.y).is_greater(JokerCard.SIZE.y * 1.5)
 	assert_bool(zoom.card is JokerCard).is_true()
 	zoom._input(_accept(false))
 	assert_object(zoom.shown).is_null()

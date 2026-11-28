@@ -6308,7 +6308,7 @@ with the kart's and the hand's in the settings, so a dialog's keys are always wh
 
 The card held up in full turns over on Enter or A alone. In the catalog, Enter, Space or A held on a
 card face up for a quarter of a second, or the mouse or a finger held down on it, holds it up large
-over the dialog, four fifths of its height, its words drawn at that size, until let go: moving the
+over the dialog, not quite three fifths of its height, its words drawn at that size, until let go: moving the
 cursor while A is held shows the card it comes to, a card face down shows nothing, and a finger
 that moves first is scrolling the cards (`CardZoom`). No hint says so; it is what holding a card to
 look at it closer does. A pad's View is the button left of its

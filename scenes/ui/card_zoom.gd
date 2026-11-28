@@ -15,8 +15,8 @@ const HOLD := 0.25
 const DRIFT := 12.0
 ## How much of the dialog's height and width the card takes at most, the shade behind it, and how
 ## long it takes to come up, growing a little into its size.
-const TALL := 0.82
-const WIDE := 0.9
+const TALL := 0.58
+const WIDE := 0.63
 const SHADE := Color(0.0, 0.0, 0.0, 0.62)
 const RISE := 0.12
 const FROM := 0.92
@@ -131,15 +131,21 @@ func _show(cell: CatalogCell) -> void:
 	_put_away()
 	var full := JokerCard.SIZE
 	var fit := minf(size.y * TALL / full.y, size.x * WIDE / full.x)
+	# With room round it for the card's shadow, which a picture only the card's size cut square.
+	var room := Vector2.ONE * CatalogCell.PICTURE_ROOM
+	var whole := full + room * 2.0
 	card = cell.make_card()
 	card.name = "Card"
+	card.position = room
+	var holder := Control.new()
+	holder.add_child(card)
 	var pixels := fit * KeptPictures.scale_of(self)
 	shown = TextureRect.new()
 	shown.name = "Shown"
 	shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shown.texture = DrawnTexture.of(self, card, Vector2i(full), Viewport.MSAA_4X, pixels)
-	shown.size = full * fit
+	shown.texture = DrawnTexture.of(self, holder, Vector2i(whole), Viewport.MSAA_4X, pixels)
+	shown.size = whole * fit
 	shown.pivot_offset = shown.size * 0.5
 	shown.position = (size - shown.size) * 0.5
 	add_child(shown)
@@ -160,7 +166,8 @@ func _put_away() -> void:
 		shown.queue_free()
 		shown = null
 	if card != null:
-		card.get_parent().queue_free()
+		# The viewport it was drawn in, the holder's parent.
+		card.get_parent().get_parent().queue_free()
 		card = null
 	_shade.visible = false
 
