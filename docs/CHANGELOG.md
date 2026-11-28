@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+### Added
+
+- **Switch between playing and watching.** In a Steam, LAN or dedicated server game, Watch instead
+  on the pause menu lets a bot drive your kart while you watch, and Play instead takes a seat again.
+
 ### Changed
 
 - **A smaller close look at a card.** On a desktop, the card the catalog holds up large takes a

@@ -257,6 +257,7 @@ func _ready() -> void:
 	_manage.visible = false
 	_players.button = _manage
 	buttons.add_child(_manage)
+	SeatSwitchButton.add_to(self, buttons)
 	# What of the title's Clubhouse can be had in a room, GAME.md 3.8, behind one button as there:
 	# the loyalty program, the catalog and the achievements, and not the Garage or the Driving
 	# School, which are rooms of their own. The Operator's is the staff's, STORY.md 8.6.

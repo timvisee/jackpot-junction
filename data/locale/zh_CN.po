@@ -2294,7 +2294,7 @@ msgstr "这里的进度不会保存。你随时可以通过标题画面的“驾
 msgid "Skip"
 msgstr "跳过"
 
-#: scenes/match/pause_menu.gd scenes/net/host_controls.gd scenes/ui/confirm_pane.gd scripts/store/steam_joins.gd
+#: scenes/match/pause_menu.gd scenes/match/seat_switch_button.gd scenes/net/host_controls.gd scenes/ui/confirm_pane.gd scripts/store/steam_joins.gd
 msgid "Stay"
 msgstr "留下"
 
@@ -2661,6 +2661,38 @@ msgstr "玩家人数已达上限"
 msgid "This game has room for %d player."
 msgid_plural "This game has room for %d players."
 msgstr[0] "本局最多容纳 %d 名玩家。"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Watch instead"
+msgstr "改为观战"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Play instead"
+msgstr "改为参赛"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Asking the host..."
+msgstr "正在询问房主……"
+
+#: scenes/match/seat_switch_button.gd
+msgid "No seat free"
+msgstr "没有空位"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Join again as a player to play"
+msgstr "请以玩家身份重新加入后参赛"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Watch instead?"
+msgstr "改为观战？"
+
+#: scenes/match/seat_switch_button.gd
+msgid "A bot drives your kart for the rest of the map. Play again from here."
+msgstr "本局剩下的时间由机器人驾驶你的卡丁车。之后可在这里重新参赛。"
+
+#: scenes/match/seat_switch_button.gd scenes/ui/game_list.gd scenes/ui/lan_page.gd
+msgid "Watch"
+msgstr "观战"
 
 #: scenes/match/showdown.gd
 msgid "watching the tie-breaker"
@@ -4824,10 +4856,6 @@ msgstr "好友"
 #: scenes/ui/game_list.gd
 msgid "Host: %s"
 msgstr "房主：%s"
-
-#: scenes/ui/game_list.gd scenes/ui/lan_page.gd
-msgid "Watch"
-msgstr "观战"
 
 #: scenes/ui/game_list.gd
 msgid "Watch without a kart"

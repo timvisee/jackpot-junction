@@ -2313,7 +2313,7 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: scenes/match/pause_menu.gd scenes/net/host_controls.gd scenes/ui/confirm_pane.gd scripts/store/steam_joins.gd
+#: scenes/match/pause_menu.gd scenes/match/seat_switch_button.gd scenes/net/host_controls.gd scenes/ui/confirm_pane.gd scripts/store/steam_joins.gd
 msgid "Stay"
 msgstr ""
 
@@ -2707,6 +2707,38 @@ msgid "This game has room for %d player."
 msgid_plural "This game has room for %d players."
 msgstr[0] ""
 msgstr[1] ""
+
+#: scenes/match/seat_switch_button.gd
+msgid "Watch instead"
+msgstr ""
+
+#: scenes/match/seat_switch_button.gd
+msgid "Play instead"
+msgstr ""
+
+#: scenes/match/seat_switch_button.gd
+msgid "Asking the host..."
+msgstr ""
+
+#: scenes/match/seat_switch_button.gd
+msgid "No seat free"
+msgstr ""
+
+#: scenes/match/seat_switch_button.gd
+msgid "Join again as a player to play"
+msgstr ""
+
+#: scenes/match/seat_switch_button.gd
+msgid "Watch instead?"
+msgstr ""
+
+#: scenes/match/seat_switch_button.gd
+msgid "A bot drives your kart for the rest of the map. Play again from here."
+msgstr ""
+
+#: scenes/match/seat_switch_button.gd scenes/ui/game_list.gd scenes/ui/lan_page.gd
+msgid "Watch"
+msgstr ""
 
 #: scenes/match/showdown.gd
 msgid "watching the tie-breaker"
@@ -4870,10 +4902,6 @@ msgstr ""
 
 #: scenes/ui/game_list.gd
 msgid "Host: %s"
-msgstr ""
-
-#: scenes/ui/game_list.gd scenes/ui/lan_page.gd
-msgid "Watch"
 msgstr ""
 
 #: scenes/ui/game_list.gd

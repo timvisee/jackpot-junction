@@ -351,6 +351,8 @@ func _watcher() -> void:
 		"followed the players into the arena"
 	):
 		return
+	if not await _plays_a_while():
+		return
 	if not await _until(
 		func() -> bool:
 			var scene := _scene()
@@ -365,6 +367,51 @@ func _watcher() -> void:
 		"which said why: %s" % back.note.text
 	)
 	_finished = true
+
+
+## Play instead from the pause menu in the map, GAME.md 10.3, see [SeatSwitch]: seated in a kart
+## and playing; then Watch instead, which asks first in a map, and watching again.
+func _plays_a_while() -> bool:
+	var menu := _scene().get_node_or_null("PauseMenu") as PauseMenu
+	if not _check(menu != null, "the map has a pause menu"):
+		return false
+	var button := menu.find_child("SeatSwitch", true, false) as Button
+	if not await _until(
+		func() -> bool: return button.visible and button.text == "Play instead",
+		10.0,
+		"the menu has Play instead"
+	):
+		return false
+	var played: Match = Net.session.match_node
+	if not await _until(func() -> bool: return played.is_running(), 30.0, "the map is going"):
+		return false
+	menu.set_paused(true)
+	button.pressed.emit()
+	await _frames(2)
+	_say("the button says %s" % button.text)
+	if not await _until(
+		func() -> bool: return Net.session.local_slot >= 0 and not Net.session.watching,
+		20.0,
+		"Play instead seated it in a kart"
+	):
+		return false
+	var playing := Net.session.match_node.slots[Net.session.local_slot]
+	_check(playing.is_human(), "a kart it drives")
+	await _seconds(2.0)
+	if not await _until(
+		func() -> bool: return button.text == "Watch instead", 5.0, "and the menu says Watch instead"
+	):
+		return false
+	menu.set_paused(true)
+	button.pressed.emit()
+	if not _check(menu.asking(), "Watch instead asks first in a map"):
+		return false
+	menu._confirm.yes_button().pressed.emit()
+	return await _until(
+		func() -> bool: return Net.session.watching and Net.session.local_slot < 0,
+		20.0,
+		"and it watches again"
+	)
 
 
 ## Play Online, connected to the server the check was given with Direct connect, and on to its

@@ -573,10 +573,11 @@ func _on_match_planned(summary: String, choosing: bool, by_the_house := false) -
 ## The room is the place both of those questions get asked, so it is the place they are answered.
 ## Anywhere else and a player has to leave the room to find out how to let their friend in.
 ## The line that says how to take a seat, put away for a machine that is only watching, where
-## there is no seat to take, GAME.md 10.3.
-func hide_how_to_sit_down() -> void:
-	_no_seats_here = true
-	if _seat_hint != null:
+## there is no seat to take, GAME.md 10.3; back, without [param hidden], for one come to play from
+## watching, see [SeatSwitch].
+func hide_how_to_sit_down(hidden := true) -> void:
+	_no_seats_here = hidden
+	if hidden and _seat_hint != null:
 		_seat_hint.visible = false
 	if _full_hint != null:
 		_full_hint.visible = false
@@ -587,6 +588,11 @@ func hide_how_to_sit_down() -> void:
 func stamp_network(config: MatchConfig) -> void:
 	stamp.show_for(config)
 	_fit_the_way_in()
+
+
+## What the line about joining from another machine says now.
+func how_to_join() -> String:
+	return _online_hint.text
 
 
 func say_how_to_join(online: String) -> void:

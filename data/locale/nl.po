@@ -2315,7 +2315,7 @@ msgstr "Je voortgang hier wordt niet opgeslagen. Je kunt je rijbewijs altijd hal
 msgid "Skip"
 msgstr "Overslaan"
 
-#: scenes/match/pause_menu.gd scenes/net/host_controls.gd scenes/ui/confirm_pane.gd scripts/store/steam_joins.gd
+#: scenes/match/pause_menu.gd scenes/match/seat_switch_button.gd scenes/net/host_controls.gd scenes/ui/confirm_pane.gd scripts/store/steam_joins.gd
 msgid "Stay"
 msgstr "Blijven"
 
@@ -2709,6 +2709,38 @@ msgid "This game has room for %d player."
 msgid_plural "This game has room for %d players."
 msgstr[0] "Dit spel heeft plaats voor %d speler."
 msgstr[1] "Dit spel heeft plaats voor %d spelers."
+
+#: scenes/match/seat_switch_button.gd
+msgid "Watch instead"
+msgstr "Liever meekijken"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Play instead"
+msgstr "Liever meespelen"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Asking the host..."
+msgstr "De host vragen..."
+
+#: scenes/match/seat_switch_button.gd
+msgid "No seat free"
+msgstr "Geen plek vrij"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Join again as a player to play"
+msgstr "Doe opnieuw mee als speler om te spelen"
+
+#: scenes/match/seat_switch_button.gd
+msgid "Watch instead?"
+msgstr "Liever meekijken?"
+
+#: scenes/match/seat_switch_button.gd
+msgid "A bot drives your kart for the rest of the map. Play again from here."
+msgstr "Een bot rijdt de rest van de map in je kart. Speel hier weer mee wanneer je wilt."
+
+#: scenes/match/seat_switch_button.gd scenes/ui/game_list.gd scenes/ui/lan_page.gd
+msgid "Watch"
+msgstr "Kijken"
 
 #: scenes/match/showdown.gd
 msgid "watching the tie-breaker"
@@ -4884,10 +4916,6 @@ msgstr "Vriend"
 #: scenes/ui/game_list.gd
 msgid "Host: %s"
 msgstr "Host: %s"
-
-#: scenes/ui/game_list.gd scenes/ui/lan_page.gd
-msgid "Watch"
-msgstr "Kijken"
 
 #: scenes/ui/game_list.gd
 msgid "Watch without a kart"

@@ -153,6 +153,7 @@ func _init() -> void:
 	add_child(ball)
 	add_child(jokers)
 	add_child(claims)
+	add_child(SeatSwitch.new())
 
 
 func _ready() -> void:

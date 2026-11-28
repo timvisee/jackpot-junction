@@ -49,6 +49,8 @@ var looking: HostSettings
 var ball: RoomBall
 ## Where everybody dresses their kart while they wait, GAME.md 4.4.
 var stalls: StyleStalls
+## What the line about joining said while playing, put back on coming to play from watching.
+var _said_playing := ""
 ## Up while a client is trying the host's address, saying so, GAME.md 9.3.
 var _connecting: StatusPane
 ## The room's limit on players as it was last said, to say it again when the host changes it.
@@ -283,6 +285,7 @@ func _join() -> void:
 		_connecting.say(_where(true))
 		session.rules_applied.connect(_connected, CONNECT_ONE_SHOT)
 	match_node.start_puppet()
+	SeatSwitch.of(session).switched.connect(_on_seat_switched)
 	if session.watching:
 		# Nobody here takes a seat, so the line that says how to has nothing to say.
 		session.watching_started.connect(
@@ -868,6 +871,18 @@ func _dress_the_room() -> void:
 		else:
 			ball.moved.connect(session.ball.share)
 			session.ball.claimed.connect(ball.adopt)
+
+
+## Switched from the pause menu to [param watching], or to playing, GAME.md 10.3: the line under the
+## ready count says it is watching, or what it said for a player again, and the line on taking a
+## seat goes or comes back with it.
+func _on_seat_switched(watching: bool) -> void:
+	if ready_room == null:
+		return
+	if watching:
+		_said_playing = ready_room.how_to_join()
+	ready_room_hint(tr("You are watching") if watching else _said_playing)
+	ready_room.hide_how_to_sit_down(watching)
 
 
 ## The line under the ready count that says how somebody at another machine gets in. Held until
