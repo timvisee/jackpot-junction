@@ -170,13 +170,14 @@ func _hand_the_say_on(room: Node) -> bool:
 	menu.set_paused(true)
 	menu._manage.pressed.emit()
 	var hand: Button = null
-	# Each somebody in the game is a seat card, its buttons at its right end, see [SeatCard].
+	# Each somebody in the game is a seat card, its buttons at its right end, see [SeatCard]: pictures,
+	# each named for what it does, its word its tooltip, see [ManagePlayers].
 	for row: Node in menu._players._rows.get_children():
 		var card := row as SeatCard
 		if card != null and card.name_label.text == "Joiner":
-			for button: Node in card.actions.get_children():
-				if button is Button and (button as Button).text == "Make host":
-					hand = button
+			var found := card.actions.get_node_or_null("MakeHost") as Button
+			if found != null and found.tooltip_text == "Make host":
+				hand = found
 	if not _check(hand != null, "Manage players has Make host beside the joiner"):
 		return false
 	hand.pressed.emit()
