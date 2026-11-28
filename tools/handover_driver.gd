@@ -282,17 +282,20 @@ func _opens_the_lobby(others: int) -> bool:
 ## The new host's map: [param map] carried on with its clock, the [param others] back in it, and
 ## playing on after a countdown.
 func _carries_on(map: StringName, others: int) -> bool:
+	# Told it hosts as soon as its own map is up, the others or not: the word stays a moment past
+	# that, and the others can take longer to be back, a host killed having to be found gone first.
+	var mine := await _up_in_a_map(true, -1)
+	if mine == null or not _told_it_hosts():
+		return false
+	var played: Match = mine.match_node
+	# While it is told, the players here count as still on their way on every screen.
+	_check(played.loading.x < played.loading.y, "counted as still on its way while it is told")
 	var carried := await _up_in_a_map(true, others)
 	if carried == null:
 		return false
-	var played: Match = carried.match_node
 	_check(played.rules.map == map, "the same map carried on")
 	var left := played.time_left
 	_check(left < played.rules.duration - 2.0, "its clock where it was, %.0f s left" % left)
-	if not _told_it_hosts():
-		return false
-	# While it is told, the players here count as still on their way on every screen.
-	_check(played.loading.x < played.loading.y, "counted as still on its way while it is told")
 	# Held on the grid until the other player is back and has the map up, and the word has gone,
 	# then counted down.
 	var controls := Net.session.host_controls
@@ -393,7 +396,7 @@ func _joined() -> Node:
 
 
 ## Waits for a map to be up and this machine in it: hosting it with [param hosting], with
-## [param away] players at other machines seated, or seated in it as a client.
+## [param away] players at other machines seated, or any for -1, or seated in it as a client.
 func _up_in_a_map(hosting: bool, away := 2) -> Node:
 	var up := await _until(
 		func() -> bool:
@@ -411,8 +414,12 @@ func _up_in_a_map(hosting: bool, away := 2) -> Node:
 					and match_node.local_slot >= 0
 					and match_node.slots.size() > match_node.local_slot
 				)
-			return not match_node.puppet and _remote(match_node) == away,
+			return not match_node.puppet and (away < 0 or _remote(match_node) == away),
 		60.0,
-		"a map is up and everybody is seated" if hosting else "a map is up and this seat in it"
+		(
+			("a map is up here" if away < 0 else "a map is up and everybody is seated")
+			if hosting
+			else "a map is up and this seat in it"
+		)
 	)
 	return _scene() if up else null
