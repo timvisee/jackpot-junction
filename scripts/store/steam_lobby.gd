@@ -62,10 +62,17 @@ const COLORS_KEY := "colors"
 const MODE_KEY := "mode"
 const PING_KEY := "ping"
 ## For a host who goes, GAME.md 10.8: the account hosting the game now, which a new host writes once
-## its game is up for the others to follow it into, and the match and door the host plays by, for a
-## new host to take on.
+## its game is up for the others to follow it into; the match and door the host plays by, for a
+## new host to take on; and the account of the player who hosts it after the host, kept up to date
+## by the host, for a host gone without handing the lobby on, see [HostHandover].
 const HOSTED_KEY := "hosted"
 const PLAN_KEY := "plan"
+const NEXT_KEY := "next"
+## What each player says of themselves in the lobby, which nobody but they can write, as a host
+## goes, GAME.md 10.8: the account of the host they lost, gone quiet on them; and the account of the
+## host they took the game on from, once their game is up, see [method hosted_here].
+const LOST_KEY := "lost"
+const TOOK_KEY := "took"
 
 var api: Object
 ## The lobby this game is, or 0 for none, whether this machine hosts it, and at a player who
@@ -78,6 +85,8 @@ var who := Who.FRIENDS
 ## Whether the game is being handed to another host, GAME.md 10.8: the lobby is kept as the
 ## session closes, the next to close it being the next host's or the next game's.
 var handing_over := false
+## At a new host, the account of the host it took the game on from, see [method take_over].
+var _took_from := 0
 ## The friend who asked, by the lobby, for the word in a question, see [method host_of].
 var _said: Dictionary = {}
 
@@ -121,23 +130,77 @@ func _on_lobby_created(result: int, lobby: int) -> void:
 	made.emit(lobby)
 
 
-## The lobby this machine is in taken over as its new host, GAME.md 10.8, Steam having made it the
-## owner: open to whoever the old host had it open to, and said to be hosted here once the game is.
-func take_over(open_to: int) -> void:
+## The lobby this machine is in taken over as its new host, GAME.md 10.8, from the host at the
+## account [param from]: open to whoever the old host had it open to, and said to be hosted here
+## once the game is. Steam made it the owner, or the old host named it next, and the lobby comes to
+## it once Steam lets go of the old host, see [method settle_owner].
+func take_over(open_to: int, from := 0) -> void:
 	hosting = true
 	host_account = 0
 	who = open_to as Who
+	_took_from = from
 
 
-## The game hosted here said to be up, GAME.md 10.8, for the others to follow into.
+## The game hosted here said to be up, GAME.md 10.8, for the others to follow into: in the lobby,
+## which only its owner can write, and by this machine itself, having taken it on from the host who
+## went, which it can whether or not the lobby is its own yet.
 func hosted_here() -> void:
 	describe({HOSTED_KEY: str(api.call(&"getSteamID"))})
+	if _took_from != 0:
+		say(TOOK_KEY, str(_took_from))
 
 
-## The lobby handed to [param account], at the host, GAME.md 10.8, for it to host the game next.
+## The lobby handed to [param account], at the host, GAME.md 10.8, for it to host the game next:
+## named next first, for every player to find them by however the lobby's owner reaches them.
 func hand_to(account: int) -> void:
 	if id != 0 and hosting and account != 0:
+		describe({NEXT_KEY: str(account)})
 		api.call(&"setLobbyOwner", id, account)
+
+
+## Says [param value] under [param key] in the lobby as this machine, GAME.md 10.8, which nobody but
+## it can, see [constant LOST_KEY]; an empty one takes back what it said.
+func say(key: String, value: String) -> void:
+	if id != 0 and said_by(int(api.call(&"getSteamID")), key) != value:
+		api.call(&"setLobbyMemberData", id, key, value)
+
+
+## What the player at the account [param member] says under [param key] in the lobby of themselves,
+## see [method say].
+func said_by(member: int, key: String) -> String:
+	return str(api.call(&"getLobbyMemberData", id, member, key)) if id != 0 else ""
+
+
+## Everybody in [param lobby], one this machine is in, by account.
+func members(lobby: int) -> Array[int]:
+	var all: Array[int] = []
+	for index: int in int(api.call(&"getNumLobbyMembers", lobby)):
+		all.append(int(api.call(&"getLobbyMemberByIndex", lobby, index)))
+	return all
+
+
+## At a player of the game, GAME.md 10.8: the lobby handed to the host this machine plays at, should
+## Steam have made this machine its owner. So it does once it lets go of a host who went without
+## handing the lobby on, while the player the host named next hosts the game without it.
+func settle_owner() -> void:
+	if id == 0 or hosting or host_account == 0:
+		return
+	var mine := int(api.call(&"getLobbyOwner", id)) == int(api.call(&"getSteamID"))
+	if mine and has_member(id, host_account):
+		api.call(&"setLobbyOwner", id, host_account)
+
+
+## At the host: the player it named next who says they took the game on from it, GAME.md 10.8, by
+## account, or 0. Everybody else found this machine gone, its connection cut for a few seconds, and
+## went on without it.
+func taken_from_here() -> int:
+	if id == 0 or not hosting:
+		return 0
+	var me := int(api.call(&"getSteamID"))
+	var named := int(str(api.call(&"getLobbyData", id, NEXT_KEY)))
+	if named == 0 or named == me or said_by(named, TOOK_KEY) != str(me):
+		return 0
+	return named
 
 
 ## The minor version [param version] belongs to, "0.24" of "0.24.1", which every version of it
@@ -196,10 +259,7 @@ func _on_lobby_joined(lobby: int, _permissions: int, _locked: bool, response: in
 
 ## Whether the account [param account] is in [param lobby], one this machine is in.
 func has_member(lobby: int, account: int) -> bool:
-	for index: int in int(api.call(&"getNumLobbyMembers", lobby)):
-		if int(api.call(&"getLobbyMemberByIndex", lobby, index)) == account:
-			return true
-	return false
+	return account in members(lobby)
 
 
 ## Whether anybody in [param lobby], one this machine is in, is somebody the player has blocked on
@@ -274,3 +334,4 @@ func leave() -> void:
 	id = 0
 	hosting = false
 	host_account = 0
+	_took_from = 0

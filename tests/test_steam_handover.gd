@@ -1,10 +1,13 @@
 extends GdUnitTestSuite
 ## A Steam game handed to a new host as its host goes, GAME.md 10.8: what the host keeps in the
 ## lobby for the next host to take the game on with; a player whose host went waiting for the next
-## and following them in, or hosting the game themselves when Steam made them its owner; the lobby
-## kept the whole way; giving up; and the lobby handed on by Make host. Steam here is always
-## [FakeSteam].
+## and following them in, or hosting the game themselves when Steam made them its owner or the host
+## named them next; the lobby kept the whole way, and coming to the new host in the end; giving up;
+## the lobby handed on by Make host; a host lost without a word found gone within seconds; and a
+## host whose game went on without it following it. Steam here is always [FakeSteam], and a
+## connection over Steam is ENet's on this machine.
 
+const FreePorts := preload("res://tests/free_ports.gd")
 const OLD_HOST := 76561197960287931
 const NEXT := 76561197960287932
 
@@ -12,6 +15,8 @@ var _fake: FakeSteam
 var _handover: HostHandover
 var _went: Array[MatchConfig] = []
 var _gave_up: Array[String] = []
+## Where a host and a client of their own talk side by side, in a test that has them.
+var _roots: Array[Node] = []
 
 
 func before_test() -> void:
@@ -30,6 +35,10 @@ func after_test() -> void:
 	_handover.free()
 	if Net.session != null:
 		Net.close()
+	for root: Node in _roots:
+		get_tree().set_multiplayer(null, root.get_path())
+	_roots.clear()
+	SteamStore.loopback_port = 0
 	Store.steam = null
 	Game.pending_config = null
 
@@ -166,6 +175,7 @@ func test_make_host_hands_the_lobby_on() -> void:
 	Net.open(null).is_host = true
 	_handover.hand_to(NEXT)
 	assert_array(_fake.calls).contains(["setLobbyOwner %d %d" % [lobby, NEXT]])
+	assert_str(_fake.getLobbyData(lobby, SteamLobby.NEXT_KEY)).is_equal(str(NEXT))
 	assert_bool(_handover.is_handing_over()).is_true()
 	await await_idle_frame()
 	assert_object(Net.session).is_not_null()
@@ -176,3 +186,187 @@ func test_make_host_hands_the_lobby_on() -> void:
 	await await_millis(100)
 	assert_array(_went).has_size(1)
 	assert_int(_went[0].steam_host).is_equal(NEXT)
+
+
+## The host gone without handing the lobby on, quiet rather than hanging up: the player it named
+## next takes the game on without waiting for Steam to let go of the old host, as soon as another
+## player in the lobby says they lost the host too; and says so in the lobby as itself, the lobby
+## not its own to write in yet.
+func test_the_one_named_next_takes_it_on() -> void:
+	var session := _a_client()
+	var lobby := Store.steam.lobby()
+	var me := _fake.account
+	_fake.lobbies[lobby]["data"][SteamLobby.NEXT_KEY] = str(me)
+	assert_bool(_handover.take(session)).is_true()
+	assert_str(_fake.getLobbyMemberData(lobby, me, SteamLobby.LOST_KEY)).is_equal(str(OLD_HOST))
+	await await_millis(200)
+	# Only this machine has lost the host so far: it may be its own connection that went.
+	assert_array(_went).is_empty()
+	_fake.member_says(lobby, NEXT, SteamLobby.LOST_KEY, str(OLD_HOST))
+	await await_millis(100)
+	assert_array(_went).has_size(1)
+	assert_bool(_went[0].rehost).is_true()
+	assert_bool(_went[0].quick_play).is_true()
+	assert_int(_fake.getLobbyOwner(lobby)).is_equal(OLD_HOST)
+	assert_bool(Store.steam.lobbies.hosting).is_true()
+	assert_str(_fake.getLobbyMemberData(lobby, me, SteamLobby.LOST_KEY)).is_empty()
+	Store.steam.lobbies.hosted_here()
+	assert_str(_fake.getLobbyMemberData(lobby, me, SteamLobby.TOOK_KEY)).is_equal(str(OLD_HOST))
+	assert_str(_fake.getLobbyData(lobby, SteamLobby.HOSTED_KEY)).is_equal(str(OLD_HOST))
+
+
+## The one named next, nobody else saying they lost the host, is sure once the old host is out of
+## the lobby; and at once when the host hung up, heard from just before, or with nobody else in the
+## lobby to say.
+func test_the_one_named_next_is_sure() -> void:
+	var session := _a_client()
+	var lobby := Store.steam.lobby()
+	_fake.lobbies[lobby]["data"][SteamLobby.NEXT_KEY] = str(_fake.account)
+	_handover.take(session)
+	await await_millis(200)
+	assert_array(_went).is_empty()
+	_fake.lobbies[lobby]["members"].erase(OLD_HOST)
+	await await_millis(100)
+	assert_array(_went).has_size(1)
+	# Hung up on purpose, the host's last knock just heard: the lobby is told nothing of it.
+	_went.clear()
+	Store.steam.lobbies.leave()
+	session = _a_client()
+	lobby = Store.steam.lobby()
+	_fake.lobbies[lobby]["data"][SteamLobby.NEXT_KEY] = str(_fake.account)
+	session.ping._heard = Time.get_ticks_msec()
+	_handover.take(session)
+	assert_str(_fake.getLobbyMemberData(lobby, _fake.account, SteamLobby.LOST_KEY)).is_empty()
+	await await_millis(100)
+	assert_array(_went).has_size(1)
+	# Nobody else in the lobby.
+	_went.clear()
+	Store.steam.lobbies.leave()
+	session = _a_client()
+	lobby = Store.steam.lobby()
+	_fake.lobbies[lobby]["data"][SteamLobby.NEXT_KEY] = str(_fake.account)
+	_fake.lobbies[lobby]["members"].erase(NEXT)
+	_handover.take(session)
+	await await_millis(100)
+	assert_array(_went).has_size(1)
+
+
+## Everybody else follows the one the host named next, once they say they took the game on from
+## this host: not on their word of another host, and not hosting it themselves when Steam makes
+## them the lobby's owner meanwhile.
+func test_following_the_one_named_next() -> void:
+	var session := _a_client()
+	var lobby := Store.steam.lobby()
+	_fake.lobbies[lobby]["data"][SteamLobby.NEXT_KEY] = str(NEXT)
+	_handover.take(session)
+	await await_millis(100)
+	assert_bool(_handover.dialog.is_open()).is_true()
+	assert_str(_handover.dialog._line.text).is_equal("Migrating host to Bo...")
+	_fake.member_says(lobby, NEXT, SteamLobby.TOOK_KEY, "76561197960287999")
+	_fake.lobbies[lobby]["members"].erase(OLD_HOST)
+	_fake.lobbies[lobby]["owner"] = _fake.account
+	await await_millis(200)
+	assert_array(_went).is_empty()
+	assert_bool(Store.steam.lobbies.hosting).is_false()
+	_fake.member_says(lobby, NEXT, SteamLobby.TOOK_KEY, str(OLD_HOST))
+	await await_millis(100)
+	assert_array(_went).has_size(1)
+	assert_str(_went[0].online).is_equal("join")
+	assert_int(_went[0].steam_host).is_equal(NEXT)
+	assert_int(Store.steam.lobbies.host_account).is_equal(NEXT)
+
+
+## Steam makes a player who followed the new host the lobby's owner, as it lets go of the old host
+## at last: the lobby handed to the player hosting the game. Nothing of the kind while the lobby is
+## not theirs.
+func test_the_lobby_comes_to_its_new_host() -> void:
+	_a_client()
+	var lobby := Store.steam.lobby()
+	Store.steam.lobbies.host_account = NEXT
+	var looked := roundi(HostHandover.LOOK_EVERY * 1000.0) + 200
+	await await_millis(looked)
+	assert_array(_fake.calls).not_contains(["setLobbyOwner %d %d" % [lobby, NEXT]])
+	_fake.lobbies[lobby]["members"].erase(OLD_HOST)
+	_fake.lobbies[lobby]["owner"] = _fake.account
+	await await_millis(looked)
+	assert_array(_fake.calls).contains(["setLobbyOwner %d %d" % [lobby, NEXT]])
+	assert_int(_fake.getLobbyOwner(lobby)).is_equal(NEXT)
+
+
+## A host whose players found it gone, its connection cut for a few seconds, and went on to the
+## player it named next: once that player says they took the game on from it, the game is handed
+## to them, the lobby with it, and this machine follows. Their word of another host is nothing to
+## it.
+func test_a_host_the_game_went_on_without() -> void:
+	Game.pending_config = SteamJoins.host_config()
+	Store.steam.lobbies.host(8, SteamLobby.Who.FRIENDS)
+	var lobby := Store.steam.lobby()
+	_fake.lobbies[lobby]["members"].append(NEXT)
+	_fake.friends[NEXT] = "Bo"
+	Net.open(null).is_host = true
+	Store.steam.lobbies.describe({SteamLobby.NEXT_KEY: str(NEXT)})
+	_fake.member_says(lobby, NEXT, SteamLobby.TOOK_KEY, str(OLD_HOST))
+	var looked := roundi(HostHandover.LOOK_EVERY * 1000.0) + 200
+	await await_millis(looked)
+	assert_bool(_handover.is_handing_over()).is_false()
+	assert_array(_went).is_empty()
+	_fake.member_says(lobby, NEXT, SteamLobby.TOOK_KEY, str(_fake.account))
+	await await_millis(looked)
+	assert_array(_fake.calls).contains(["setLobbyOwner %d %d" % [lobby, NEXT]])
+	# Their game up already, followed in at once, the session here closed and the lobby kept.
+	assert_array(_went).has_size(1)
+	assert_int(_went[0].steam_host).is_equal(NEXT)
+	assert_object(Net.session).is_null()
+	assert_int(Store.steam.lobby()).is_equal(lobby)
+	assert_bool(Store.steam.lobbies.hosting).is_false()
+
+
+## The whole of it over a connection, as a Steam game is played: the host's game hangs, or its
+## machine is cut off, saying nothing and leaving the lobby as it was, and is found gone within a
+## few seconds of its knocks stopping rather than once Steam notices, the dialog up; and the player
+## it named next, nobody else in the lobby to ask, hosts the game.
+func test_a_host_lost_without_a_word() -> void:
+	SteamStore.loopback_port = FreePorts.take()
+	for named: String in ["HostRoot", "ClientRoot"]:
+		var root: Node = auto_free(Node.new())
+		root.name = named
+		add_child(root)
+		get_tree().set_multiplayer(SceneMultiplayer.new(), root.get_path())
+		_roots.append(root)
+	var host: NetSession = auto_free(NetSession.new())
+	host.name = "Session"
+	_roots[0].add_child(host)
+	assert_int(host.host_steam()).is_equal(OK)
+	var data := {
+		SteamLobby.GAME_KEY: SteamLobby.GAME, SteamLobby.VERSION_KEY: GameVersion.current()
+	}
+	data[SteamLobby.PLAN_KEY] = _plan()
+	data[SteamLobby.NEXT_KEY] = str(_fake.account)
+	var lobby := _fake.friends_lobby(OLD_HOST, data)
+	Store.steam.lobbies.join(lobby)
+	assert_int(Store.steam.lobby()).is_equal(lobby)
+	Game.pending_config = SteamJoins.join_config(lobby, OLD_HOST, "Kit")
+	var client: NetSession = auto_free(NetSession.new())
+	client.name = "Session"
+	_roots[1].add_child(client)
+	assert_int(client.join_steam(OLD_HOST)).is_equal(OK)
+	await _until(func() -> bool: return client.ping.heard_lately(), 6000)
+	assert_bool(client.ping.heard_lately()).is_true()
+	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
+	var since := Time.get_ticks_msec()
+	await _until(func() -> bool: return _handover.is_handing_over() or not _went.is_empty(), 8000)
+	var gone := roundi(NetPing.GONE_AFTER * 1000.0)
+	assert_int(Time.get_ticks_msec() - since).is_between(gone - 300, gone + 1500)
+	await _until(func() -> bool: return not _went.is_empty(), 2000)
+	assert_array(_went).has_size(1)
+	assert_bool(_went[0].rehost).is_true()
+	assert_int(client.multiplayer.multiplayer_peer.get_connection_status()).is_equal(
+		MultiplayerPeer.CONNECTION_DISCONNECTED
+	)
+
+
+func _until(done: Callable, most: int) -> void:
+	var waited := 0
+	while not done.call() and waited < most:
+		await await_millis(25)
+		waited += 25

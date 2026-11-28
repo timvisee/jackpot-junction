@@ -47,6 +47,9 @@ below, and hands the notes to the release workflow.
 - **Everybody stops at once when the host is lost.** When the host's game crashes or its connection
   drops, everybody else gets the handover's dialog within three seconds, where on Steam they drove
   on for twenty seconds or so first.
+- **A Steam game goes to its next host in seconds.** A Steam game whose host was lost without
+  handing it on goes straight to the player the host named next, rather than waiting the twenty
+  seconds and more Steam takes to notice the host is gone.
 
 ## [0.25.1] - 2026-11-28
 

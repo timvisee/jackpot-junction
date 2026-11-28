@@ -59,7 +59,8 @@ func _process(delta: float) -> void:
 		return
 	var place := place_of(get_tree().current_scene)
 	Store.steam.present(keys_for(place))
-	# A Steam game's lobby says what the game is called, how full it is, and where, GAME.md 10.8.
+	# A Steam game's lobby says what the game is called, how full it is, and where, GAME.md 10.8;
+	# and for a host who goes, what it is played as, who hosts it now and who after them.
 	var lobbies := Store.steam.lobbies
 	if lobbies.hosting and Net.session != null and place.has("players"):
 		var said := lobby_says(get_tree().current_scene, Net.session, Game.pending_config)
@@ -67,6 +68,8 @@ func _process(delta: float) -> void:
 		said[SteamLobby.PING_KEY] = Store.steam.public.here()
 		var door := Net.session.door
 		said[SteamLobby.PLAN_KEY] = MatchResume.plan_of(Game.pending_config, door, lobbies.who)
+		said[SteamLobby.HOSTED_KEY] = str(Store.steam.account)
+		said[SteamLobby.NEXT_KEY] = str(Net.session.host_controls.successor_account())
 		lobbies.describe(said)
 
 

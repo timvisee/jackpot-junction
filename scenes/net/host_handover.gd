@@ -4,11 +4,16 @@ extends CanvasLayer
 ## with rather than be sent back to the menus. A game of a dedicated server is not handed over:
 ## its host is the server, which stays.
 ##
-## A Steam game is handed over through its lobby. Steam makes another player in it its owner by
-## itself, or the one a host leaving on purpose handed it to. That player hosts the game afresh
-## from the match and door its lobby says, see [constant SteamLobby.PLAN_KEY], and says in the lobby
-## once the game is up; everybody else follows them there. The lobby is kept the whole way, see
-## [member SteamLobby.handing_over].
+## A Steam game is handed over through its lobby. The host names in it who hosts after it, see
+## [constant SteamLobby.NEXT_KEY], and a host leaving on purpose hands them the lobby as well; that
+## player hosts the game afresh from the match and door the lobby says, see
+## [constant SteamLobby.PLAN_KEY], and says in the lobby once the game is up; everybody else follows
+## them there. A host gone without handing it on, crashed or cut off, is not waited on for Steam to
+## notice, which took twenty seconds and more: everybody finds it gone within seconds once its
+## knocks stop, see [method NetPing._listen], and the one it named takes the game on without the
+## lobby, which comes to them once Steam has let go of the old host, see
+## [method SteamLobby.settle_owner]. With nobody named, whoever Steam makes the lobby's owner hosts
+## it. The lobby is kept the whole way, see [member SteamLobby.handing_over].
 ##
 ## A game hosted at a player's machine on the game's own network has no lobby, so its host tells
 ## every player who hosts after it, in the order they would, at the address it reaches them at, and
@@ -35,8 +40,12 @@ const LAYER := 96
 ## The group it is in, for [method Net.hand_over] to find it.
 const GROUP := &"host_handover"
 ## How long a Steam game may take to find a new host before it is given up on, in seconds: Steam
-## takes a while to notice a player whose game crashed.
+## takes a while to notice a player whose game crashed, which a game with nobody named next waits
+## on.
 const GIVE_UP_AFTER := 45.0
+## How often a Steam game's lobby is looked at while nothing is handed over, in seconds, see
+## [method _look_at_the_lobby].
+const LOOK_EVERY := 0.5
 ## Off Steam: how long the one in line has to have their game up before the next in line takes it
 ## on, in seconds, and how often they are asked whether it is up yet.
 const STAGE := 10.0
@@ -80,9 +89,11 @@ var play_on: Callable = Game.start_match
 var give_up_to: Callable = Game.go_to_play_online
 
 var _kind := Kind.NONE
-## The Steam game's lobby, and the account of the host who went.
+## The Steam game's lobby, the account of the host who went, and whether it went quiet rather
+## than hanging up, see [method _sure_it_went].
 var _lobby := 0
 var _old_host := 0
+var _quiet := false
 ## Off Steam: who hosts next, in order, each by the peer they were, the address the host reached
 ## them at and their name; the port to find them on; what to host from; the peer this machine was;
 ## the password the game had; which of the line is being waited on, for how much longer, and the
@@ -126,6 +137,8 @@ var _tell_left := 0.0
 var _up := false
 var _shown_left := 0.0
 var _fading: Tween
+## How much longer until a Steam game's lobby is looked at again, see [method _look_at_the_lobby].
+var _look_left := 0.0
 
 
 func _ready() -> void:
@@ -230,6 +243,11 @@ func _take_steam(session: NetSession, config: MatchConfig) -> void:
 	_kind = Kind.STEAM
 	_lobby = lobbies.id
 	_old_host = lobbies.host_account
+	# Not heard from as the connection went: crashed or cut off, or this machine's connection gone,
+	# said in the lobby for the one next to host to be sure which, see [method _sure_it_went].
+	_quiet = not session.ping.heard_lately()
+	if _quiet:
+		lobbies.say(SteamLobby.LOST_KEY, str(_old_host))
 	_left_name = config.steam_name if config != null and not config.steam_name.is_empty() else ""
 	if _left_name.is_empty():
 		_left_name = _host_name_in(session)
@@ -276,6 +294,7 @@ func hand_to(account: int) -> void:
 	_kind = Kind.STEAM
 	_lobby = lobbies.id
 	_old_host = Store.steam.account
+	_quiet = false
 	_watching = false
 	_resume = {}
 	_into_map = MatchResume.carried(Net.session.match_node)
@@ -327,6 +346,9 @@ func _close_soon() -> void:
 func _open(heading: String) -> void:
 	release_hold()
 	_stop_the_room()
+	# Whatever this machine said it took on in a game handed over before is long past.
+	if _kind == Kind.STEAM and Store.on():
+		Store.steam.lobbies.say(SteamLobby.TOOK_KEY, "")
 	_heading = heading
 	_waited = 0.0
 	dialog.set_title(_heading, tr("Migrating host..."))
@@ -360,30 +382,98 @@ func _process(delta: float) -> void:
 		_step_steam(delta)
 	elif _kind == Kind.LAN:
 		_step_line(delta)
+	elif _kind == Kind.NONE and Store.on():
+		_look_at_the_lobby(delta)
 
 
+## A Steam game: whoever hosts it next found, see [method _next_host], and hosting it here if that
+## is this machine, once sure the host is gone; or else followed in once their game is up.
 func _step_steam(delta: float) -> void:
 	_waited += delta
 	var api := Store.steam.api
-	var owner := int(api.call(&"getLobbyOwner", _lobby))
-	if owner == 0 or owner == _old_host:
+	var next := _next_host(api)
+	if next == Store.steam.account and _sure_it_went(api):
+		var config := rehost_config(api, _lobby)
+		Store.steam.lobbies.take_over(config.lobby_who, _old_host)
+		_host_it(config)
+		return
+	if next == 0 or next == Store.steam.account:
 		if _waited >= GIVE_UP_AFTER:
 			give_up()
 		return
-	var named := Store.steam.persona_of(owner)
+	var named := Store.steam.persona_of(next)
 	if named.is_empty():
 		named = tr("the next host")
-	if owner == Store.steam.account:
-		var config := rehost_config(api, _lobby)
-		Store.steam.lobbies.take_over(config.lobby_who)
-		_host_it(config)
-		return
 	dialog.set_title(_heading, tr("Migrating host to %s...") % named)
-	if str(api.call(&"getLobbyData", _lobby, SteamLobby.HOSTED_KEY)) == str(owner):
-		Store.steam.lobbies.host_account = owner
-		_follow(SteamJoins.join_config(_lobby, owner, named, _watching))
+	if _up_at(api, next):
+		Store.steam.lobbies.host_account = next
+		_follow(SteamJoins.join_config(_lobby, next, named, _watching))
 	elif _waited >= GIVE_UP_AFTER:
 		give_up()
+
+
+## Who hosts the Steam game next, GAME.md 10.8, by account, or 0 while nobody is known to: the
+## player the host named in the lobby, see [constant SteamLobby.NEXT_KEY], as long as they are in
+## it, whoever owns the lobby; or else whoever Steam has made its owner since the host went. Each
+## said by the host or by Steam alone, so every player finds the same one.
+func _next_host(api: Object) -> int:
+	var named := int(str(api.call(&"getLobbyData", _lobby, SteamLobby.NEXT_KEY)))
+	if named != 0 and named != _old_host and Store.steam.lobbies.has_member(_lobby, named):
+		return named
+	var owner := int(api.call(&"getLobbyOwner", _lobby))
+	return owner if owner != _old_host else 0
+
+
+## Whether this machine, next to host the Steam game, is sure enough its host is gone to take it
+## on, GAME.md 10.8, rather than its own connection having gone: the host hung up, or is out of the
+## lobby, Steam has given the lobby to somebody else, or another player in it lost the host as well,
+## see [constant SteamLobby.LOST_KEY]; or there is nobody else in it to say. Never sure, it gives
+## up as everybody else does, the host still in the lobby.
+func _sure_it_went(api: Object) -> bool:
+	var lobbies := Store.steam.lobbies
+	var owner := int(api.call(&"getLobbyOwner", _lobby))
+	var handed := owner != 0 and owner != _old_host
+	if not _quiet or handed or not lobbies.has_member(_lobby, _old_host):
+		return true
+	var others := 0
+	for member: int in lobbies.members(_lobby):
+		if member == _old_host or member == Store.steam.account:
+			continue
+		others += 1
+		if lobbies.said_by(member, SteamLobby.LOST_KEY) == str(_old_host):
+			return true
+	return others == 0
+
+
+## Whether the game the account [param next] hosts is up for this machine to follow them in: as
+## the lobby says, its owner's word, or as they say themselves, having taken the game on from the
+## host who went without the lobby, see [method SteamLobby.hosted_here].
+func _up_at(api: Object, next: int) -> bool:
+	if str(api.call(&"getLobbyData", _lobby, SteamLobby.HOSTED_KEY)) == str(next):
+		return true
+	return Store.steam.lobbies.said_by(next, SteamLobby.TOOK_KEY) == str(_old_host)
+
+
+## A Steam game's lobby looked at every [constant LOOK_EVERY] seconds while nothing is handed over,
+## GAME.md 10.8. At a player Steam has made its owner, as the host who went let go of it, the lobby
+## given to the player hosting the game, see [method SteamLobby.settle_owner]. At a host whose
+## players found it gone, its connection cut for a few seconds, and went on without it to the one it
+## named next: the game handed to them and followed in, as at Make host, see
+## [method SteamLobby.taken_from_here].
+func _look_at_the_lobby(delta: float) -> void:
+	_look_left -= delta
+	if _look_left > 0.0:
+		return
+	_look_left = LOOK_EVERY
+	if not Store.steam_game():
+		return
+	var lobbies := Store.steam.lobbies
+	if not Net.hosting():
+		lobbies.settle_owner()
+		return
+	var taken := lobbies.taken_from_here()
+	if taken != 0:
+		hand_to(taken)
 
 
 ## Off Steam: the one in line hosts it now if it is this machine; otherwise their address is asked
@@ -585,6 +675,9 @@ func give_up(why := "") -> void:
 ## Nothing handed over any more, the dialog put away unless it is [param held] up on the way to the
 ## map, see [method _hold].
 func _done(held := false) -> void:
+	# Nobody is told any more that this machine lost the host.
+	if _kind == Kind.STEAM and Store.on():
+		Store.steam.lobbies.say(SteamLobby.LOST_KEY, "")
 	_kind = Kind.NONE
 	_lobby = 0
 	_line = []

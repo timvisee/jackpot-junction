@@ -190,8 +190,9 @@ func leaveLobby(lobby: int) -> void:
 		lobbies[lobby]["members"].erase(account)
 
 
+## Only the lobby's owner may, as on Steam.
 func setLobbyData(lobby: int, key: String, value: String) -> bool:
-	if not lobbies.has(lobby):
+	if not lobbies.has(lobby) or lobbies[lobby]["owner"] != account:
 		return false
 	lobbies[lobby]["data"][key] = value
 	return true
@@ -203,6 +204,26 @@ func getLobbyData(lobby: int, key: String) -> String:
 
 func getLobbyOwner(lobby: int) -> int:
 	return lobbies[lobby]["owner"] if lobbies.has(lobby) else 0
+
+
+func setLobbyMemberData(lobby: int, key: String, value: String) -> void:
+	member_says(lobby, account, key, value)
+
+
+func getLobbyMemberData(lobby: int, member: int, key: String) -> String:
+	if not lobbies.has(lobby):
+		return ""
+	var said: Dictionary = lobbies[lobby].get("member_data", {})
+	return str((said.get(member, {}) as Dictionary).get(key, ""))
+
+
+## What [param member] says of themselves in [param lobby], [param value] under [param key], as
+## their own game would, for a test to set another player's.
+func member_says(lobby: int, member: int, key: String, value: String) -> void:
+	if not lobbies.has(lobby):
+		return
+	var said: Dictionary = lobbies[lobby].get_or_add("member_data", {})
+	(said.get_or_add(member, {}) as Dictionary)[key] = value
 
 
 func getFriendPersonaName(friend: int) -> String:

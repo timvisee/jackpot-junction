@@ -11520,9 +11520,9 @@ screen saying a bot drives their kart and a press takes it back, until a press s
 a bot's kart, as anybody joining is. One of several players at a machine just goes from it.
 
 **A host who goes.** The game carries on at a new host, the map being played included, on Steam
-and off it, though never at a dedicated server, whose host is the server. Steam hands the lobby to
-another player by itself when its owner goes, to the title, for good or with a lost connection;
-off Steam the host has told everybody who comes after it. A host gone without a word, its game
+and off it, though never at a dedicated server, whose host is the server. The host has told
+everybody who comes after it, on Steam in its lobby and off Steam over the game's own connection,
+and a host leaving on purpose hands the game to them. A host gone without a word, its game
 crashed or hung or its machine cut off, is found gone within 3 s: it knocks on every player twice a
 second, see 10.3, and a player who hears no knock for 3 s takes it for gone and puts the connection
 down as though it had hung up, rather than driving on in a room nobody runs until the connection
@@ -11562,15 +11562,26 @@ waited for to come back.
 
 How it is handed over. The host keeps in its lobby what a new host takes the game on with, the match
 as its settings have it and its door but for a password, whether it is a Quick Play game and who may
-come in, and which account hosts it now, see `SteamLobby.PLAN_KEY` and `HOSTED_KEY`. A client whose
-connection to the host goes, in a Steam game, keeps the lobby and puts the dialog up, "Kit left"
-over "Migrating host...", with a bar and Leave, rather than going back to Play Online
-(`HostHandover`). Whoever Steam makes the lobby's owner hosts the game afresh from what the lobby
-says, into a waiting room with nothing chosen again and its door as it was, and says in the lobby
-once the game is up; the dialog then says "Migrating host to Bob...", and everybody else follows
-them there. With nobody taking it on in 45 s, or at Leave, the lobby is left and Play Online says
-"Kit left, so the game is over.", or, the old host still in the lobby, "The connection to the game
-was lost".
+come in; which account hosts it now; and who hosts it next, the player at another machine who has
+been in the game longest, told again once a second, see `SteamLobby.PLAN_KEY`, `HOSTED_KEY` and
+`NEXT_KEY`. A client whose connection to the host goes, in a Steam game, keeps the lobby and puts
+the dialog up, "Kit left" over "Migrating host...", with a bar and Leave, rather than going back to
+Play Online (`HostHandover`). The player the lobby names next hosts the game afresh from what the
+lobby says, into a waiting room with nothing chosen again and its door as it was, and says so in the
+lobby once the game is up; the dialog then says "Migrating host to Bob...", and everybody else
+follows them there. A host leaving on purpose hands them the lobby as well, as it goes. A host gone
+without a word keeps the lobby until Steam notices, which takes 20 s and more, and is not waited on:
+the one named next takes the game on without the lobby, and says so in it as themselves, which only
+they can (`SteamLobby.TOOK_KEY`), once sure it is the host that went and not their own connection:
+the host hung up or is out of the lobby, another player in it says they lost the host too
+(`SteamLobby.LOST_KEY`), or there is nobody else in it to say. Whoever Steam makes the lobby's owner
+once it lets go of the old host hands it on to the new host (`SteamLobby.settle_owner`). With nobody
+named, or the one named gone from the lobby, whoever Steam makes its owner hosts the game. A host
+whose connection was only cut for a few seconds, everybody gone on without it to the one it named,
+finds that player saying so in its lobby and follows them, the lobby going with it, as at Make
+host. With nobody taking it on in 45 s, or at Leave, the lobby is left and Play Online says "Kit
+left, so the game is over.", or, the old host still in the lobby, "The connection to the game was
+lost".
 
 Off Steam, on the game's own network, there is no lobby, so the host tells every player whenever it
 changes who hosts after it, in order, the player at another machine who has been in the game
@@ -11590,8 +11601,9 @@ has to be reached at their address as the old one was, a forwarded port; a playe
 ends up hosting a game of their own.
 
 Who takes over: on a planned leave, the player who has been in the game longest, as at
-a dedicated server; on a crash or a lost connection, whoever Steam makes the lobby's owner, and off
-Steam the first in line who answers; never somebody only watching. A dedicated server's games keep
+a dedicated server; on a crash or a lost connection, on Steam the same player, as the lobby names
+them, or with nobody named whoever Steam makes its owner, and off Steam the first in line who
+answers; never somebody only watching. A dedicated server's games keep
 Make host, 9.3a.
 
 A host leaving on purpose with anybody else in the game, by Leave, Back to title or Quit, is asked
@@ -11609,10 +11621,12 @@ the host going is the one thing that starts a handover at a client, and who host
 believed from the host alone: a client asking a player's host for Make host is not heard, and no
 host passes anything from one client on to another (`NetGuard.no_relay`), so no client can tell
 the others that it hosts next. On Steam only the lobby's owner can change who owns it or what it
-says. Nor can anybody take another player's kart in a map carried over: on Steam a player coming
-back is known by their account, and off Steam by the peer they were, which only a secret the old
-host gave that player alone proves, everybody else told no more than its proof (a SHA-256 of it,
-`MatchResume.vouched`).
+says, and what a player says of themselves in it counts only as far as the host's word goes:
+another player saying they lost the host only makes the one the host named sure, and only the one
+it named is followed for saying they took the game on. Nor can anybody take another player's kart
+in a map carried over: on Steam a player coming back is known by their account, and off Steam by
+the peer they were, which only a secret the old host gave that player alone proves, everybody else
+told no more than its proof (a SHA-256 of it, `MatchResume.vouched`).
 
 **Back in your own kart.** A player whose game crashes, or whose connection goes, in the middle of a
 map can start it again and join the same game, and is back in their own kart, its score and all,
