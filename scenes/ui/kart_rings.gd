@@ -100,7 +100,9 @@ func _place(id: int, kart: Kart, color: Color, radius: float) -> void:
 		_shown[id] = 0.0
 		for ring: MeshInstance3D in _rings[id]:
 			hud.match_node.add_child(ring)
-	lay(_rings[id], kart.global_position, color, radius)
+	# Where the kart is drawn, between physics ticks, rather than where the last tick left it:
+	# followed tick by tick, the ring stepped along under a kart that glides.
+	lay(_rings[id], kart.get_global_transform_interpolated().origin, color, radius)
 
 
 ## A kart's ring in [param color] and the ink round it, the ink first, to put in a world and
@@ -156,6 +158,9 @@ static func _ring(inner: float, outer: float, color: Color, alpha: float) -> Mes
 	ring.material_override = SpawnRing.glow(color, alpha)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.top_level = true
+	# Put where the kart is drawn every frame, see [method lay]: smoothed between ticks again, it
+	# would lag behind it.
+	ring.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	return ring
 
 

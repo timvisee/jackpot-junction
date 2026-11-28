@@ -39,6 +39,10 @@ const GUARDED_RIM := HouseTheme.FOIL
 const GUARDED_EDGE := 3.0
 const HALO := 0.62
 const HALO_ABOVE := 4.0
+## How far the button on the chip is turned, in radians: too little to see, enough that the
+## viewport does not hold it to whole pixels as it does a control standing upright, see
+## [method _place_button].
+const UNSNAPPED := 0.0001
 const GUARDIAN := preload("res://scenes/jokers/list/guardian_angel.gd")
 ## The tag an item stands on beside its kart: a small ticket of the house's stock with a foil
 ## edge, GAME.md 8.1a, the shape the hints over a kart stand on too.
@@ -208,6 +212,9 @@ func _place_button(slot: int, kart: Kart) -> void:
 	var fade := _fade(tag)
 	button.size = button.get_combined_minimum_size()
 	button.position = box.grow(PAD).end - button.size * 0.6
+	# A hair off upright: a control standing upright is held to whole pixels, and the button
+	# stepped from pixel to pixel on a chip, drawn here, that glides with the kart.
+	button.rotation = UNSNAPPED
 	button.modulate.a = fade
 
 

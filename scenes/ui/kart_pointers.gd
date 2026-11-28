@@ -67,7 +67,9 @@ func _place(match_node: Match, rig: CameraRig) -> void:
 		if kart == null or not kart.alive or not kart.is_inside_tree():
 			continue
 		var mine := kart in here
-		var middle := kart.global_position + Vector3.UP * CameraRig.KART_MIDDLE
+		# Where the kart is drawn between physics ticks, so the marker glides with it.
+		var origin := kart.get_global_transform_interpolated().origin
+		var middle := origin + Vector3.UP * CameraRig.KART_MIDDLE
 		var behind := rig.camera.is_position_behind(middle)
 		var at := rig.camera.unproject_position(middle)
 		if not behind and screen.has_point(at):

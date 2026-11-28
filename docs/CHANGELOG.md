@@ -24,6 +24,8 @@ below, and hands the notes to the release workflow.
 
 ### Fixed
 
+- **Smooth signs over a moving kart.** The item's button beside a kart, the marker over it and the
+  ring under it glide with the kart instead of stepping along behind it.
 - **Your license from Manage players when you're alone.** Once everybody else had left an online
   game, License in Manage players did nothing; it holds your license up again.
 - **No dark box behind the slip's pins.** The pins beside the loyalty bets on the payout slip show

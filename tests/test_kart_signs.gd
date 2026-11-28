@@ -47,6 +47,9 @@ func test_a_kart_out_of_the_picture_is_pointed_at_from_the_edge() -> void:
 	var rival := match_node.kart_of(1)
 	rival.global_position = match_node.camera_rig.camera.global_position + Vector3(400.0, 0.0, 0.0)
 	rival.global_position.y = 0.0
+	rival.reset_physics_interpolation()
+	# Where it is drawn is worked out once a frame.
+	await _runner.simulate_frames(1, 17)
 	pointers._process(0.0)
 	var arrows := pointers._signs.filter(
 		func(each: Dictionary) -> bool: return each.color == match_node.slots[1].color()
@@ -68,6 +71,9 @@ func test_a_rivals_arrow_is_as_asked() -> void:
 		var kart := match_node.kart_of(seat)
 		kart.global_position = camera.global_position + Vector3(400.0 * (seat * 2 - 1), 0.0, 0.0)
 		kart.global_position.y = 0.0
+		kart.reset_physics_interpolation()
+		# Where it is drawn is worked out once a frame.
+		await _runner.simulate_frames(1, 17)
 	var of_seat := func(seat: int) -> Array:
 		pointers._process(0.0)
 		return pointers._signs.filter(
@@ -108,6 +114,9 @@ func test_a_dummy_out_of_the_picture_is_pointed_at_as_a_rival() -> void:
 	var dummy := match_node.kart_of(1)
 	dummy.global_position = match_node.camera_rig.camera.global_position + Vector3(400.0, 0.0, 0.0)
 	dummy.global_position.y = 0.0
+	dummy.reset_physics_interpolation()
+	# Where it is drawn is worked out once a frame.
+	await _runner.simulate_frames(1, 17)
 	Game.settings.rival_arrows = ViewChoices.RIVAL_ARROWS_FAINT
 	pointers._process(0.0)
 	var arrows := pointers._signs.filter(
