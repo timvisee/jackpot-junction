@@ -166,6 +166,16 @@ func _redraw() -> void:
 	_drawn = drawn
 	var had_focus := get_viewport().gui_get_focus_owner()
 	var lost := had_focus != null and _rows.is_ancestor_of(had_focus)
+	# The row and the button the cursor was on, to have it on the same again once they are drawn
+	# anew: Mute pressed draws them again, Unmute where it was.
+	var row_at := -1
+	var named := StringName()
+	if lost:
+		named = had_focus.name
+		var row: Node = had_focus
+		while row.get_parent() != _rows:
+			row = row.get_parent()
+		row_at = row.get_index()
 	for row: Node in _rows.get_children():
 		_rows.remove_child(row)
 		row.queue_free()
@@ -176,7 +186,10 @@ func _redraw() -> void:
 	for guest: Dictionary in guests:
 		_rows.add_child(_row(guest))
 	if lost:
-		_back.grab_focus()
+		var again: Control = null
+		if row_at < _rows.get_child_count():
+			again = _rows.get_child(row_at).find_child(named, true, false) as Control
+		(again if again != null and again.focus_mode != Control.FOCUS_NONE else _back).grab_focus()
 
 
 ## The host's own players, at this machine: there is nobody to show them out but themselves.

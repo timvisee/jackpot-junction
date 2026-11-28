@@ -196,8 +196,8 @@ func test_the_muted() -> void:
 
 
 ## At a client in a Steam game, Players lists everybody the host said, the host's own player marked
-## Host: Profile and Mute on each row and no Kick; Mute hides that player's emotes here, and Steam
-## is told who was played with, once each.
+## Host: Profile and Mute on each row and no Kick; Mute hides that player's emotes here, the cursor
+## staying on it, and Steam is told who was played with, once each.
 func test_players_at_a_client() -> void:
 	var session := _in_a_steam_game()
 	_fake.friends[FRIEND] = "Bo"
@@ -260,6 +260,7 @@ func test_players_at_a_client() -> void:
 	assert_object(cy.find_child("Profile", true, false)).is_not_null()
 	var mute := cy.find_child("Mute", true, false) as Button
 	assert_str(mute.tooltip_text).is_equal("Mute")
+	mute.grab_focus()
 	mute.pressed.emit()
 	assert_bool(Muted.slot(2)).is_true()
 	assert_bool(Muted.slot(0)).is_false()
@@ -267,6 +268,8 @@ func test_players_at_a_client() -> void:
 	var again := pane._rows.get_children()
 	var unmute := again[1].find_child("Mute", true, false) as Button
 	assert_str(unmute.tooltip_text).is_equal("Unmute")
+	# The cursor stays on it, Unmute now, rather than going off to Back.
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(unmute)
 	var picture := unmute.get_node("Picture") as IconButton.Picture
 	assert_int(picture.kind).is_equal(IconButton.Kind.MUTED)
 	var said := pane.find_children("*", "Label", true, false).map(

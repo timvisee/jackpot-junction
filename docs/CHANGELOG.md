@@ -24,6 +24,8 @@ below, and hands the notes to the release workflow.
 
 ### Fixed
 
+- **Mute keeps the cursor.** Pressing Mute in Manage players leaves the cursor on it, now Unmute,
+  instead of sending it to Back.
 - **A sharp edge on a card held up large.** The card the catalog holds up large has a sharp edge,
   and its shadow fades out smoothly instead of in bands with a hard outer edge.
 
