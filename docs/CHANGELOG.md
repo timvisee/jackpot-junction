@@ -17,6 +17,11 @@ below, and hands the notes to the release workflow.
   little less of the screen; on a phone, a handheld, a TV or with a bigger UI it stays as big. Its
   shadow no longer shows as a dark box round its corners.
 
+### Fixed
+
+- **A sharp edge on a card held up large.** The card the catalog holds up large has a sharp edge,
+  and its shadow fades out smoothly instead of in bands with a hard outer edge.
+
 ## [0.25.1] - 2026-11-28
 
 The rooms now act on the bombs, mines and dropped chips lying in them, from magnets and belts to

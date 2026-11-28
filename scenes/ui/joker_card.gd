@@ -96,12 +96,19 @@ class CardStyle:
 
 ## The card's body under everything on it: its shadow or its glow, its stock in the shape of the
 ## card, a bite out of either side at the stub, and the frame round it, as the card's style says.
+## Drawn large, held up in the catalog, see [CardZoom], its shadow fades out in more steps, each
+## a pixel or two wide rather than a band, and where it is drawn with multisampling its frame's
+## edge is left to that: a line's feathering is in the card's own units, as wide as it is blown up.
 class Body:
 	extends Control
 
+	## How many of the screen's pixels one of the card's is across, past which a frame drawn with
+	## multisampling is not feathered, see [method KeptPictures.scale_of].
+	const SHARP := 1.5
+
 	## The shadows drawn so far, by how far out they reach and whether bitten, see
 	## [method shadow_layers].
-	static var _shadows: Dictionary[Vector2i, Array] = {}
+	static var _shadows: Dictionary[Vector3i, Array] = {}
 
 	func _ready() -> void:
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -111,8 +118,9 @@ class Body:
 		var style := get_parent().get_theme_stylebox(&"panel") as CardStyle
 		if style == null:
 			return
+		var pixels := KeptPictures.scale_of(self)
 		if style.shadow.a > 0.0 and style.spread >= 1.0:
-			var layers := shadow_layers(roundi(style.spread), style.bitten)
+			var layers := shadow_layers(roundi(style.spread), style.bitten, pixels)
 			var each := 1.0 - pow(1.0 - style.shadow.a, 1.0 / layers.size())
 			for layer: PackedVector2Array in layers:
 				draw_colored_polygon(layer, Color(style.shadow, each))
@@ -120,17 +128,20 @@ class Body:
 		var half := style.frame_width * 0.5
 		var frame := CardPrint.outline(half, 10.0 - half, style.bitten)
 		frame.append(frame[0])
-		draw_polyline(frame, style.frame, style.frame_width, true)
+		var sampled := get_viewport().msaa_2d != Viewport.MSAA_DISABLED
+		draw_polyline(frame, style.frame, style.frame_width, not (sampled and pixels > SHARP))
 
 	## The card's outline grown out a step at a time to [param spread], the farthest first: a shadow
 	## or a glow laid in them, a little of it in each, fades out from the card's edge as a box's
-	## does, but in the card's own shape, its bites and all, or whole where not [param bitten].
-	static func shadow_layers(spread: int, bitten := true) -> Array:
-		var key := Vector2i(spread, int(bitten))
+	## does, but in the card's own shape, its bites and all, or whole where not [param bitten]. A
+	## step about a pixel and a half wide for a card drawn [param pixels] of the screen's to one of
+	## its own, so one blown up fades as smoothly as one at its size.
+	static func shadow_layers(spread: int, bitten := true, pixels := 1.0) -> Array:
+		var count := clampi(roundi(spread * maxf(pixels, 1.0) / 1.5), 3, 48)
+		var key := Vector3i(spread, int(bitten), count)
 		if _shadows.has(key):
 			return _shadows[key]
 		var shape := CardPrint.outline(0.0, 10.0, bitten)
-		var count := clampi(roundi(spread / 1.5), 3, 12)
 		var layers: Array = []
 		for i: int in count:
 			var grow := spread * float(count - i) / count
