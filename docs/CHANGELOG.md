@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-11-28
+
+A lost host is now found within seconds, a Steam game going straight to the next host, and online
+you can switch between playing and watching from the pause menu. It doesn't play with 0.25.x.
+
 ### Added
 
 - **A clock on the keep pick.** Choosing which joker to keep for the next map of a Grand Prix, a
@@ -3224,7 +3229,8 @@ from that, one way or another.
   accessibility options: the aim guide, flash reduction and colour-blind roof
   markers.
 
-[Unreleased]: https://github.com/timvisee/jackpot-junction/compare/v0.25.1...HEAD
+[Unreleased]: https://github.com/timvisee/jackpot-junction/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.26.0
 [0.25.1]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.25.1
 [0.25.0]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.25.0
 [0.24.1]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.24.1
