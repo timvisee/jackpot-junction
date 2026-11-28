@@ -262,6 +262,18 @@ func test_every_drawing_reads() -> void:
 					assert_str(cut["d"]).is_not_empty()
 
 
+## Every drawing goes into an exported game as the file it is, its `.import` saying so: the press
+## reads the SVG itself, and of a file imported as a texture an export ships the texture alone. Such
+## a drawing prints in the editor and is blank in every exported game, as the slot machines' reels
+## were in 0.25.0.
+func test_every_drawing_is_kept_as_it_is_for_an_export() -> void:
+	for folder: String in IconPress.FOLDERS:
+		for id: StringName in _files(folder):
+			var path := folder + id + ".svg.import"
+			var kept := FileAccess.get_file_as_string(path).contains('importer="keep"')
+			assert_bool(kept).override_failure_message("%s is not kept" % path).is_true()
+
+
 ## Every drawing prints, at a card's size and a HUD's, square and with something on it.
 func test_every_drawing_prints_at_every_size() -> void:
 	var ids: Array[StringName] = []

@@ -5305,8 +5305,11 @@ texture.
 3. Add the id to `JokerArt.known()` or `PowerUpArt.known()`.
 4. Run the tests. `test_every_joker_has_a_picture_and_every_picture_has_a_joker`
    and its power-up twin hold the lists to the catalog in both directions, and
-   `test_icon_press.gd` holds the files to the lists, reads every file and prints
-   every icon at a card's size and a HUD's.
+   `test_icon_press.gd` holds the files to the lists, reads every file, holds
+   every `.import` to `importer="keep"` and prints every icon at a card's size
+   and a HUD's. Godot imports a new SVG as a texture, and an exported game ships
+   only the texture of it: the press finds no drawing there, and the picture is
+   blank in every exported game while it prints in the editor.
 5. Run `make jokers` again and look at it next to the rest.
 
 An id with no file falls through: a joker gets Wild Card's picture and an item a
