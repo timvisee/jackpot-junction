@@ -173,16 +173,19 @@ var layers: Array[Dictionary] = []
 var breaks: Array[Vector3] = []
 
 
-## The drawing of a pad of [param family].
+## The drawing of a pad of [param family]. The Steam Controller of 2026 is drawn as the Steam
+## Deck, the nearest to it of the drawings Valve lets a game show, until Valve says its own may be,
+## with its own names.
 static func of(family: PadFamily.Family) -> PadDiagram:
 	var diagram := PadDiagram.new()
 	diagram.family = family
+	var valves := family in [PadFamily.Family.STEAM_DECK, PadFamily.Family.STEAM_CONTROLLER]
 	match family:
 		PadFamily.Family.PLAYSTATION:
 			diagram._one(PS5_ART, PS5_SPOTS)
 		PadFamily.Family.PLAYSTATION_4:
 			diagram._one(PS4_ART, PS4_SPOTS)
-		PadFamily.Family.STEAM_DECK when ResourceLoader.exists(DECK_FRONT):
+		_ when valves and ResourceLoader.exists(DECK_FRONT):
 			diagram._deck()
 		_:
 			diagram._one(XBOX_ART, XBOX_SPOTS)

@@ -13,6 +13,8 @@ below, and hands the notes to the release workflow.
 
 ### Changed
 
+- **The Steam Controller as the Deck.** Show controls draws the Steam Controller as the Steam Deck,
+  the nearest to it, with the Steam Controller's own names, until Valve's drawing of it may be shown.
 - **Spectate and Join.** The pause menu's switch between playing and watching online now says
   Spectate and Join.
 

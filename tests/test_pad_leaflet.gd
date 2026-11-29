@@ -242,6 +242,20 @@ func test_the_steam_deck_is_drawn_from_valves_drawings_where_they_are() -> void:
 		assert_bool(whole.has_point(deck.spots[spot])).is_true()
 
 
+## The Steam Controller is drawn as the Steam Deck where a Steam build has Valve's drawings, until
+## Valve says its own may be shown, with its own names.
+func test_the_steam_controller_is_drawn_as_the_deck() -> void:
+	var pad := PadDiagram.of(PadFamily.Family.STEAM_CONTROLLER)
+	assert_int(pad.family).is_equal(PadFamily.Family.STEAM_CONTROLLER)
+	assert_str(pad.name_of(&"rt")).is_equal("R2")
+	if not ResourceLoader.exists(PadDiagram.DECK_FRONT):
+		assert_object(pad.art).is_same(PadDiagram.XBOX_ART)
+		return
+	var deck := PadDiagram.of(PadFamily.Family.STEAM_DECK)
+	assert_int(pad.layers.size()).is_equal(deck.layers.size())
+	assert_array(pad.spots.keys()).contains_exactly_in_any_order(deck.spots.keys())
+
+
 ## The keyboard's sheets, GAME.md 8.3b: each key bound by its place says what it does there, a key
 ## that does two things says both; the menus' sheet keeps to what a menu is mostly worked with.
 func test_the_keyboards_sheets_say_what_each_key_does() -> void:
