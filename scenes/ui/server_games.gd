@@ -2,10 +2,11 @@ class_name ServerGames
 extends Control
 ## The games on a dedicated server, GAME.md 9.3a, once Play Online has connected to it, under the
 ## name its owner gave it, or Games for one with none: a row each the way the LAN games screen lists
-## the games on the network, with Join and Watch, see
-## [GameList], and under them Make a game, which starts one there and goes into its lobby with the
-## host's say. Joining or watching one goes into its lobby the way joining a LAN game does. Back
-## hangs up and goes back to Play Online's servers, and so does the server going away.
+## the games on the network, with Join and Watch, see [GameList], its people's chips and how it is
+## played as its game says them, see [ListedGame]. Under them Make a game, which starts one there
+## and goes into its lobby with the host's say. Joining or watching one goes into its lobby the way
+## joining a LAN game does. Back hangs up and goes back to Play Online's servers, and so does the
+## server going away.
 
 ## The line to the server Play Online made, see [ServerLink].
 var link: ServerLink
@@ -95,8 +96,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_busy_done()
 
 
+## [param games] as the server lists them, cleaned, see [method ListedGame.heard].
 func _show_games(games: Array[Dictionary]) -> void:
-	_games.show_games(games, make_button)
+	var shown: Array[Dictionary] = []
+	for game: Dictionary in games:
+		shown.append(ListedGame.heard(game))
+	_games.show_games(shown, make_button)
 
 
 func _make() -> void:

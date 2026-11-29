@@ -26,6 +26,9 @@ func after_test() -> void:
 
 
 func test_the_lan_screen_finds_a_hosted_game_and_what_it_is() -> void:
+	# How it is played is not known to the host here, so the lists are told nothing of it.
+	var config_was := Game.pending_config
+	Game.pending_config = null
 	var host_match: Match = auto_free(MATCH_SCENE.instantiate())
 	host_match.name = "Match"
 	host_match.with_hud = false
@@ -58,9 +61,15 @@ func test_the_lan_screen_finds_a_hosted_game_and_what_it_is() -> void:
 	assert_bool(game["password"]).is_true()
 	assert_bool(game["lobby"]).is_true()
 	assert_str(game["address"]).is_not_empty()
+	# Its people's colors, and in the lobby with no match chosen, no bots: drawn as chips, see
+	# [ListedGame].
+	assert_bool(game["chips"]).is_true()
+	assert_array(game["colors"]).is_equal([host_match.slots[0].color_index])
+	assert_int(game["bots"]).is_equal(0)
+	assert_str(game["mode"]).is_empty()
 	# Hosted by a test, it says it is one, see [method NetDoor.listed_title].
 	assert_str(GameList.title_of(game)).is_equal(NetDoor.TEST_TITLE)
-	assert_str(GameList.describe(game)).is_equal("In the lobby · 1/3 players · password")
+	assert_str(GameList.describe(game)).is_equal("In the lobby · password")
 	assert_bool(game["watching"]).is_true()
 	assert_bool(game["watch_password"]).is_true()
 	# On Play Online's LAN tab it is a row: the button that joins it, and Watch beside it.
@@ -83,9 +92,11 @@ func test_the_lan_screen_finds_a_hosted_game_and_what_it_is() -> void:
 	assert_object(join).is_not_null()
 	# Where the game is hosted, said when a pointer rests on it.
 	assert_str(join.tooltip_text).is_equal("Host: %s:%d" % [game["address"], port])
-	assert_str(screen.found.row_text(id)).is_equal(
-		"Test game\nIn the lobby · 1/3 players · password"
-	)
+	# Its seats and ping at the row's end, and a padlock after its name for the password.
+	assert_str(screen.found.row_text(id)).is_equal("Test game\nIn the lobby")
+	assert_object(join.find_child("Seats", true, false)).is_not_null()
+	assert_object(join.find_child("Padlock", true, false)).is_not_null()
+	assert_str(join.accessibility_description).contains("In the lobby · password")
 	# Named by its host, it is listed by that name.
 	session.door.title = "Friday night"
 	waited = 0
@@ -106,6 +117,7 @@ func test_the_lan_screen_finds_a_hosted_game_and_what_it_is() -> void:
 	holder.queue_free()
 	Settings.remove_files(SETTINGS)
 	Game.settings = settings_were
+	Game.pending_config = config_was
 	# Gone quiet, it is forgotten.
 	session.queue_free()
 	await await_millis(int(LanFinder.FORGET_AFTER * 1000.0) + 600)

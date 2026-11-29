@@ -232,3 +232,23 @@ func test_back_and_the_server_going_both_go_back_to_play_online() -> void:
 	var gone := await _wait_until(func() -> bool: return _left.size() == 2, 4000)
 	assert_bool(gone).override_failure_message("the server going was never noticed").is_true()
 	assert_str(_left[1]).is_equal("The server closed the connection")
+
+
+## A game that says its people's colors is drawn as a Steam game is, GAME.md 9.3a: its seats as
+## chips, how it is played, and a padlock for its password.
+func test_a_games_row_shows_its_people() -> void:
+	var screen := await _screen()
+	_hall.make_game(_hall.multiplayer.get_peers()[0])
+	assert_bool(await _wait_until(func() -> bool: return not _launched.is_empty(), 4000)).is_true()
+	var state := {"name": "Bo", "players": 2, "most": 4, "lobby": false, "password": true}
+	state.merge({"map": "Crossfire", "colors": [1, 3], "bots": 2, "mode": "Grand Prix"})
+	_report(0, {"state": state})
+	var games: GameList = screen._games
+	var listed := await _wait_until(func() -> bool: return games.get_child_count() == 1, 4000)
+	assert_bool(listed).override_failure_message("the game never showed").is_true()
+	assert_str(games.row_text(1)).is_equal("Bo's game\nPlaying Crossfire · Grand Prix")
+	var join: Button = games.find_child("Join1", true, false)
+	assert_object(join.find_child("Padlock", true, false)).is_not_null()
+	var seats: GameSeats = join.find_child("Seats", true, false)
+	assert_array(seats.colors).is_equal([1, 3])
+	assert_int(seats.bots).is_equal(2)

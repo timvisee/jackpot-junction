@@ -2351,7 +2351,7 @@ msgstr "Verlaten"
 msgid "Catalog"
 msgstr "Catalogus"
 
-#: scenes/match/pause_menu.gd scenes/match/timeline_record.gd scenes/ui/game_mode_picker.gd scenes/ui/results_screen.gd scripts/store/steam_presence.gd
+#: scenes/match/pause_menu.gd scenes/match/timeline_record.gd scenes/net/listed_game.gd scenes/ui/game_mode_picker.gd scenes/ui/results_screen.gd
 msgid "Grand Prix"
 msgstr "Grand Prix"
 
@@ -2787,7 +2787,7 @@ msgstr "Beslissing: %s"
 msgid "Showdown"
 msgstr "Showdown"
 
-#: scenes/match/timeline_record.gd scripts/store/steam_presence.gd
+#: scenes/match/timeline_record.gd scenes/net/listed_game.gd
 msgid "Final Hand"
 msgstr "Laatste Hand"
 
@@ -2811,7 +2811,7 @@ msgstr "Geslaagd voor het %s"
 msgid "Single map"
 msgstr "Losse map"
 
-#: scenes/match/timeline_record.gd scenes/ui/match_options.gd scripts/store/steam_presence.gd
+#: scenes/match/timeline_record.gd scenes/net/listed_game.gd scenes/ui/match_options.gd
 msgid "Teams"
 msgstr "Teams"
 
@@ -3033,6 +3033,10 @@ msgstr "Je bent weg, dus het spel is voorbij."
 #: scenes/net/host_handover.gd
 msgid "%s left, so the game is over."
 msgstr "%s is weg, dus het spel is voorbij."
+
+#: scenes/net/listed_game.gd scenes/ui/game_list.gd
+msgid "Single map, %d min"
+msgstr "Losse map, %d min"
 
 #: scenes/net/net_conduct.gd
 msgid "%s was kicked: abnormal behavior detected"
@@ -4850,10 +4854,6 @@ msgstr "Team: %s"
 #: scenes/ui/frame_counter.gd
 msgid "%d fps"
 msgstr "%d fps"
-
-#: scenes/ui/game_list.gd scripts/store/steam_presence.gd
-msgid "Single map, %d min"
-msgstr "Losse map, %d min"
 
 #. A game in a list of games, named after its host, who has no name.
 #: scenes/ui/game_list.gd

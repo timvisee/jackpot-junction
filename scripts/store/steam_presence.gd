@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 	# and for a host who goes, what it is played as, who hosts it now and who after them.
 	var lobbies := Store.steam.lobbies
 	if lobbies.hosting and Net.session != null and place.has("players"):
-		var said := lobby_says(get_tree().current_scene, Net.session, Game.pending_config)
+		var said := lobby_says(Net.session, Game.pending_config)
 		said[SteamLobby.HOST_KEY] = Store.steam.persona()
 		said[SteamLobby.PING_KEY] = Store.steam.public.here()
 		var door := Net.session.door
@@ -119,48 +119,20 @@ static func place_of(scene: Node) -> Dictionary:
 	return place
 
 
-## What the lobby of the Steam game hosted in [param scene] over [param session] says of it, for
-## the lists of games, GAME.md 10.8: its name, the people in it, their colors and how many may play,
-## the bots, the map with how far into a Grand Prix it is, empty in the lobby, how it is played, as
-## [param config] has it, and whether anybody may watch.
-static func lobby_says(scene: Node, session: NetSession, config: MatchConfig) -> Dictionary:
-	var match_node: Match = scene.get("match_node") if scene != null else null
-	var in_match := scene != null and scene.scene_file_path == Game.MATCH_SCENE
-	var colors: PackedStringArray = []
-	var bots := 0
-	if match_node != null:
-		for slot: PlayerSlot in match_node.slots:
-			if slot.is_human():
-				colors.append(str(slot.color_index))
-			elif in_match:
-				bots += 1
-	if not in_match and config != null:
-		# In the lobby the bots are still to come: as many as the match settings ask for, as far as
-		# there are seats for them.
-		bots = clampi(config.bots_for(colors.size()), 0, maxi(config.seats - colors.size(), 0))
-	var door := session.door
-	return {
-		SteamLobby.TITLE_KEY: door.title,
-		SteamLobby.PLAYERS_KEY: colors.size(),
-		SteamLobby.MOST_KEY: door.max_players,
-		SteamLobby.COLORS_KEY: ",".join(colors),
-		SteamLobby.BOTS_KEY: bots,
-		SteamLobby.MAP_KEY: LanBeacon.map_of(session) if in_match else "",
-		SteamLobby.MODE_KEY: mode_of(config),
-		SteamLobby.WATCHING_KEY: "1" if door.watchers_allowed else "0",
-	}
-
-
-## How the game [param config] sets up is played, in a few words for the lists of games: "Grand
-## Prix", "Single map, 5 min", with "Teams" after it for a game of teams. In English, since it goes
-## to other machines, which say it in their own language, see [method GameList.mode_words].
-static func mode_of(config: MatchConfig) -> String:
-	if config == null:
-		return ""
-	var mode := Lang.later("Final Hand") if config.final_hand else Lang.later("Grand Prix")
-	if not config.final_hand and config.rounds <= 0:
-		mode = Lang.later("Single map, %d min") % roundi(config.duration / 60.0)
-	return mode + (" · " + Lang.later("Teams") if config.teams > 0 else "")
+## What the lobby of the Steam game hosted over [param session] says of it, for the lists of games,
+## GAME.md 10.8: how it stands, as a game on the network or a dedicated server's says it too, see
+## [ListedGame], played as [param config] has it; in a lobby every value is a word, so the colors of
+## its people are a line of numbers, "0,4,5", and whether anybody may watch "1" or "0".
+static func lobby_says(session: NetSession, config: MatchConfig) -> Dictionary:
+	var said := ListedGame.of(session, config)
+	var colors := PackedStringArray()
+	for color: int in said[SteamLobby.COLORS_KEY]:
+		colors.append(str(color))
+	said[SteamLobby.COLORS_KEY] = ",".join(colors)
+	said[SteamLobby.WATCHING_KEY] = "1" if said[SteamLobby.WATCHING_KEY] else "0"
+	# Whether it is in the lobby is said by having no map.
+	said.erase("lobby")
+	return said
 
 
 ## Steam's keys for [param place], GAME.md 10.8's table: the token and what fills it in.

@@ -138,7 +138,9 @@ func _exit_tree() -> void:
 
 ## What each game is called and whose it is, and how it stands, as the Play Online screen lists
 ## it: the way a LAN game found on the network says it, with the port it is played on, see
-## [GameList]. Only games up and with somebody playing, the ones in the lobby first.
+## [GameList]; its people's colors, its bots and how it is played as the game said them, for its
+## row to be drawn the way a Steam game's is, which the hall passes on without naming what says
+## them. Only games up and with somebody playing, the ones in the lobby first.
 func listing() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for id: int in _games:
@@ -149,25 +151,25 @@ func listing() -> Array[Dictionary]:
 		# What the server's page calls a host with no name, and a name to anybody else.
 		var host := str(state.get("name", ""))
 		host = host if not host.is_empty() else "Host"  # NO_TRANSLATE
-		(
-			found
-			. append(
-				{
-					"id": id,
-					"name": host,
-					"title": str(state.get("title", "")),
-					"map": str(state.get("map", "")),
-					"version": GameVersion.current(),
-					"port": game["port"],
-					"players": int(state.get("players", 0)),
-					"most": int(state.get("most", 0)),
-					"password": bool(state.get("password", false)),
-					"watching": bool(state.get("watching", true)),
-					"watch_password": bool(state.get("watch_password", false)),
-					"lobby": bool(state.get("lobby", true)),
-				}
-			)
-		)
+		var listed := {
+			"id": id,
+			"name": host,
+			"title": str(state.get("title", "")),
+			"map": str(state.get("map", "")),
+			"version": GameVersion.current(),
+			"port": game["port"],
+			"players": int(state.get("players", 0)),
+			"most": int(state.get("most", 0)),
+			"password": bool(state.get("password", false)),
+			"watching": bool(state.get("watching", true)),
+			"watch_password": bool(state.get("watch_password", false)),
+			"lobby": bool(state.get("lobby", true)),
+		}
+		if state.has("colors"):
+			listed["colors"] = PackedInt32Array(state["colors"])
+			listed["bots"] = int(state.get("bots", 0))
+			listed["mode"] = str(state.get("mode", ""))
+		found.append(listed)
 	found.sort_custom(
 		func(a: Dictionary, b: Dictionary) -> bool:
 			if a["lobby"] != b["lobby"]:

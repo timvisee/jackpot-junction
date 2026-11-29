@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 		var said: Variant = bytes_to_var(packet)
 		if not said is Dictionary or (said as Dictionary).get("game", "") != LanBeacon.ANSWER:
 			continue
-		var game: Dictionary = said
+		var game := ListedGame.heard(said)
 		var id := int(game.get("id", 0))
 		var known: Dictionary = _heard.get(id, {})
 		# One game heard by the network and by this machine's own address is one game, found at

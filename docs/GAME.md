@@ -8002,19 +8002,27 @@ where the eye already is when it finds the list wanting. An empty list is the li
 top, where it once said it was empty, "No servers yet" and the like, which is the same thing said
 as something to do about it. Sunk in rather than raised: the
 game's gold-barred pane, tried first, read as a dialog box come up over the screen rather than a
-part of it. A row each: a
-button with the game's name on it, over a smaller line in gray saying whether it is in the lobby
-or which map it is on, "Playing Crossfire, map 2 of 3", how many play in it of how many may, and
-whether it wants a password, which joins it, and an eye beside it, which watches it instead, see 10.3, "Watch" its tooltip: a word
+part of it. A row each, drawn the way a Steam game's is, 10.8: a
+button with the game's name on it, a padlock after it when it wants a password, over a smaller
+line in gray saying whether it is in the lobby or which map it is on and how it is played,
+"Playing Crossfire, map 2 of 3 · Grand Prix", and at its right end the seats as chips, its
+people's in their colors, its bots' gray and its free seats rings, which joins it, and an eye beside it, which watches it instead, see 10.3, "Watch" its tooltip: a word
 on every row beside the words of the row is one more word to read, and the eye is the same on all
-of them. The eye cannot be pressed on a game whose host lets nobody watch. A pointer resting on a
+of them. The eye cannot be pressed on a game whose host lets nobody watch. A game with every seat
+taken says Full after its name, its button dimmed, and can only be watched. A pointer resting on a
 game's row says where it is hosted, "Host:" and its address and port. A game on a version this one cannot play says which version
 it is on and neither can be pressed, its words dimmed with them. A game's name is the one its host
 gave it in Lobby settings, see 9.6, and with none it is whose it is, "Ann's game", by the name of
 whoever has the host's say, so it follows the say as it passes. A name is up to 32 characters on
 one line, cleaned the way a player's name is, and a name or a line too long for its row ends in an
 ellipsis. The rows go in the lobby first, then by name. A host on an older version that says no
-name and no map is listed by whose it is and "Playing". A game hosted by a test, in the unit tests or the
+name and no map is listed by whose it is and "Playing", and one from before 2026-11-29 that says
+nothing of its people's colors keeps the row it had, how many play in it of how many may and
+whether it wants a password said in its gray line, with no chips. Every host tells
+every list how its game stands by the one account (`ListedGame`): the Steam lobby, a LAN host's
+answer and a dedicated server's list, so the three never say a game differently. Anything not yet
+known is left off rather than guessed: a dedicated server's game says nothing of how it is played,
+nor of bots to come, until the player with the say has chosen a match, 9.3a. A game hosted by a test, in the unit tests or the
 multiplayer check, says it is one, "(test)" after its name or "Test game" for one with none, since
 it answers anybody on the network who looks, its developer's own game among them; the server check
 names its server and its game "Server check (test)". The list is made again as games come, go and change, and a
@@ -8224,7 +8232,11 @@ server's owner gave it, or Games for a server with none, lists the server's game
 the way LAN games lists the games on the network, in the same box, headed "Games on this server"
 and with Make a game as its link,
 a row each the way LAN games has them, the game's name over how it stands, which joins it, with
-the eye beside it, and Make a game under them. A game made on a server is named the way a hosted
+the eye beside it, and Make a game under them. Each game tells the server how it stands as a LAN
+host answers it, its people's colors, its bots and how it is played among it, and the server
+passes that on in its list without naming anything of the game. How it is played, and the bots
+still to come in its lobby, are said once the player with the say has chosen a match, and not
+before. A game made on a server is named the way a hosted
 one is, by its maker in Lobby settings, which start from the name the maker last gave, and anybody
 the host's say passes to can change it. Over the box it says which server it is and what to do there, "Connected to" its address
 and port, "Join a game on this server, or make one now." On all
@@ -11448,8 +11460,10 @@ friend is in it, over a gray line of its mode and where it is: "Grand Prix · Cr
 "In the lobby · Single map, 5 min". At the row's right end, the seats as chips: a chip in their
 color for each player, a gray chip for each bot and a ring for each free seat, so bots making way
 for people is seen at a glance. Then the ping, as four bars and its number, and the eye beside the
-row, to watch. Each host writes its Steam ping location into its lobby, so the ping is Steam's
-estimate from here, made without connecting. Over 200 ms it is one red bar, and the game can still
+row, to watch. The LAN tab and a server's games draw their rows the same way, from the same
+account of a game every host gives (`ListedGame`, `GameList`, `GameSeats`), 9.3 and 9.3a. Each
+host writes its Steam ping location into its lobby, so the ping is Steam's estimate from here, made
+without connecting. Over 200 ms it is one red bar, and the game can still
 be joined. There is no language on a row: the game has no chat, so players of different languages
 have nothing to say to each other that emotes do not say. Over the list, how many people are
 playing the game on Steam right now, "140 playing now", but only from 50 up: a smaller number

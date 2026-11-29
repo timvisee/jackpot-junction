@@ -4,7 +4,8 @@ extends Node
 ## LAN screen asks, about once a second, on [constant PORT] of every machine the network reaches
 ## and of its own; a host answers from there, to whoever asked, with what somebody choosing a game
 ## wants to know: what it is called and whose it is, whether it is still in the lobby or which map
-## it is on, how many play in it and may, and whether it wants a password. Asking rather than
+## it is on, the people and bots in it and how many may play, how it is played, and whether it wants
+## a password. The asking end times the answer for the ping, see [LanFinder]. Asking rather than
 ## calling out unasked is what lets several copies of the game on one machine all look: only the
 ## host has to have the port to itself.
 ##
@@ -53,7 +54,9 @@ func _process(_delta: float) -> void:
 		_udp.put_packet(var_to_bytes(answer()))
 
 
-## What this game says about itself.
+## What this game says about itself: whose it is, where to join it and whether it wants a
+## password, and how it stands as every list of games has it, see [ListedGame], so its row is drawn
+## the way a Steam game's is, its people's chips and how it is played among it.
 func answer() -> Dictionary:
 	var match_node := session.match_node
 	var host_name := ""
@@ -61,26 +64,19 @@ func answer() -> Dictionary:
 		for slot: PlayerSlot in match_node.slots:
 			if slot.is_local_human() and host_name.is_empty():
 				host_name = slot.display_name()
-	var playing := NetDoor.locals(match_node)
-	for guest: Dictionary in session.host_controls.guests():
-		playing += 1 if guest.has("color") else 0
-	return {
+	var said := {
 		"game": ANSWER,
 		"id": id,
 		# Empty for a host with no name, which each list calls its own way, see
 		# [method GameList.default_title].
 		"name": host_name,
-		"title": session.door.listed_title(),
-		"map": map_of(session),
 		"version": session.version,
 		"port": game_port,
-		"players": playing,
-		"most": session.door.max_players,
 		"password": not session.door.password.is_empty(),
-		"watching": session.door.watchers_allowed,
 		"watch_password": session.door.watchers_locked(),
-		"lobby": not session.in_arena,
 	}
+	said.merge(ListedGame.of(session, Game.pending_config))
+	return said
 
 
 ## The map [param session]'s room is on, with how far into a Grand Prix it is, "Crossfire, map 2 of

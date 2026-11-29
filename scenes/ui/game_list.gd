@@ -4,12 +4,15 @@ extends VBoxContainer
 ## gave it or else whose it is, over a smaller line in gray saying whether it is in the lobby or on
 ## which map, how many play in it of how many may and whether it wants a password, which joins it;
 ## and an eye beside it, which watches it instead. A game this version cannot play can be neither,
-## and one whose host lets nobody watch cannot be watched. The LAN games screen lists the games
-## found on the network in one, and Play Online a dedicated server's, 9.3a.
+## and one whose host lets nobody watch cannot be watched. Play Online's Steam tab lists Steam
+## games in one, 10.8, its LAN tab the games found on the network, 9.3, and a server's games screen
+## that server's, 9.3a.
 ##
-## A Steam game, 10.8, says how it is played rather than how many play in it, and draws its seats
-## and ping at the row's end instead, see [GameSeats], with Friend after its name when a friend is
-## in it. A full one cannot be joined, says so, and can still be watched.
+## A game that says the colors of its people, see [ListedGame], which every host on this version
+## does, says how it is played rather than how many play in it, and draws its seats and ping at the
+## row's end instead, see [GameSeats], with a padlock after its name when it wants a password and
+## Friend when a Steam friend is in it. A full one cannot be joined, says so, and can still be
+## watched.
 
 ## [param game] chosen, to play in, [param mode] "join", or to watch, "watch".
 signal chosen(game: Dictionary, mode: String)
@@ -17,14 +20,17 @@ signal chosen(game: Dictionary, mode: String)
 ## The longest map a game is said to be on, "Crossfire, map 2 of 3", as a host on the network says
 ## it.
 const MAP_LENGTH := 48
-## The Friend and Full tags: their ink, the gold's, and a full game's gray.
+## The Friend and Full tags: their ink, the gold's, and a full game's gray; and the padlock's ink
+## and how big it is.
 const FRIEND_FILL := Palette.CHIP_GOLD
 const FULL_FILL := Color(0.36, 0.35, 0.4)
+const LOCK_INK := Color(0.72, 0.71, 0.77)
+const LOCK_SIZE := 18.0
 ## The tags, by what their labels are named; what each says is [method tag_words]'s. NO_TRANSLATE
 const FRIEND_TAG := "Friend"
 const FULL_TAG := "Full"
-## How a Steam game is played on a single map, as [method SteamPresence.mode_of] says it, shown
-## through tr().
+## How a game is played on a single map, as [method ListedGame.mode_of] says it, shown through
+## tr().
 const SINGLE_MAP := "Single map, %d min"
 
 
@@ -75,8 +81,9 @@ static func default_title(host: String) -> String:
 
 
 ## How [param game] stands, in a line under its name: in the lobby or on which map, how many play
-## in it and may, and the rest.
-static func describe(game: Dictionary) -> String:
+## in it and may, and the rest; whether it wants a password only with [param locked], which a row
+## with a padlock leaves to it.
+static func describe(game: Dictionary, locked := true) -> String:
 	var where := Lang.t("In the lobby")
 	if not game["lobby"]:
 		var map := map_words(PlayerNames.clean(str(game.get("map", "")), MAP_LENGTH))
@@ -90,7 +97,7 @@ static func describe(game: Dictionary) -> String:
 		var most := int(game["most"])
 		var count := Lang.tn("{players}/{most} player", "{players}/{most} players", most)
 		parts.append(count.format({"players": int(game["players"]), "most": most}))
-	if game["password"]:
+	if game["password"] and locked:
 		# TRANSLATORS: In the line under a game's name in a list of games: it wants a password.
 		parts.append(Lang.t("password"))
 	if not NetDoor.compatible(Game.version(), str(game["version"])):
@@ -120,8 +127,8 @@ static func tag_words(tag: String) -> String:
 	return Lang.t("Friend")
 
 
-## How a Steam game is played, as its host said it in English, see [method SteamPresence.mode_of],
-## in the language spoken: "Single map, 5 min · Teams" a part at a time.
+## How a game is played, as its host said it in English, see [method ListedGame.mode_of], in the
+## language spoken: "Single map, 5 min · Teams" a part at a time.
 static func mode_words(said: String) -> String:
 	var parts := PackedStringArray()
 	var before := SINGLE_MAP.get_slice("%d", 0)
@@ -152,9 +159,10 @@ func _row(game: Dictionary) -> HBoxContainer:
 	var playable := NetDoor.compatible(Game.version(), str(game["version"]))
 	var join := MenuTheme.button("", Type.BODY)
 	join.name = "Join%d" % int(game["id"])
-	MenuTheme.two_lines(join, title_of(game), describe(game), ServerList.WHERE_INK)
+	var chips := bool(game.get("chips", false))
+	MenuTheme.two_lines(join, title_of(game), describe(game, not chips), ServerList.WHERE_INK)
 	var full := is_full(game)
-	if bool(game.get("chips", false)):
+	if chips:
 		_seats_on(join, game, full)
 	# Its words dimmed with it, which are not the button's own.
 	if not playable or full:
@@ -182,20 +190,18 @@ static func is_full(game: Dictionary) -> bool:
 	return bool(game.get("chips", false)) and most > 0 and int(game.get("players", 0)) >= most
 
 
-## A Steam game's row: its words on the left, the seats and the ping at the end, see [GameSeats],
-## and its tags after its name; its whole standing said in words for a screen reader.
+## A row of a game that says its people's colors: its words on the left, the seats and the ping at
+## the end, see [GameSeats], and after its name a padlock and its tags; its whole standing said in
+## words for a screen reader.
 func _seats_on(join: Button, game: Dictionary, full: bool) -> void:
 	var words := join.get_node("Words") as VBoxContainer
 	words.offset_left = 22.0
 	words.offset_right = -(GameSeats.WIDTH + 22.0)
 	for line: Node in words.get_children():
 		(line as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var tags: Array[String] = []
-	if bool(game.get("friend", false)):
-		tags.append(FRIEND_TAG)
-	if full:
-		tags.append(FULL_TAG)
-	if not tags.is_empty():
+	var tags := _tags_of(game, full)
+	var locked := bool(game["password"])
+	if not tags.is_empty() or locked:
 		var named := words.get_node("Name") as Label
 		var row := HBoxContainer.new()
 		row.name = "NameRow"
@@ -207,6 +213,8 @@ func _seats_on(join: Button, game: Dictionary, full: bool) -> void:
 		row.add_child(named)
 		# As wide as its words beside the tags, where trimming would shrink it to nothing.
 		named.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		if locked:
+			row.add_child(_padlock())
 		for tag: String in tags:
 			row.add_child(_tag(tag, FULL_FILL if tag == FULL_TAG else FRIEND_FILL))
 	var seats := GameSeats.of(game)
@@ -214,6 +222,22 @@ func _seats_on(join: Button, game: Dictionary, full: bool) -> void:
 	seats.offset_left = -(GameSeats.WIDTH + 18.0)
 	seats.offset_right = -18.0
 	join.add_child(seats)
+	_say_row(join, game, full)
+
+
+## The tags after [param game]'s name: Friend for a Steam friend's, and Full for a [param full] one.
+static func _tags_of(game: Dictionary, full: bool) -> Array[String]:
+	var tags: Array[String] = []
+	if bool(game.get("friend", false)):
+		tags.append(FRIEND_TAG)
+	if full:
+		tags.append(FULL_TAG)
+	return tags
+
+
+## [param game]'s whole standing on its button [param join], in words for a screen reader: how it
+## stands, how many are in it, its ping and its tags.
+func _say_row(join: Button, game: Dictionary, full: bool) -> void:
 	var most := int(game.get("most", 0))
 	var seated := tr_n("{people} of {most} player", "{people} of {most} players", most)
 	var standing: PackedStringArray = [
@@ -222,9 +246,11 @@ func _seats_on(join: Button, game: Dictionary, full: bool) -> void:
 	var bots := int(game.get("bots", 0))
 	if bots > 0:
 		standing.append(tr_n("%d bot", "%d bots", bots) % bots)
-	if seats.ping >= 0:
-		standing.append(tr("%d ms") % seats.ping)
+	var ping := int(game.get("ping", SteamPublic.NO_PING))
+	if ping >= 0:
+		standing.append(tr("%d ms") % ping)
 	var parts: PackedStringArray = [describe(game), ", ".join(standing)]
+	var tags := _tags_of(game, full)
 	if not tags.is_empty():
 		parts.append(
 			", ".join(
@@ -232,6 +258,21 @@ func _seats_on(join: Button, game: Dictionary, full: bool) -> void:
 			)
 		)
 	ScreenReader.name(join, title_of(game), " · ".join(parts))
+
+
+## The padlock after the name of a game that wants a password, in the gray of the line under it.
+static func _padlock() -> Control:
+	var lock := Control.new()
+	lock.name = "Padlock"
+	lock.custom_minimum_size = Vector2(LOCK_SIZE, LOCK_SIZE)
+	lock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lock.draw.connect(
+		func() -> void:
+			var box := Rect2(Vector2.ZERO, lock.size)
+			IconPress.draw(lock, box, &"ui_padlock", LOCK_INK, IconPress.Ground.PAPER)
+	)
+	return lock
 
 
 ## A tag after a game's name, its word in small capitals on [param fill].

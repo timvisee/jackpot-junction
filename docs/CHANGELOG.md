@@ -15,6 +15,9 @@ below, and hands the notes to the release workflow.
 
 - **Scroll with a finger on a Steam Deck.** The catalog, the achievements, the pause menu and the
   kart dialog's rack scroll with a finger on a Steam Deck's screen, and a tap picks what it lands on.
+- **Who's playing, on every list.** LAN games and a dedicated server's games show their players'
+  chips, the bots and how the game is played, as Steam games do, with a padlock on one that wants a
+  password.
 
 ### Changed
 

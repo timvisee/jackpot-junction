@@ -189,14 +189,20 @@ func test_a_game_is_made_listed_and_forgotten_when_its_process_ends() -> void:
 	assert_int(int(game["players"])).is_equal(1)
 	assert_bool(bool(game["lobby"])).is_true()
 	assert_str(str(game["version"])).is_equal(Game.version())
-	# What its host called it and the map it is on, as the game says them.
+	# A game that has not said its people's colors is listed without them.
+	assert_bool(game.has("colors")).is_false()
+	# What its host called it, the map it is on, its people's colors, its bots and how it is
+	# played, as the game says them, see [ListedGame].
 	var state := {"name": "Ann", "title": "Friday night", "map": "Crossfire", "players": 1}
-	state.merge({"most": 4, "lobby": false})
+	state.merge({"most": 4, "lobby": false, "colors": [3], "bots": 3, "mode": "Grand Prix"})
 	_report(0, {"state": state})
 	var named := await _wait_until(func() -> bool: return lists[-1][0].get("title") != "", 4000)
 	assert_bool(named).override_failure_message("the game's name never showed").is_true()
 	assert_str(str(lists[-1][0]["title"])).is_equal("Friday night")
 	assert_str(str(lists[-1][0]["map"])).is_equal("Crossfire")
+	assert_array(Array(lists[-1][0]["colors"])).is_equal([3])
+	assert_int(int(lists[-1][0]["bots"])).is_equal(3)
+	assert_str(str(lists[-1][0]["mode"])).is_equal("Grand Prix")
 	_ended.append(1001)
 	var gone := await _wait_until(func() -> bool: return lists[-1].is_empty(), 4000)
 	assert_bool(gone).override_failure_message("the game stayed in the list").is_true()

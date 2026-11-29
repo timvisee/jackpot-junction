@@ -2349,7 +2349,7 @@ msgstr ""
 msgid "Catalog"
 msgstr ""
 
-#: scenes/match/pause_menu.gd scenes/match/timeline_record.gd scenes/ui/game_mode_picker.gd scenes/ui/results_screen.gd scripts/store/steam_presence.gd
+#: scenes/match/pause_menu.gd scenes/match/timeline_record.gd scenes/net/listed_game.gd scenes/ui/game_mode_picker.gd scenes/ui/results_screen.gd
 msgid "Grand Prix"
 msgstr ""
 
@@ -2785,7 +2785,7 @@ msgstr ""
 msgid "Showdown"
 msgstr ""
 
-#: scenes/match/timeline_record.gd scripts/store/steam_presence.gd
+#: scenes/match/timeline_record.gd scenes/net/listed_game.gd
 msgid "Final Hand"
 msgstr ""
 
@@ -2809,7 +2809,7 @@ msgstr ""
 msgid "Single map"
 msgstr ""
 
-#: scenes/match/timeline_record.gd scenes/ui/match_options.gd scripts/store/steam_presence.gd
+#: scenes/match/timeline_record.gd scenes/net/listed_game.gd scenes/ui/match_options.gd
 msgid "Teams"
 msgstr ""
 
@@ -3030,6 +3030,10 @@ msgstr ""
 
 #: scenes/net/host_handover.gd
 msgid "%s left, so the game is over."
+msgstr ""
+
+#: scenes/net/listed_game.gd scenes/ui/game_list.gd
+msgid "Single map, %d min"
 msgstr ""
 
 #: scenes/net/net_conduct.gd
@@ -4836,10 +4840,6 @@ msgstr ""
 
 #: scenes/ui/frame_counter.gd
 msgid "%d fps"
-msgstr ""
-
-#: scenes/ui/game_list.gd scripts/store/steam_presence.gd
-msgid "Single map, %d min"
 msgstr ""
 
 #. A game in a list of games, named after its host, who has no name.

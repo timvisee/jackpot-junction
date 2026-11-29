@@ -45,6 +45,8 @@ var _names: Dictionary[int, String] = {}
 ## The match the log last described the room of, and the host's name as it last was.
 var _room: Match
 var _host_name := ""
+## Whether the player with the host's say has chosen a match yet, which until then is not known.
+var _chosen := false
 
 
 func _ready() -> void:
@@ -128,9 +130,10 @@ func _hear_the_server() -> void:
 			_unheard = 0.0
 
 
-## How the game stands, for the server's list: what it is called and whose it is, which map it is
-## on, how many play and may, and the rest a found LAN game says, see [method ServerHall.listing].
-## Sent on a change, and once a second.
+## How the game stands, for the server's list: whose it is, how many play in it, whether it wants
+## a password, and how it stands as every list of games has it, see [ListedGame], so its row is
+## drawn the way a Steam game's is, see [method ServerHall.listing]. Sent on a change, and once a
+## second.
 func _report(delta: float) -> void:
 	if not _up:
 		return
@@ -145,18 +148,17 @@ func _report(delta: float) -> void:
 
 func _state() -> Dictionary:
 	var door := _session.door
-	return {
+	# Its people as the server counts them, which while the room changes and nobody is seated yet
+	# are the clients connected to play, see [method _players].
+	var state := {
 		"name": _host(),
-		"title": door.listed_title(),
-		"map": LanBeacon.map_of(_session),
 		"players": _players(),
-		"most": door.max_players,
 		"password": not door.password.is_empty(),
-		"watching": door.watchers_allowed,
 		"watch_password": door.watchers_locked(),
-		"lobby": not _session.in_arena,
 		"watchers": _session._watchers.size(),
 	}
+	state.merge(ListedGame.of(_session, Game.pending_config if _chosen else null))
+	return state
 
 
 ## How many play in the game: its seats taken by people, or while the room is changing and nobody
@@ -274,6 +276,7 @@ func _on_hands_changed(player: int) -> void:
 func _on_planned(plan: Dictionary, still_choosing: bool) -> void:
 	if still_choosing:
 		return
+	_chosen = true
 	var chosen := MatchConfig.new()
 	MatchOptions.from_wire(chosen, plan)
 	# The log's, in English, NO_TRANSLATE.

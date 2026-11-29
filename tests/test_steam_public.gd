@@ -202,11 +202,11 @@ func test_the_mode_a_lobby_says() -> void:
 	var config := MatchConfig.new()
 	config.rounds = 0
 	config.duration = 300.0
-	assert_str(SteamPresence.mode_of(config)).is_equal("Single map, 5 min")
+	assert_str(ListedGame.mode_of(config)).is_equal("Single map, 5 min")
 	config.rounds = 3
 	config.teams = 2
-	assert_str(SteamPresence.mode_of(config)).is_equal("Grand Prix · Teams")
+	assert_str(ListedGame.mode_of(config)).is_equal("Grand Prix · Teams")
 	config.final_hand = true
 	config.teams = 0
-	assert_str(SteamPresence.mode_of(config)).is_equal("Final Hand")
-	assert_str(SteamPresence.mode_of(null)).is_empty()
+	assert_str(ListedGame.mode_of(config)).is_equal("Final Hand")
+	assert_str(ListedGame.mode_of(null)).is_empty()

@@ -2330,7 +2330,7 @@ msgstr "离开"
 msgid "Catalog"
 msgstr "图鉴"
 
-#: scenes/match/pause_menu.gd scenes/match/timeline_record.gd scenes/ui/game_mode_picker.gd scenes/ui/results_screen.gd scripts/store/steam_presence.gd
+#: scenes/match/pause_menu.gd scenes/match/timeline_record.gd scenes/net/listed_game.gd scenes/ui/game_mode_picker.gd scenes/ui/results_screen.gd
 msgid "Grand Prix"
 msgstr "大奖赛"
 
@@ -2739,7 +2739,7 @@ msgstr "加赛：%s"
 msgid "Showdown"
 msgstr "摊牌对决"
 
-#: scenes/match/timeline_record.gd scripts/store/steam_presence.gd
+#: scenes/match/timeline_record.gd scenes/net/listed_game.gd
 msgid "Final Hand"
 msgstr "最后一手"
 
@@ -2763,7 +2763,7 @@ msgstr "通过了%s"
 msgid "Single map"
 msgstr "单张地图"
 
-#: scenes/match/timeline_record.gd scenes/ui/match_options.gd scripts/store/steam_presence.gd
+#: scenes/match/timeline_record.gd scenes/net/listed_game.gd scenes/ui/match_options.gd
 msgid "Teams"
 msgstr "组队"
 
@@ -2978,6 +2978,10 @@ msgstr "你离开了，对局结束。"
 #: scenes/net/host_handover.gd
 msgid "%s left, so the game is over."
 msgstr "%s离开了，对局结束。"
+
+#: scenes/net/listed_game.gd scenes/ui/game_list.gd
+msgid "Single map, %d min"
+msgstr "单张地图，%d 分钟"
 
 #: scenes/net/net_conduct.gd
 msgid "%s was kicked: abnormal behavior detected"
@@ -4791,10 +4795,6 @@ msgstr "队伍：%s"
 #: scenes/ui/frame_counter.gd
 msgid "%d fps"
 msgstr "%d FPS"
-
-#: scenes/ui/game_list.gd scripts/store/steam_presence.gd
-msgid "Single map, %d min"
-msgstr "单张地图，%d 分钟"
 
 #. A game in a list of games, named after its host, who has no name.
 #: scenes/ui/game_list.gd
