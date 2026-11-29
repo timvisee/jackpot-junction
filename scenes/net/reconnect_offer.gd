@@ -7,7 +7,8 @@ extends RefCounted
 ## disk while it plays, see [ReconnectWatch], and a clean leave forgets it: Leave, Quit, the game
 ## over, shown out. Whatever is left behind is the drop. It holds for
 ## [constant RejoinSeats.KEPT_FOR] after this machine was last in the game, as the rejoin secret
-## that gets the player their own kart back does.
+## that gets the player their own kart back does. Put off with Not now, it is asked no more, and
+## waits on Play Online instead, see [method put_off] and [RainCheckEntry].
 
 ## What kind of game it was: one through a Steam lobby, one at a player's machine on the game's own
 ## network, or one of a dedicated server's.
@@ -74,6 +75,16 @@ static func host_of(session: NetSession, config: MatchConfig) -> String:
 	return PlayerNames.clean(named)
 
 
+## Put off: asked about no more, over the title or anywhere else, but kept on Play Online for the
+## player to go back to while it holds, see [method waiting].
+static func put_off() -> void:
+	var settings := Game.settings
+	if settings == null or settings.reconnect.is_empty():
+		return
+	settings.reconnect["put_off"] = true
+	settings.save_to_disk()
+
+
 ## Forgotten: left on purpose, or offered and answered.
 static func drop() -> void:
 	var settings := Game.settings
@@ -100,16 +111,33 @@ static func kept() -> Dictionary:
 	return record if port > 0 and port <= 65535 else {}
 
 
-## Whether the game kept is to be offered now: one holds, this machine plays in no game, the demo
-## for a booth is not running, and Steam is there for a Steam game; with [param server], only a game
-## of the dedicated server at that address and port.
+## Whether the game kept is to be asked about now: one holds and is not put off, see
+## [method put_off], this machine plays in no game, the demo for a booth is not running, and Steam
+## is there for a Steam game; with [param server], only a game of the dedicated server at that
+## address and port.
 static func due(server := "") -> bool:
+	return _can_go_back() and not bool(kept().get("put_off", false)) and _of_server(server)
+
+
+## Whether the game kept was put off and waits on Play Online to be gone back to, see
+## [method put_off]: as [method due] has it otherwise.
+static func waiting() -> bool:
+	return _can_go_back() and bool(kept().get("put_off", false))
+
+
+## Whether there is a game kept to go back to now: one holds, this machine plays in no game, the
+## demo for a booth is not running, and Steam is there for a Steam game.
+static func _can_go_back() -> bool:
 	var record := kept()
 	if record.is_empty() or Net.online() or Demo.on:
 		return false
-	if str(record["kind"]) == STEAM and not Store.on():
-		return false
-	return server.is_empty() or str(record.get("server", "")) == server
+	return str(record["kind"]) != STEAM or Store.on()
+
+
+## Whether the game kept is one of the dedicated server [param server], an address and a port, or
+## [param server] is empty.
+static func _of_server(server: String) -> bool:
+	return server.is_empty() or str(kept().get("server", "")) == server
 
 
 ## Where the game [param record] keeps may be found off Steam, in order, each an address and a

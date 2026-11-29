@@ -11734,8 +11734,12 @@ where it was joined and on the network here everybody in line to host it after, 
 "Reconnecting..." with a bar and Cancel, which goes back to the question, and the first in that
 order to answer is joined, as before, to play or to watch. Nobody answering, the sign turns to the
 yellow diamond, the pane says "That game is gone", VOID is struck across the rain check, and it goes
-by itself after 1.6 s with nothing to press. Not now, Back or B forgets the game too, so it is
-offered once. On the title it is the card of the visit, the first after the invitation, and a visit
+by itself after 1.6 s with nothing to press. Not now, Back or B puts the game off: it is asked
+about no more, the title quiet, and waits on Play Online instead, its rain check small, hung off
+the right end of the title there, taking none of the page's room so nothing on it moves, and
+smaller still on a narrow screen, which asks again when pressed, with the gold frame on it with
+the cursor, until the game is gone back to, said to be gone or no longer
+holds (`RainCheckEntry`). The ticket stands a little clear of the buttons under it. On the title it is the card of the visit, the first after the invitation, and a visit
 back from the settings or Play Online brings none; the title's own buttons stay where they are under
 it. It is named for a screen reader, the rain check's words with it, and the pointing hand is over
 the rain check and the buttons. A game left on purpose is never offered, and the secret is kept

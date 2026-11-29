@@ -6641,6 +6641,10 @@ msgstr ""
 msgid "Good till %s"
 msgstr ""
 
+#: scenes/ui/rain_check_entry.gd scenes/ui/reconnect_prompt.gd
+msgid "Reconnect"
+msgstr ""
+
 #: scenes/ui/reconnect_prompt.gd
 msgid "Back to the table?"
 msgstr ""
@@ -6660,10 +6664,6 @@ msgstr ""
 #. A game at a dedicated server whose host is not known, after the server.
 #: scenes/ui/reconnect_prompt.gd
 msgid "A game on %s"
-msgstr ""
-
-#: scenes/ui/reconnect_prompt.gd
-msgid "Reconnect"
 msgstr ""
 
 #: scenes/ui/results_screen.gd scripts/story/story_lines.gd

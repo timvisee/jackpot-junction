@@ -277,8 +277,9 @@ func test_the_prompt_asks_and_names_the_game() -> void:
 	assert_int(prompt.not_now_button.mouse_default_cursor_shape).is_equal(hand)
 
 
-## Not now, and Back as it, forget the game and put the prompt away.
-func test_not_now_and_back_forget_it() -> void:
+## Not now, and Back as it, put the game off and the prompt away: it is asked about no more, and
+## waits on Play Online instead.
+func test_not_now_and_back_put_it_off() -> void:
 	for back: bool in [false, true]:
 		var screen: Control = auto_free(Control.new())
 		add_child(screen)
@@ -294,7 +295,9 @@ func test_not_now_and_back_forget_it() -> void:
 			prompt._unhandled_input(cancel)
 		else:
 			prompt.not_now_button.pressed.emit()
-		assert_dict(Game.settings.reconnect).is_empty()
+		assert_dict(ReconnectOffer.kept()).is_not_empty()
+		assert_bool(ReconnectOffer.due()).is_false()
+		assert_bool(ReconnectOffer.waiting()).is_true()
 		assert_bool(away[0]).is_true()
 
 
@@ -411,11 +414,17 @@ func test_the_title_offers_it_first() -> void:
 		cancel.pressed = down
 		title.get_viewport().push_input(cancel)
 	assert_bool(title.in_clubhouse()).is_true()
-	assert_dict(Game.settings.reconnect).is_empty()
+	assert_bool(ReconnectOffer.waiting()).is_true()
 	await await_idle_frame()
 	assert_object(title.cards.mail).is_null()
 	assert_object(title.find_child("ReconnectPrompt", true, false)).is_null()
 	remove_child(title)
+	# Put off, the title asks no more.
+	var again: Control = auto_free(TITLE.instantiate())
+	add_child(again)
+	await await_idle_frame()
+	assert_object(again.cards.mail).is_null()
+	remove_child(again)
 	_kept_lan(port)
 	TitleCards.from_the_menus = true
 	var quiet: Control = auto_free(TITLE.instantiate())
@@ -436,4 +445,47 @@ func test_play_online_offers_it() -> void:
 	assert_object(prompt).is_not_null()
 	assert_bool(prompt.visible).is_true()
 	assert_bool(prompt.reconnect_button.has_focus()).is_true()
+	remove_child(screen)
+
+
+## Put off, the game waits beside Play Online's title on its rain check, asked about no more:
+## pressed, it asks again, Reconnect having the cursor; put off again, it stays; gone back to, it
+## goes.
+func test_play_online_keeps_a_game_put_off() -> void:
+	_kept_lan(port)
+	ReconnectOffer.put_off()
+	var screen: Control = auto_free(PLAY_ONLINE.instantiate())
+	add_child(screen)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_object(screen.find_child("ReconnectPrompt", true, false)).is_null()
+	var entry := screen.find_child(RainCheckEntry.NAME, true, false) as RainCheckEntry
+	assert_object(entry).is_not_null()
+	assert_str(entry.ticket.game).is_equal("Ann's game")
+	entry.pressed.emit()
+	await await_idle_frame()
+	var prompt := entry.prompt
+	assert_object(prompt).is_not_null()
+	assert_bool(prompt.reconnect_button.has_focus()).is_true()
+	prompt.not_now_button.pressed.emit()
+	await get_tree().create_timer(0.6).timeout
+	assert_bool(is_instance_valid(entry) and entry.is_inside_tree()).is_true()
+	ReconnectOffer.drop()
+	entry.pressed.emit()
+	await await_idle_frame()
+	assert_bool(is_instance_valid(entry) and entry.is_inside_tree()).is_false()
+	remove_child(screen)
+
+
+## Not now over Play Online leaves the game beside its title.
+func test_not_now_over_play_online_leaves_it_there() -> void:
+	_kept_lan(port)
+	var screen: Control = auto_free(PLAY_ONLINE.instantiate())
+	add_child(screen)
+	await await_idle_frame()
+	await await_idle_frame()
+	var prompt := screen.find_child("ReconnectPrompt", true, false) as ReconnectPrompt
+	prompt.not_now_button.pressed.emit()
+	await get_tree().create_timer(0.6).timeout
+	assert_object(screen.find_child(RainCheckEntry.NAME, true, false)).is_not_null()
 	remove_child(screen)

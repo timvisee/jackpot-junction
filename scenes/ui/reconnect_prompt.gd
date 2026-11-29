@@ -10,8 +10,9 @@ extends FormDialog
 ## everybody in line to host after it, see [HostProbe], a bar easing along and Cancel meanwhile, and
 ## the first in that order to answer is joined. Nobody answering, the pane says "That game is gone"
 ## a moment, VOID struck across the rain check, and goes by itself, the offer with it. Not now, Back
-## or B forget it too; Cancel goes back to the question. Over everything a screen puts up, on a
-## layer of its own.
+## or B put it off: it is asked about no more, and waits on Play Online instead, see
+## [RainCheckEntry]; Cancel goes back to the question. Over everything a screen puts up, on a layer
+## of its own.
 
 ## Put away, offered and answered.
 signal put_away
@@ -255,7 +256,8 @@ func _join_steam() -> void:
 	joins.call(&"join", lobby, watching)
 
 
-## Not now, or Cancel while the places are asked, which goes back to the question.
+## Not now, or Cancel while the places are asked, which goes back to the question. Not now puts the
+## game off, see [method ReconnectOffer.put_off].
 func _not_now() -> void:
 	if _gone or _away:
 		return
@@ -269,7 +271,7 @@ func _not_now() -> void:
 		not_now_button.text = tr("Not now")
 		focus(reconnect_button)
 		return
-	ReconnectOffer.drop()
+	ReconnectOffer.put_off()
 	_put_away()
 
 

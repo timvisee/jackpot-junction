@@ -109,7 +109,8 @@ var _back_button: Button
 
 func _ready() -> void:
 	var column := MenuTheme.screen(self, 16)
-	column.add_child(MenuTheme.title(tr("Play Online"), 64))
+	var title := MenuTheme.title(tr("Play Online"), 64)
+	column.add_child(title)
 	var steam := Store.on() or not Store.missing.is_empty()
 	if steam:
 		tab_keys.append(STEAM_TAB)
@@ -176,8 +177,12 @@ func _ready() -> void:
 	else:
 		Game.play_online_note = ""
 		show_tab(Game.settings.play_online_tab)
-		# The online game this machine dropped out of, offered back over it, GAME.md 10.8.
-		ReconnectPrompt.offer_over(self)
+		# The online game this machine dropped out of, offered back over it, GAME.md 10.8; put off,
+		# it waits beside the title.
+		var asked := ReconnectPrompt.offer_over(self)
+		if asked != null:
+			asked.put_away.connect(func() -> void: RainCheckEntry.add_beside(self, title))
+	RainCheckEntry.add_beside(self, title)
 
 
 ## The tabs, standing on the top edge of the box showing, in from the notch of its corner, with

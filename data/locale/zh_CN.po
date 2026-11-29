@@ -6582,6 +6582,10 @@ msgstr "单人入场"
 msgid "Good till %s"
 msgstr "有效至 %s"
 
+#: scenes/ui/rain_check_entry.gd scenes/ui/reconnect_prompt.gd
+msgid "Reconnect"
+msgstr "重新连接"
+
 #: scenes/ui/reconnect_prompt.gd
 msgid "Back to the table?"
 msgstr "回到牌桌？"
@@ -6602,10 +6606,6 @@ msgstr "那局对局已经没了"
 #: scenes/ui/reconnect_prompt.gd
 msgid "A game on %s"
 msgstr "%s上的一局对局"
-
-#: scenes/ui/reconnect_prompt.gd
-msgid "Reconnect"
-msgstr "重新连接"
 
 #: scenes/ui/results_screen.gd scripts/story/story_lines.gd
 msgid "Payout slip"

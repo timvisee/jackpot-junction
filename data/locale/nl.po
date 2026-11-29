@@ -6654,6 +6654,10 @@ msgstr "ÉÉN PERSOON"
 msgid "Good till %s"
 msgstr "Geldig tot %s"
 
+#: scenes/ui/rain_check_entry.gd scenes/ui/reconnect_prompt.gd
+msgid "Reconnect"
+msgstr "Opnieuw verbinden"
+
 #: scenes/ui/reconnect_prompt.gd
 msgid "Back to the table?"
 msgstr "Terug naar de tafel?"
@@ -6674,10 +6678,6 @@ msgstr "Dat spel is er niet meer"
 #: scenes/ui/reconnect_prompt.gd
 msgid "A game on %s"
 msgstr "Een spel op %s"
-
-#: scenes/ui/reconnect_prompt.gd
-msgid "Reconnect"
-msgstr "Opnieuw verbinden"
 
 #: scenes/ui/results_screen.gd scripts/story/story_lines.gd
 msgid "Payout slip"
