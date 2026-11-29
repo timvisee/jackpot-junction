@@ -11724,7 +11724,8 @@ one of its own, and the title for the rest and for the game started again, the d
 up over the screen with a round blue sign: "Back to the table?", "You dropped out. Reconnect to pick
 up where you left off.", the game on a rain check of the House's cream paper, and Reconnect in foil
 with the cursor, and Not now. The rain check is notched as every ticket is, a red hairline inside
-its edge and the license's arcs off its foot; on a stub torn along a line of holes, RAIN CHECK in
+its edge, round the stub and round the rest, and the license's arcs off its foot; on a stub torn
+along a line of holes, a bite cut out of the top and the foot at the tear, RAIN CHECK in
 the stamp's red over ADMIT ONE and a number; then whose game it is, "Ann's game", or "A game on" a
 dedicated server named, on two lines when long, "Good till 21:42" under it, and the House's rubber
 stamp saying where it is played, PLAYED ON over STEAM, LAN or SERVER. Reconnect, or a click or a tap
@@ -11737,7 +11738,8 @@ yellow diamond, the pane says "That game is gone", VOID is struck across the rai
 by itself after 1.6 s with nothing to press. Not now, Back or B puts the game off: it is asked
 about no more, the title quiet, and waits on Play Online instead, its rain check small, hung off
 the right end of the title there, taking none of the page's room so nothing on it moves, and
-smaller still on a narrow screen, which asks again when pressed, with the gold frame on it with
+smaller still on a narrow screen, turned a little and drawn at the screen's own pixels, which
+asks again when pressed, with the gold frame on it with
 the cursor, until the game is gone back to, said to be gone or no longer
 holds (`RainCheckEntry`). The ticket stands a little clear of the buttons under it. On the title it is the card of the visit, the first after the invitation, and a visit
 back from the settings or Play Online brings none; the title's own buttons stay where they are under

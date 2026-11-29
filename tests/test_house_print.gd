@@ -20,6 +20,34 @@ func test_a_ticket_is_notched_and_bitten() -> void:
 	assert_bool(Geometry2D.is_point_in_polygon(Vector2(1.0, 1.0), under_tabs)).is_true()
 
 
+## A ticket torn down, a stub off its left, is bitten out of its top and its foot at the tear and
+## whole either side of it, holes down the tear and a hairline round the stub and round the rest.
+func test_a_ticket_torn_down_is_bitten_top_and_foot() -> void:
+	var size := Vector2(500.0, 136.0)
+	var tears := PackedFloat32Array([120.0])
+	var edge := TicketStyle.outline(
+		size, 9.0, PackedFloat32Array(), 7.0, true, false, true, true, true, false, tears
+	)
+	assert_bool(Geometry2D.is_point_in_polygon(Vector2(250.0, 68.0), edge)).is_true()
+	for bitten: Vector2 in [Vector2(120.0, 3.0), Vector2(120.0, 133.0)]:
+		assert_bool(Geometry2D.is_point_in_polygon(bitten, edge)).is_false()
+	for whole: Vector2 in [Vector2(100.0, 3.0), Vector2(140.0, 133.0), Vector2(120.0, 68.0)]:
+		assert_bool(Geometry2D.is_point_in_polygon(whole, edge)).is_true()
+	var style := TicketStyle.cut(HouseTheme.PAPER, 9.0, 0.0, 0.0)
+	style.frame = Color.RED
+	style.frame_body = Color.RED
+	style.bite = 7.0
+	style.tears = tears
+	var made := style._made(size)
+	var frames: Array[PackedVector2Array] = made["frames"]
+	assert_int(frames.size()).is_equal(2)
+	for point: Vector2 in frames[0]:
+		assert_float(point.x).is_less(120.0)
+	for point: Vector2 in frames[1]:
+		assert_float(point.x).is_greater(120.0)
+	assert_bool(made["holes"]["points"].size() > 0).is_true()
+
+
 ## A bite that would run into a notch is left out rather than cut across it, which would leave the
 ## outline crossing itself.
 func test_a_bite_never_runs_into_a_notch() -> void:

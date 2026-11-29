@@ -74,6 +74,10 @@ const TOOTH := 9.0
 ## Where perforations cross, down from the top, and how deep the bite out of either side is.
 @export var perforations := PackedFloat32Array():
 	set = _set_perforations
+## Where tears run down, in from the left, a stub torn off along a line of holes: bitten out of the
+## top and the foot as deep as [member bite], see [RainCheck].
+@export var tears := PackedFloat32Array():
+	set = _set_tears
 @export var bite := 10.0:
 	set = _set_bite
 ## The foil hairline inside the edge: round the header, above the first perforation, or round the
@@ -151,7 +155,8 @@ static func outline(
 	left_notched := true,
 	right_notched := true,
 	bottom_notched := true,
-	hand_foot := false
+	hand_foot := false,
+	down_bites := PackedFloat32Array()
 ) -> PackedVector2Array:
 	var w := size.x
 	var h := size.y
@@ -164,6 +169,11 @@ static func outline(
 		if y > n + bite_depth and y < h - n - bite_depth:
 			kept.append(y)
 	bites = kept
+	var across := PackedFloat32Array()
+	for x: float in down_bites:
+		if x > n + bite_depth and x < w - n - bite_depth:
+			across.append(x)
+	across.sort()
 	if serrated:
 		return _torn_outline(size, bites, bite_depth, hand_foot)
 	var points := PackedVector2Array()
@@ -179,6 +189,8 @@ static func outline(
 		_arc(points, Vector2(w, h), n, PI * 1.5, PI)
 	else:
 		points.append(Vector2(w, h))
+	for i: int in range(across.size() - 1, -1, -1):
+		_arc(points, Vector2(across[i], h), bite_depth, 0.0, -PI)
 	if left and bottom_notched:
 		_arc(points, Vector2(0.0, h), n, TAU, PI * 1.5)
 	else:
@@ -191,6 +203,8 @@ static func outline(
 		_arc(points, Vector2(0.0, 0.0), n, PI * 0.5, 0.0)
 	else:
 		points.append(Vector2.ZERO)
+	for x: float in across:
+		_arc(points, Vector2(x, 0.0), bite_depth, PI, 0.0)
 	return points
 
 
@@ -323,7 +337,8 @@ func _made(size: Vector2) -> Dictionary:
 		notch_left,
 		notch_right,
 		notch_bottom,
-		foot_by_hand
+		foot_by_hand,
+		tears
 	)
 	made["outline"] = edge
 	var closed := edge.duplicate()
@@ -376,7 +391,8 @@ func _made(size: Vector2) -> Dictionary:
 		notch_left,
 		notch_right,
 		notch_bottom,
-		foot_by_hand
+		foot_by_hand,
+		_shifted(tears, -half)
 	)
 	inner.append(inner[0])
 	for i: int in inner.size():
@@ -415,6 +431,8 @@ func _frames(size: Vector2) -> Array[PackedVector2Array]:
 	if torn:
 		depth = 4.0
 	var parts: Array[Rect2] = []
+	if not tears.is_empty() and perforations.is_empty():
+		return _frames_down(size, inset, depth, top, foot)
 	if perforations.is_empty():
 		parts.append(Rect2(inset, top, size.x - inset * 2.0, foot - top))
 	else:
@@ -446,6 +464,43 @@ func _frames(size: Vector2) -> Array[PackedVector2Array]:
 	return frames
 
 
+## The hairlines inside the edge of a ticket torn down at its first tear: one round the stub on the
+## left and one round the rest, each notched at the tear as a corner is, see [member frame] and
+## [member frame_body].
+func _frames_down(
+	size: Vector2, inset: float, depth: float, top: float, foot: float
+) -> Array[PackedVector2Array]:
+	var frames: Array[PackedVector2Array] = []
+	var first := tears[0]
+	var stub_end := first - bite * 0.5 - FRAME_GAP
+	var body_from := first + bite * 0.5 + FRAME_GAP
+	var parts: Array[Rect2] = [
+		Rect2(inset, top, stub_end - inset, foot - top),
+		Rect2(body_from, top, size.x - inset - body_from, foot - top),
+	]
+	for i: int in parts.size():
+		var part := parts[i]
+		if part.size.x < 4.0 or part.size.y < 4.0:
+			frames.append(PackedVector2Array())
+			continue
+		var line := outline(
+			part.size,
+			depth,
+			PackedFloat32Array(),
+			0.0,
+			notch_top,
+			false,
+			notch_left or i > 0,
+			notch_right or i == 0,
+			notch_bottom
+		)
+		line.append(line[0])
+		for p: int in line.size():
+			line[p] += part.position
+		frames.append(line)
+	return frames
+
+
 func _holes(size: Vector2) -> PackedVector2Array:
 	var holes := PackedVector2Array()
 	for y: float in perforations:
@@ -453,6 +508,11 @@ func _holes(size: Vector2) -> PackedVector2Array:
 		while x <= size.x - bite - 8.0:
 			holes.append(Vector2(x, y))
 			x += HOLE_GAP
+	for x: float in tears:
+		var y := bite + HOLE_GAP * 0.5
+		while y <= size.y - bite - HOLE_GAP * 0.5:
+			holes.append(Vector2(x, y))
+			y += HOLE_GAP
 	return holes
 
 
@@ -565,6 +625,13 @@ func _set_perforations(value: PackedFloat32Array) -> void:
 	if value == perforations:
 		return
 	perforations = value
+	_changed()
+
+
+func _set_tears(value: PackedFloat32Array) -> void:
+	if value == tears:
+		return
+	tears = value
 	_changed()
 
 

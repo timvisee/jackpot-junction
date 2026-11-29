@@ -69,9 +69,12 @@ func _init() -> void:
 	_style = TicketStyle.cut(HouseTheme.PAPER, NOTCH, 0.0, 0.0)
 	_style.fill_low = HouseTheme.PAPER.lerp(HouseTheme.PAPER_LOW, 0.6)
 	_style.frame = Color(HouseTheme.STAMP_RED, 0.55)
+	_style.frame_body = _style.frame
 	_style.frame_inset = 5.0
 	_style.engraving = Color(HouseTheme.INK, Engraving.ON_PAPER)
 	_style.arcs = true
+	_style.tears = PackedFloat32Array([STUB])
+	_style.bite = BITE
 	_style.shadow = 10.0
 	Surface.wear(_style, "slip")
 
@@ -115,26 +118,28 @@ func _draw() -> void:
 		_draw_void(Rect2(STUB + 2.0, 6.0, size.x - STUB - 8.0, size.y - 12.0))
 
 
-## The line of holes the stub is torn along, a bite out of either edge where it meets them, and the
-## stub a shade darker than the rest.
+## The stub a shade darker than the rest, up to the line of holes it is torn along and no further
+## than the paper goes: round its notched corners and the bites out of either edge at the tear,
+## which are cut out of the ticket itself, see [member TicketStyle.tears].
 func _draw_tear() -> void:
-	var stub := PackedVector2Array(
-		[
-			Vector2(NOTCH, 0.0),
-			Vector2(STUB, 0.0),
-			Vector2(STUB, size.y),
-			Vector2(NOTCH, size.y),
-			Vector2(0.0, size.y - NOTCH),
-			Vector2(0.0, NOTCH),
-		]
+	var edge := TicketStyle.outline(
+		size,
+		NOTCH,
+		PackedFloat32Array(),
+		BITE,
+		true,
+		false,
+		true,
+		true,
+		true,
+		false,
+		PackedFloat32Array([STUB])
 	)
-	draw_colored_polygon(stub, Color(HouseTheme.PAPER_LOW, 0.35))
-	var y := BITE + TicketStyle.HOLE_GAP
-	while y < size.y - BITE - TicketStyle.HOLE_GAP * 0.5:
-		draw_circle(Vector2(STUB, y), TicketStyle.HOLE_RADIUS, TicketStyle.HOLE_INK)
-		y += TicketStyle.HOLE_GAP
-	for edge: float in [0.0, size.y]:
-		draw_circle(Vector2(STUB, edge), BITE, MenuTheme.PANE_BG)
+	var stub := PackedVector2Array(
+		[Vector2.ZERO, Vector2(STUB, 0.0), Vector2(STUB, size.y), Vector2(0.0, size.y)]
+	)
+	for part: PackedVector2Array in Geometry2D.intersect_polygons(stub, edge):
+		draw_colored_polygon(part, Color(HouseTheme.PAPER_LOW, 0.35))
 
 
 ## RAIN CHECK in the stamp's red, a word a line, over ADMIT ONE and the number.
