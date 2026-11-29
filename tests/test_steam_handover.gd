@@ -322,8 +322,8 @@ func test_a_host_the_game_went_on_without() -> void:
 
 
 ## The whole of it over a connection, as a Steam game is played: the host's game hangs, or its
-## machine is cut off, saying nothing and leaving the lobby as it was, and is found gone within a
-## few seconds of its knocks stopping rather than once Steam notices, the dialog up; and the player
+## machine is cut off, saying nothing and leaving the lobby as it was, and is found gone ten seconds
+## after its knocks stop rather than once Steam notices, the dialog up; and the player
 ## it named next, nobody else in the lobby to ask, hosts the game.
 func test_a_host_lost_without_a_word() -> void:
 	SteamStore.loopback_port = FreePorts.take()
@@ -354,8 +354,10 @@ func test_a_host_lost_without_a_word() -> void:
 	assert_bool(client.ping.heard_lately()).is_true()
 	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
 	var since := Time.get_ticks_msec()
-	await _until(func() -> bool: return _handover.is_handing_over() or not _went.is_empty(), 8000)
-	var gone := roundi(NetPing.GONE_AFTER * 1000.0)
+	var gone := roundi(NetPing.gone_after() * 1000.0)
+	assert_int(gone).is_equal(roundi(NetPing.STEAM_GONE_AFTER * 1000.0))
+	var taken := func() -> bool: return _handover.is_handing_over() or not _went.is_empty()
+	await _until(taken, gone + 2000)
 	assert_int(Time.get_ticks_msec() - since).is_between(gone - 300, gone + 1500)
 	await _until(func() -> bool: return not _went.is_empty(), 2000)
 	assert_array(_went).has_size(1)

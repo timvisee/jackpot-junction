@@ -36,6 +36,9 @@ below, and hands the notes to the release workflow.
   the nearest to it, with the Steam Controller's own names, until Valve's drawing of it may be shown.
 - **Spectate and Join.** The pause menu's switch between playing and watching online now says
   Spectate and Join.
+- **More patience with a quiet host.** Online, a host who stops answering is waited on for ten
+  seconds on Steam and five on the local network before the game moves to the next host, so a short
+  hiccup on the line no longer hands the game over.
 
 ### Fixed
 

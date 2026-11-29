@@ -22,10 +22,11 @@ const MOST := 60000.0
 ## [method heard_lately]: a few knocks' worth, well short of the wait before a connection gone quiet
 ## is let go of, see [constant NetLine.TIMEOUT_MIN].
 const LATELY := 2.0
-## Seconds of no knock after which a client takes its host for gone, see [method _listen]: six
-## knocks missed in a row, which a line that still works does not lose; and the most one frame
-## counts towards it, so a frame this machine itself took long over is not counted as the host's.
-const GONE_AFTER := 3.0
+## Seconds of no knock after which a client of a Steam game takes its host for gone, see
+## [method gone_after]: twenty knocks missed in a row, which a line through Steam's relays that only
+## stalls for a few seconds does not lose; and the most one frame counts towards it, so a frame this
+## machine itself took long over is not counted as the host's.
+const STEAM_GONE_AFTER := 10.0
 const FRAME_MOST := 0.25
 
 ## Each client's round trip in milliseconds, settled over the last few answers.
@@ -90,6 +91,16 @@ func _mark_seats(session: NetSession) -> void:
 				match_node.slots[index].round_trip = trip
 
 
+## Seconds of no knock after which a client takes its host for gone, GAME.md 10.8, see
+## [method _listen]: [constant STEAM_GONE_AFTER] in a Steam game's lobby, and off Steam as long as
+## the connection's own patience, [constant NetLine.TIMEOUT_MIN], so the watch never lets go of a
+## host sooner than the connection itself would have.
+static func gone_after() -> float:
+	if Store.on() and Store.steam.lobbies.id != 0:
+		return STEAM_GONE_AFTER
+	return NetLine.TIMEOUT_MIN / 1000.0
+
+
 ## At a client: whether the host has knocked in the last [constant LATELY] seconds. Asked as the
 ## connection to it goes, it says the host hung up on purpose, rather than the line going quiet:
 ## the host's game gone, or this machine's connection, GAME.md 10.8, see [HostHandover].
@@ -97,7 +108,7 @@ func heard_lately() -> bool:
 	return _heard > 0 and Time.get_ticks_msec() - _heard <= int(LATELY * 1000.0)
 
 
-## At a client, the host's knocks listened for, GAME.md 10.8: none for [constant GONE_AFTER] seconds
+## At a client, the host's knocks listened for, GAME.md 10.8: none for [method gone_after] seconds
 ## and the host is taken for gone, crashed, killed or cut off, and the connection to it is put down
 ## as though it had hung up, for the game to be handed to its next host at once. Left to itself the
 ## connection only gives up on a host gone quiet after several seconds more, on Steam twenty and
@@ -108,7 +119,7 @@ func _listen(session: NetSession, delta: float) -> void:
 	if _heard == 0 or _gone:
 		return
 	_quiet += minf(delta, FRAME_MOST)
-	if _quiet < GONE_AFTER or not Net.can_hand_over(session):
+	if _quiet < gone_after() or not Net.can_hand_over(session):
 		return
 	_gone = true
 	multiplayer.multiplayer_peer.close()

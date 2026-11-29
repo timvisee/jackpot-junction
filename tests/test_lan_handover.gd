@@ -340,7 +340,7 @@ func test_a_host_gone_quiet_is_found_gone() -> void:
 	Game.pending_config.online = "join"
 	Game.pending_config.address = "127.0.0.1"
 	Game.pending_config.server = "a server"
-	var stopped := NetPing.GONE_AFTER * 1000.0 + 600.0
+	var stopped := NetPing.gone_after() * 1000.0 + 600.0
 	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
 	await await_millis(roundi(stopped))
 	assert_int(client.multiplayer.multiplayer_peer.get_connection_status()).is_equal(
@@ -350,7 +350,7 @@ func test_a_host_gone_quiet_is_found_gone() -> void:
 	host.ping.process_mode = Node.PROCESS_MODE_INHERIT
 	await _until(func() -> bool: return client.ping.heard_lately(), 2000)
 	client.ping._listen(client, 10.0)
-	assert_float(client.ping._quiet).is_less(NetPing.GONE_AFTER)
+	assert_float(client.ping._quiet).is_less(NetPing.gone_after())
 	Game.pending_config.server = ""
 	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
 	var since := Time.get_ticks_msec()
@@ -358,7 +358,7 @@ func test_a_host_gone_quiet_is_found_gone() -> void:
 	await _until(taken, roundi(stopped))
 	assert_bool(taken.call()).is_true()
 	var took := Time.get_ticks_msec() - since
-	assert_int(took).is_between(roundi(NetPing.GONE_AFTER * 1000.0) - 300, roundi(stopped))
+	assert_int(took).is_between(roundi(NetPing.gone_after() * 1000.0) - 300, roundi(stopped))
 	assert_int(client.multiplayer.multiplayer_peer.get_connection_status()).is_equal(
 		MultiplayerPeer.CONNECTION_DISCONNECTED
 	)
