@@ -6315,13 +6315,16 @@ with the kart's and the hand's in the settings, so a dialog's keys are always wh
 | How it works | H | Left stick, pressed in | | The first look again | | |
 
 The card held up in full turns over on Enter or A alone. In the catalog, Enter, Space or A held on a
-card face up for a quarter of a second, or the mouse or a finger held down on it, holds it up large
-over the dialog, not quite three fifths of its height, or four fifths on a small screen, a phone's,
-a handheld's, a television's or one with the UI drawn bigger, 8.5, its words drawn at that size,
-until let go: moving the
-cursor while A is held shows the card it comes to, a card face down shows nothing, and a finger
-that moves first is scrolling the cards (`CardZoom`). No hint says so; it is what holding a card to
-look at it closer does. A pad's View is the button left of its
+card face up for a quarter of a second, or the mouse or a finger held down on it, a finger on a
+phone or a Steam Deck heard from the cards' own TouchScroll, lifts it off its place among the cards
+and flies it up to the middle of the dialog in three tenths of a second, as a note comes up off its
+page and the license off its card, its place left empty meanwhile; there it is held up large, not
+quite three fifths of the dialog's height, or four fifths on a small screen, a phone's, a
+handheld's, a television's or one with the UI drawn bigger, 8.5, its words drawn at that size, until
+let go, when it flies back down onto its place. Moving the cursor while A is held shows the card it
+comes to, a card face down shows nothing, and a finger or the mouse that moves first is scrolling
+the cards; a finger holding a card up scrolls and taps nothing till it lifts (`CardZoom`). No hint
+says so; it is what holding a card to look at it closer does. A pad's View is the button left of its
 middle, which the engine calls Back after an older pad; the hints call it View, as today's pads
 print it, so it is never taken for a dialog's own Back.
 

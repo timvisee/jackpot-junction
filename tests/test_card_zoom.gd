@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## A card of the catalog held up large, GAME.md 8.8, see [CardZoom]: A held on a card face up, or
-## the mouse or a finger held down on it, shows it large over the dialog until let go.
+## the mouse or a finger held down on it, flies it up off its place large over the dialog until let
+## go, and back down onto it.
 
 const PATH := "user://test_card_zoom.cfg"
 
@@ -210,3 +211,31 @@ func test_the_mouse_held_on_a_steam_deck_holds_it_up() -> void:
 	assert_str(zoom.holding).is_equal("finger")
 	finger._input(_click(at, false))
 	assert_object(zoom.shown).is_null()
+
+
+## The card flies up off its place, as big as it is there, to the middle at its own size, its place
+## left empty meanwhile; and back down onto it when let go, its place shown again once it is there.
+func test_the_card_flies_up_off_its_place_and_back() -> void:
+	var dialog := await _open()
+	var zoom := dialog.get_node("Zoom") as CardZoom
+	var cell := dialog.cell_of(&"payday")
+	cell.grab_focus()
+	zoom._input(_accept(true))
+	await get_tree().create_timer(CardZoom.HOLD + 0.03).timeout
+	assert_object(zoom.shown).is_not_null()
+	assert_bool(cell.lifted).is_true()
+	assert_float(zoom.shown.scale.x).is_less(0.9)
+	var start := zoom.shown.get_global_rect().get_center()
+	assert_float(start.distance_to(cell.get_global_rect().get_center())).is_less(
+		start.distance_to(zoom.get_global_rect().get_center())
+	)
+	await get_tree().create_timer(CardZoom.FLY + 0.1).timeout
+	assert_float(zoom.shown.scale.x).is_equal_approx(1.0, 0.001)
+	var middle := zoom.shown.get_global_rect().get_center()
+	assert_vector(middle).is_equal_approx(zoom.get_global_rect().get_center(), Vector2.ONE)
+	zoom._input(_accept(false))
+	assert_object(zoom.shown).is_null()
+	assert_bool(cell.lifted).is_true()
+	await get_tree().create_timer(CardZoom.FLY_BACK + 0.1).timeout
+	assert_bool(cell.lifted).is_false()
+	assert_object(zoom.get_node_or_null("Shown")).is_null()

@@ -36,6 +36,14 @@ var found := false
 var card: Control
 ## Why the pressman's grease pencil rings the card, a word each, or none, see [method set_marks].
 var marks := PackedStringArray()
+## Whether its card is held up large off it, see [CardZoom]: its place is left empty meanwhile, the
+## card up in the middle having come from it and going back down onto it.
+var lifted := false:
+	set(on):
+		lifted = on
+		if card != null:
+			card.visible = _picture == null and not on
+		queue_redraw()
 
 var _frame := FocusGlide.look()
 var _tag: Control
@@ -127,7 +135,7 @@ func _on_mouse_entered() -> void:
 func _draw() -> void:
 	if has_focus():
 		draw_style_box(_frame, Rect2(Vector2.ZERO, size))
-	if _picture != null:
+	if _picture != null and not lifted:
 		var fit := card.scale.x
 		var room := Vector2.ONE * PICTURE_ROOM
 		draw_texture_rect(
@@ -265,7 +273,7 @@ func show_picture() -> void:
 		PICTURES,
 		&"show_picture"
 	)
-	card.visible = _picture == null
+	card.visible = _picture == null and not lifted
 	queue_redraw()
 
 

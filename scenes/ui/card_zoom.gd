@@ -1,10 +1,12 @@
 class_name CardZoom
 extends Control
 ## A card of the catalog held up large, GAME.md 8.8, to see its picture and read its words up close:
-## A, Enter or Space held on a card face up, or the mouse or a finger held down on it, shows it over
-## the dialog as big as the screen has room for, and letting go puts it away. Moving the cursor
-## while it is held shows the card it comes to. A card face down has nothing to show; a finger or
-## the mouse that moves before the card comes up is scrolling the cards, and nothing comes up.
+## A, Enter or Space held on a card face up, or the mouse or a finger held down on it, lifts it off
+## its place among the cards and up to the middle of the dialog, as big as the screen has room for,
+## the way a note comes up off its page and the license off its card; letting go puts it back down
+## where it came from. Moving the cursor while it is held shows the card it comes to. A card face
+## down has nothing to show; a finger or the mouse that moves before the card comes up is scrolling
+## the cards, and nothing comes up.
 ##
 ## Over the whole of the dialog, see [CatalogDialog], taking no clicks itself: the cards under it
 ## still hear the mouse, the wheel and a finger's drag. A finger is heard from the cards' own
@@ -16,15 +18,16 @@ const HOLD := 0.25
 const DRIFT := 12.0
 ## How much of the dialog's height and width the card takes at most, and on a small screen, a
 ## phone's, a handheld's, a television's or one with the UI drawn bigger, where it takes more, see
-## [method ViewChoices.small_screen]; the shade behind it, and how long it takes to come up,
-## growing a little into its size.
+## [method ViewChoices.small_screen]; and the shade behind it.
 const TALL := 0.58
 const WIDE := 0.63
 const SMALL_TALL := 0.82
 const SMALL_WIDE := 0.9
 const SHADE := Color(0.0, 0.0, 0.0, 0.62)
-const RISE := 0.12
-const FROM := 0.92
+## How long the card takes to fly up off its place to the middle, and back down onto it, in
+## seconds, as the license does, see [LicenseView].
+const FLY := 0.3
+const FLY_BACK := 0.24
 
 ## Over the pencil's rings round the cards, which stand over the rest of the dialog.
 const OVER := 10
@@ -42,6 +45,14 @@ var _cell: CatalogCell
 var _held_for := 0.0
 var _from := Vector2.ZERO
 var _shade: ColorRect
+## The cell the card held up came off, and how far up it is, 0 on its place and 1 in the middle.
+var _lifted: CatalogCell
+var _up := 0.0
+var _flight: Tween
+## A card let go and on its way back down, the cell it goes onto, and how far up it still is.
+var _leaving: TextureRect
+var _leaving_cell: CatalogCell
+var _leaving_up := 0.0
 ## The cards' finger, heard from each list's [TouchScroll] once it is there, by its instance id;
 ## and the one holding a card now.
 var _heard: Dictionary[int, bool] = {}
@@ -113,13 +124,14 @@ func hold(cell: CatalogCell, by: String, at: Vector2) -> void:
 	_held_for = 0.0
 
 
-## Let go by [param by]: the card held up goes, as does a press not yet held long enough.
+## Let go by [param by]: the card held up goes back down onto its place, and a press not yet held
+## long enough comes to nothing.
 func let_go(by: String) -> void:
 	if holding != by:
 		return
 	holding = ""
 	_cell = null
-	_put_away()
+	_put_away(true)
 
 
 func _process(delta: float) -> void:
@@ -168,12 +180,13 @@ func _on_finger_moved(at: Vector2) -> void:
 
 ## [param cell]'s card made again and held up in the middle of the dialog, as big as
 ## [constant TALL] and [constant WIDE] let it, or on a small screen [constant SMALL_TALL] and
-## [constant SMALL_WIDE], growing into its size over [constant RISE]. Drawn at
-## its own size into a picture as many of the screen's pixels as it is shown at, so its words are
-## set at that size, sharp, rather than drawn small and blown up, see [method DrawnTexture.of].
+## [constant SMALL_WIDE], flying up off its place among the cards over [constant FLY] the first
+## time, or there at once for the card the cursor moved on to. Drawn at its own size into a picture
+## as many of the screen's pixels as it is shown at, so its words are set at that size, sharp,
+## rather than drawn small and blown up, see [method DrawnTexture.of].
 func _show(cell: CatalogCell) -> void:
 	var first := shown == null
-	_put_away()
+	_put_away(false)
 	var full := JokerCard.SIZE
 	var small := ViewChoices.small_screen(ViewChoices.screen_now())
 	var tall := SMALL_TALL if small else TALL
@@ -193,33 +206,110 @@ func _show(cell: CatalogCell) -> void:
 	shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shown.texture = DrawnTexture.of(self, holder, Vector2i(whole), Viewport.MSAA_4X, pixels)
+	# The viewport it is drawn in, the holder's parent, to go with it.
+	shown.set_meta(&"drawn_in", holder.get_parent())
 	shown.size = whole * fit
 	shown.pivot_offset = shown.size * 0.5
-	shown.position = (size - shown.size) * 0.5
 	add_child(shown)
+	_lifted = cell
+	cell.lifted = true
 	_shade.visible = true
 	if holding == "finger" and is_instance_valid(_finger):
 		_finger.kept = true
 	if not first:
+		_fly_up(1.0)
 		return
 	Audio.play_sfx(&"card_flip", -12.0, 0.05)
-	shown.scale = Vector2.ONE * FROM
-	shown.modulate.a = 0.0
-	var rise := shown.create_tween().set_parallel()
-	rise.tween_property(shown, ^"scale", Vector2.ONE, RISE).set_ease(Tween.EASE_OUT)
-	rise.tween_property(shown, ^"modulate:a", 1.0, RISE)
+	_fly_up(0.0)
+	_flight = create_tween()
+	_flight.tween_method(_fly_up, 0.0, 1.0, FLY).set_trans(Tween.TRANS_CUBIC).set_ease(
+		Tween.EASE_OUT
+	)
 
 
-## The card held up gone, the viewport it was drawn in with it.
-func _put_away() -> void:
+## The card held up [param up] of the way from its place among the cards to the middle.
+func _fly_up(up: float) -> void:
+	_up = up
 	if shown != null:
-		shown.queue_free()
-		shown = null
-	if card != null:
-		# The viewport it was drawn in, the holder's parent.
-		card.get_parent().get_parent().queue_free()
-		card = null
-	_shade.visible = false
+		_place(shown, _lifted, up)
+		_shade.modulate.a = up
+
+
+## [param picture] [param up] of the way from [param cell]'s card, as it is now, to the middle of
+## the dialog: as big as that card where it starts, its own size where it ends.
+func _place(picture: TextureRect, cell: CatalogCell, up: float) -> void:
+	var middle := size * 0.5
+	var scale_from := 1.0
+	var from := middle
+	if is_instance_valid(cell) and cell.card != null:
+		var fit := cell.card.scale.x
+		var to_here := get_global_transform().affine_inverse() * cell.get_global_transform()
+		from = to_here * (cell.card.position + JokerCard.SIZE * fit * 0.5)
+		var across := to_here.basis_xform(Vector2(JokerCard.SIZE.x * fit, 0.0)).length()
+		var whole := JokerCard.SIZE.x + CatalogCell.PICTURE_ROOM * 2.0
+		scale_from = across / maxf(picture.size.x * JokerCard.SIZE.x / whole, 0.001)
+	var at := from.lerp(middle, up)
+	picture.scale = Vector2.ONE * lerpf(scale_from, 1.0, up)
+	picture.position = at - picture.size * 0.5
+
+
+## The card held up put away: back down onto its place among the cards over [constant FLY_BACK]
+## where [param fly_back], from as far up as it got, or gone at once, the viewport it was drawn in
+## with it, and its place shown again.
+func _put_away(fly_back: bool) -> void:
+	if _flight != null:
+		_flight.kill()
+		_flight = null
+	if shown == null:
+		_shade.visible = false
+		return
+	var picture := shown
+	var cell := _lifted
+	shown = null
+	card = null
+	_lifted = null
+	if not fly_back or not is_instance_valid(cell) or not cell.is_visible_in_tree():
+		_gone(picture, cell)
+		_shade.visible = false
+		return
+	_end_leaving()
+	_leaving = picture
+	_leaving_cell = cell
+	var down := create_tween()
+	down.tween_method(_fly_down, _up, 0.0, FLY_BACK * _up).set_trans(Tween.TRANS_CUBIC).set_ease(
+		Tween.EASE_IN_OUT
+	)
+	down.finished.connect(_end_leaving)
+
+
+## The card on its way back down, [param up] of the way from its place to the middle, the shade
+## going with it unless another card is held up meanwhile.
+func _fly_down(up: float) -> void:
+	_leaving_up = up
+	if is_instance_valid(_leaving):
+		_place(_leaving, _leaving_cell, up)
+	if shown == null:
+		_shade.modulate.a = up
+		_shade.visible = up > 0.0
+
+
+## The card gone back down is down: gone, and its place shown again.
+func _end_leaving() -> void:
+	if _leaving != null:
+		_gone(_leaving, _leaving_cell)
+	_leaving = null
+	_leaving_cell = null
+
+
+## [param picture] gone with the viewport it was drawn in, and [param cell]'s card on its place
+## again, unless it is held up once more.
+func _gone(picture: TextureRect, cell: CatalogCell) -> void:
+	var drawn_in: Variant = picture.get_meta(&"drawn_in", null)
+	if is_instance_valid(drawn_in):
+		(drawn_in as Node).queue_free()
+	picture.queue_free()
+	if is_instance_valid(cell) and cell != _lifted:
+		cell.lifted = false
 
 
 ## The list of cards [param grid] scrolls in, or null.

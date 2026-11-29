@@ -25,6 +25,8 @@ below, and hands the notes to the release workflow.
 
 ### Changed
 
+- **A card flies up off its place.** A catalog card held up large lifts off its place among the
+  cards and flies up to the middle, and back down onto it when let go, as the license does.
 - **A corner and its hints fade together.** A kart under your corner of the screen, or under the
   hints hung off it, has both go see-through together instead of one at a time.
 - **The Steam Controller as the Deck.** Show controls draws the Steam Controller as the Steam Deck,
