@@ -8155,7 +8155,8 @@ with, so the room stops once every player in it asks, see 3.8, and nobody waits 
 **The host's say.** Nobody at the server can choose a match, answer the door or show anybody
 out, so a player at another machine has the host's say instead: whoever made the game, since
 they are the first to sit down in it, and when they leave, whoever has been in it the longest
-since, who is told they are the host now. Somebody watching never has it. It is the whole of what
+since, who is told they are the host now: "You are now the host" for a few seconds, nothing to
+press. Somebody watching never has it. It is the whole of what
 a host decides, from the same menus: Lobby settings and then the match settings as the room
 opens, the match settings again back from a match and from the pause menu, Manage players, Pause
 game and Back to lobby there, and Next map, Rematch and Back to lobby on the podium. None of it is

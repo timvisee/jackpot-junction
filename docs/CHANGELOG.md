@@ -18,6 +18,9 @@ below, and hands the notes to the release workflow.
 
 ### Fixed
 
+- **No OK to press on a notice.** "You are now the host" at a dedicated server, and the notice a
+  player turned away from a full game gets, go by themselves with nothing to press, since a pad
+  could not press their OK.
 - **Spectate takes everybody off the field.** Switching to watching at a machine with more than one
   player now takes every one of them out of their kart, the first included, instead of leaving one
   driving from there.

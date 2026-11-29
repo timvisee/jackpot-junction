@@ -670,7 +670,7 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
-#: scenes/garage/bay_school.gd scenes/ui/notice_pane.gd scenes/ui/play_online.gd scenes/ui/server_games.gd
+#: scenes/garage/bay_school.gd scenes/ui/play_online.gd scenes/ui/server_games.gd
 msgid "OK"
 msgstr ""
 
@@ -2992,7 +2992,7 @@ msgstr ""
 msgid "Disconnect everybody"
 msgstr ""
 
-#: scenes/net/host_handover.gd
+#: scenes/net/host_handover.gd scenes/waiting/host_settings.gd
 msgid "You are now the host"
 msgstr ""
 
@@ -7596,15 +7596,7 @@ msgid "Friends can join and drive while you choose."
 msgstr ""
 
 #: scenes/waiting/host_settings.gd
-msgid "The host left. You choose the match and who may join now."
-msgstr ""
-
-#: scenes/waiting/host_settings.gd
-msgid "%s made you the host. You choose the match and who may join now."
-msgstr ""
-
-#: scenes/waiting/host_settings.gd
-msgid "You are the host"
+msgid "%s made you the host"
 msgstr ""
 
 #. {line} is what the card does, a sentence or two of its own.

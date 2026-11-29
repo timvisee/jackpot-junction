@@ -221,13 +221,13 @@ func is_open() -> bool:
 
 
 ## Tells a player at a client of a dedicated server, over [param room], that the host's say has
-## just come to them, GAME.md 9.3a: handed over [param by] somebody, or the host having left, and
-## the choosing is theirs now.
+## just come to them, GAME.md 9.3a: in a few words, gone by itself, handed over [param by] somebody
+## or the host having left, as the other games online say it, see [HostHandover].
 static func tell_new_host(room: Node, by := "") -> void:
-	var how := Lang.t("The host left. You choose the match and who may join now.")
+	var said := Lang.t("You are now the host")
 	if not by.is_empty():
-		how = Lang.t("%s made you the host. You choose the match and who may join now.") % by
-	NoticePane.tell(room, Lang.t("You are the host"), how)
+		said = Lang.t("%s made you the host") % by
+	NoticePane.tell(room, said)
 
 
 ## The pane at its own size where the screen has room for it, GAME.md 9.6. Its two columns stand

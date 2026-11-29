@@ -667,7 +667,7 @@ msgstr "现在就考"
 msgid "Not now"
 msgstr "以后再说"
 
-#: scenes/garage/bay_school.gd scenes/ui/notice_pane.gd scenes/ui/play_online.gd scenes/ui/server_games.gd
+#: scenes/garage/bay_school.gd scenes/ui/play_online.gd scenes/ui/server_games.gd
 msgid "OK"
 msgstr "确定"
 
@@ -2939,7 +2939,7 @@ msgstr "所有已加入的人都将断开连接。"
 msgid "Disconnect everybody"
 msgstr "断开所有人"
 
-#: scenes/net/host_handover.gd
+#: scenes/net/host_handover.gd scenes/waiting/host_settings.gd
 msgid "You are now the host"
 msgstr "你现在是房主"
 
@@ -7537,16 +7537,8 @@ msgid "Friends can join and drive while you choose."
 msgstr "在你选择的同时，朋友们可以加入并开车。"
 
 #: scenes/waiting/host_settings.gd
-msgid "The host left. You choose the match and who may join now."
-msgstr "房主离开了。现在由你选择比赛，并决定谁能加入。"
-
-#: scenes/waiting/host_settings.gd
-msgid "%s made you the host. You choose the match and who may join now."
-msgstr "%s把房主交给了你。现在由你选择比赛，并决定谁能加入。"
-
-#: scenes/waiting/host_settings.gd
-msgid "You are the host"
-msgstr "你是房主"
+msgid "%s made you the host"
+msgstr "%s 让你成为了房主"
 
 #. {line} is what the card does, a sentence or two of its own.
 #: scenes/waiting/host_settings.gd
@@ -13673,6 +13665,15 @@ msgstr "头奖：%d"
 #: tools/make_workbench_prints.py
 msgid "check the wheel!"
 msgstr "检查轮盘！"
+
+#~ msgid "The host left. You choose the match and who may join now."
+#~ msgstr "房主离开了。现在由你选择比赛，并决定谁能加入。"
+
+#~ msgid "%s made you the host. You choose the match and who may join now."
+#~ msgstr "%s把房主交给了你。现在由你选择比赛，并决定谁能加入。"
+
+#~ msgid "You are the host"
+#~ msgstr "你是房主"
 
 #~ msgid "Watch instead"
 #~ msgstr "改为观战"
