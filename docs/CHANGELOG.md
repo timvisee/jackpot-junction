@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-11-29
+
+Dropped from an online game, you're offered it back on a rain check, and LAN and server games show
+who's playing and their ping. It plays with 0.26.0.
+
 ### Added
 
 - **Scroll with a finger on a Steam Deck.** The catalog, the achievements, the pause menu and the
@@ -3280,7 +3285,8 @@ from that, one way or another.
   accessibility options: the aim guide, flash reduction and colour-blind roof
   markers.
 
-[Unreleased]: https://github.com/timvisee/jackpot-junction/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/timvisee/jackpot-junction/compare/v0.26.1...HEAD
+[0.26.1]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.26.1
 [0.26.0]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.26.0
 [0.25.1]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.25.1
 [0.25.0]: https://github.com/timvisee/jackpot-junction/releases/tag/v0.25.0
