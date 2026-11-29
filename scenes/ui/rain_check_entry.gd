@@ -4,7 +4,10 @@ extends Button
 ## [method ReconnectOffer.put_off]: its rain check, small, hung off the right end of Play Online's
 ## title while it holds, for the player to go back to when they will rather than be asked again.
 ## It takes no room of the page's: nothing on it moves for it, the title in the middle as ever,
-## and it is drawn smaller still where the screen is too narrow for it beside the title. Pressed,
+## and it is drawn smaller still where the screen is too narrow for it beside the title, turned a
+## little, as a ticket tucked in beside it would be. Drawn at the screen's own pixels for the size
+## it is shown at, so its words and its edges are as sharp as the prompt's, see [DrawnTexture].
+## Pressed,
 ## with a click, a tap, Enter or A, it asks again, see [ReconnectPrompt], Reconnect having the
 ## cursor; it goes once the game is gone back to, said to be gone, or no longer holds. It wears the
 ## house's gold frame with the cursor, as the catalog's cards do.
@@ -19,6 +22,9 @@ const LEAST := 0.36
 const FRAME_ROOM := 4.0
 const BESIDE := 28.0
 const EDGE := 24.0
+## How far it is turned, and how much room its picture has round the rain check for its shadow.
+const TILT := 0.05
+const SHADOW_ROOM := 14.0
 
 var ticket: RainCheck
 var prompt: ReconnectPrompt
@@ -28,6 +34,11 @@ var _screen: Control
 var _title: Label
 
 var _frame := FocusGlide.look()
+## The game it is for, its picture, the viewport that is drawn in, and the size it was drawn at.
+var _record: Dictionary
+var _picture: TextureRect
+var _drawn: Node
+var _fit := 0.0
 
 
 ## The entry hung off [param title] of [param screen], for the game kept and put off, unless it is
@@ -65,11 +76,33 @@ func _place() -> void:
 	position = Vector2(from, (_title.size.y - size.y) * 0.5)
 
 
-## Drawn at [param fit] of the prompt's rain check.
+## Shown at [param fit] of the prompt's rain check, and drawn again at that size once it is up.
 func _size_to(fit: float) -> void:
-	ticket.scale = Vector2.ONE * fit
 	custom_minimum_size = RainCheck.SIZE * fit + Vector2.ONE * FRAME_ROOM * 2.0
 	size = custom_minimum_size
+	pivot_offset = size * 0.5
+	_picture.position = Vector2.ONE * (FRAME_ROOM - SHADOW_ROOM * fit)
+	_picture.size = (RainCheck.SIZE + Vector2.ONE * SHADOW_ROOM * 2.0) * fit
+	if is_inside_tree() and not is_equal_approx(fit, _fit):
+		_fit = fit
+		_draw_picture()
+
+
+## The rain check drawn afresh into its picture, at as many of the screen's pixels as it is shown
+## at, the viewport it was drawn in before gone.
+func _draw_picture() -> void:
+	if is_instance_valid(_drawn):
+		_drawn.queue_free()
+	ticket = RainCheck.new()
+	ticket.name = "Ticket"
+	ticket.show_for(_record)
+	ticket.position = Vector2.ONE * SHADOW_ROOM
+	var holder := Control.new()
+	holder.add_child(ticket)
+	var whole := RainCheck.SIZE + Vector2.ONE * SHADOW_ROOM * 2.0
+	var pixels := _fit * KeptPictures.scale_of(self)
+	_picture.texture = DrawnTexture.of(self, holder, Vector2i(whole), Viewport.MSAA_4X, pixels)
+	_drawn = holder.get_parent()
 
 
 func _init() -> void:
@@ -79,11 +112,12 @@ func _init() -> void:
 		add_theme_stylebox_override(look, StyleBoxEmpty.new())
 	add_to_group(FocusGlide.GROUP)
 	PointerHand.point(self, true)
-	ticket = RainCheck.new()
-	ticket.name = "Ticket"
-	ticket.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ticket.position = Vector2.ONE * FRAME_ROOM
-	add_child(ticket)
+	rotation = TILT
+	_picture = TextureRect.new()
+	_picture.name = "Picture"
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(_picture)
 	_size_to(SCALE)
 	pressed.connect(ask)
 	focus_entered.connect(queue_redraw)
@@ -91,8 +125,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var record := ReconnectOffer.kept()
-	ticket.show_for(record)
+	_record = ReconnectOffer.kept()
+	_fit = 0.0
+	_size_to(SCALE)
 	ScreenReader.name(self, tr("Reconnect"), ticket.read_out())
 
 
