@@ -3,12 +3,13 @@ extends Node
 ## Keeps the game this machine plays at another's, for the menus to offer it back after a drop,
 ## GAME.md 10.8, see [ReconnectOffer]: as the host lets it in to each room, a moment after the first
 ## for the host's name, which comes a moment later, and again every [constant STAMP_EVERY] seconds
-## while it plays there. As the session goes it is kept from then on if the connection was lost or
-## the game is being handed to a new host, and forgotten if this machine left on purpose: Leave,
-## Quit, the game over, shown out, or Leave on the handover's dialog. A crash or a kill leaves it as
-## it was last kept, which is the drop the game started again offers back. A machine hosting a game
-## of its own forgets it too. Made by [Game] from its path, so nothing it names is compiled with
-## the autoloads, and kept across scenes.
+## while it plays there. As the session goes it is kept from then on if the connection was lost, the
+## game is being handed to a new host, or the whole game is quitting, its window closed with its
+## cross or Alt+F4, see [method Game.is_quitting]; and forgotten if this machine left on purpose:
+## Back to title, the game over, shown out, or Leave on the handover's dialog. A crash or a kill
+## leaves it as it was last kept, which is the drop the game started again offers back. A machine
+## hosting a game of its own forgets it too. Made by [Game] from its path, so nothing it names is
+## compiled with the autoloads, and kept across scenes.
 
 ## How often the game played is kept again, and how soon after it was first, in seconds.
 const STAMP_EVERY := 300.0
@@ -78,8 +79,8 @@ func _on_lost(session: NetSession) -> void:
 		_lost = true
 
 
-## [param session] is closing: the game it played kept from now on after a drop, or forgotten
-## after a clean leave.
+## [param session] is closing: the game it played kept from now on after a drop or with the window
+## closed, or forgotten after a clean leave.
 func _closing(session: NetSession) -> void:
 	if session.get_instance_id() != _watched:
 		return
@@ -90,7 +91,7 @@ func _closing(session: NetSession) -> void:
 	_kept = false
 	var handover := get_tree().get_first_node_in_group(&"host_handover")
 	var handing := handover != null and bool(handover.call(&"is_handing_over"))
-	if not _lost and not handing:
+	if not _lost and not handing and not Game.is_quitting():
 		ReconnectOffer.drop()
 		return
 	ReconnectOffer.keep(session, Game.pending_config)

@@ -11715,10 +11715,10 @@ of it.
 somewhere else, on Steam, on the network here or at a dedicated server, it keeps on disk which game
 that is, from the moment the host lets it in and again every five minutes: the Steam lobby, or the
 address and port it joined with the password it got in with, the server's for a dedicated server's
-game, and whose game it is. Leaving on purpose forgets it: Leave, Back to title, Quit, closing the
-window, the game over, being shown out, Leave on a handover's dialog, or hosting a game of its own.
-Anything else leaves it behind: the connection lost, a handover given up, the game crashed or
-killed. It holds for half an hour after the machine was last in the game, as the secret does. Where
+game, and whose game it is. Leaving on purpose forgets it: Back to title, the game over, being
+shown out, Leave on a handover's dialog, or hosting a game of its own. Anything else leaves it
+behind: the connection lost, a handover given up, the window closed with its cross or Alt+F4, the
+game crashed or killed. It holds for half an hour after the machine was last in the game, as the secret does. Where
 a drop lands, Play Online for a Steam game or a handover given up, the dedicated server's games for
 one of its own, and the title for the rest and for the game started again, the dialogs' pane comes
 up over the screen with a round blue sign: "Back to the table?", "You dropped out. Reconnect to pick

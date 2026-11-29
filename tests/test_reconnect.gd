@@ -168,7 +168,7 @@ func test_a_lost_connection_keeps_the_game_for_the_menus() -> void:
 	host.free()
 
 
-## Left on purpose, the connection still up, the game kept is forgotten: no offer.
+## Left on purpose, Back to title, the connection still up: the game kept is forgotten, no offer.
 func test_leaving_on_purpose_forgets_the_game() -> void:
 	var host := _a_host()
 	var watch := _a_watch()
@@ -177,6 +177,21 @@ func test_leaving_on_purpose_forgets_the_game() -> void:
 	client.get_parent().remove_child(client)
 	assert_dict(Game.settings.reconnect).is_empty()
 	assert_bool(ReconnectOffer.due()).is_false()
+	client.free()
+	host.free()
+
+
+## The window closed, with its cross or Alt+F4, the whole game quitting: the game is kept, and
+## offered back the next time it starts, as after a drop.
+func test_closing_the_window_keeps_the_game() -> void:
+	var host := _a_host()
+	var watch := _a_watch()
+	var client: NetSession = await _a_client(watch)
+	Game._quitting = true
+	client.get_parent().remove_child(client)
+	Game._quitting = false
+	assert_dict(ReconnectOffer.kept()).is_not_empty()
+	assert_bool(ReconnectOffer.due()).is_true()
 	client.free()
 	host.free()
 

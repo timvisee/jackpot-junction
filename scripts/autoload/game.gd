@@ -292,6 +292,11 @@ func quit(code := 0) -> void:
 	tree.quit(code)
 
 
+## Whether the game is ending, see [method quit]: the window closed, Alt+F4, or the title's Quit.
+func is_quitting() -> bool:
+	return _quitting
+
+
 ## Stops every sound playing in [param tree], and says whether any was.
 static func _silence(tree: SceneTree) -> bool:
 	var any := false
