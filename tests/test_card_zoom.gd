@@ -1,11 +1,12 @@
 extends GdUnitTestSuite
 ## A card of the catalog held up large, GAME.md 8.8, see [CardZoom]: A held on a card face up, or
-## the mouse held down on it, shows it large over the dialog until let go.
+## the mouse or a finger held down on it, shows it large over the dialog until let go.
 
 const PATH := "user://test_card_zoom.cfg"
 
 var _settings_were: Settings
 var _holder: Control
+var _finger_was := -1
 
 
 func before_test() -> void:
@@ -17,9 +18,12 @@ func before_test() -> void:
 	Game.settings.profile.catalog.take_joker(&"vulture")
 	_holder = Control.new()
 	add_child(_holder)
+	_finger_was = TouchScroll.mouse_finger
+	TouchScroll.mouse_finger = 0
 
 
 func after_test() -> void:
+	TouchScroll.mouse_finger = _finger_was
 	if is_instance_valid(_holder):
 		remove_child(_holder)
 		_holder.free()
@@ -143,3 +147,66 @@ func test_a_card_is_held_up_bigger_on_a_small_screen() -> void:
 	await _held()
 	assert_float(zoom.shown.size.y).is_greater(plain * 1.3)
 	zoom._input(_accept(false))
+
+
+## The cards' finger, see [TouchScroll].
+static func _finger_of(dialog: CatalogDialog) -> TouchScroll:
+	return CardZoom._well_of(dialog.joker_grid).get_node("TouchScroll") as TouchScroll
+
+
+static func _touch(finger: TouchScroll, at: Vector2, down: bool) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = down
+	touch.position = at
+	finger._input(touch)
+
+
+static func _drag(finger: TouchScroll, at: Vector2, by: Vector2) -> void:
+	var drag := InputEventScreenDrag.new()
+	drag.position = at
+	drag.relative = by
+	finger._input(drag)
+
+
+## A finger held on a card brings it up, and the finger is the card's till it is lifted: moving it
+## scrolls nothing, and lifting it puts the card away without tapping the card under it. One that
+## moves first is scrolling the cards, and brings nothing up.
+func test_a_finger_held_on_a_card_holds_it_up() -> void:
+	var dialog := await _open()
+	var zoom := dialog.get_node("Zoom") as CardZoom
+	var finger := _finger_of(dialog)
+	var cell := dialog.cell_of(&"payday")
+	var at := cell.get_global_rect().get_center()
+	_touch(finger, at, true)
+	_drag(finger, at + Vector2(0.0, -CardZoom.DRIFT * 2.0), Vector2(0.0, -CardZoom.DRIFT * 2.0))
+	await _held()
+	assert_object(zoom.shown).is_null()
+	_touch(finger, at, false)
+	_touch(finger, at, true)
+	await _held()
+	assert_object(zoom.shown).is_not_null()
+	assert_bool(finger.kept).is_true()
+	var well := CardZoom._well_of(dialog.joker_grid)
+	var was := well.scroll_vertical
+	_drag(finger, at + Vector2(0.0, -80.0), Vector2(0.0, -80.0))
+	assert_int(well.scroll_vertical).is_equal(was)
+	_touch(finger, at, false)
+	assert_object(zoom.shown).is_null()
+	assert_bool(finger.kept).is_false()
+
+
+## On a Steam Deck the mouse is a finger, and held on a card it brings it up as one does.
+func test_the_mouse_held_on_a_steam_deck_holds_it_up() -> void:
+	TouchScroll.mouse_finger = 1
+	var dialog := await _open()
+	var zoom := dialog.get_node("Zoom") as CardZoom
+	var finger := _finger_of(dialog)
+	var at := dialog.cell_of(&"payday").get_global_rect().get_center()
+	# The zoom leaves the mouse to the cards' finger there.
+	zoom._input(_click(at, true))
+	finger._input(_click(at, true))
+	await _held()
+	assert_object(zoom.shown).is_not_null()
+	assert_str(zoom.holding).is_equal("finger")
+	finger._input(_click(at, false))
+	assert_object(zoom.shown).is_null()

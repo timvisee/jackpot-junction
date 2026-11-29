@@ -3,11 +3,12 @@ extends Control
 ## A card of the catalog held up large, GAME.md 8.8, to see its picture and read its words up close:
 ## A, Enter or Space held on a card face up, or the mouse or a finger held down on it, shows it over
 ## the dialog as big as the screen has room for, and letting go puts it away. Moving the cursor
-## while it is held shows the card it comes to. A card face down has nothing to show; a finger that
-## moves before the card comes up is scrolling the cards, and nothing comes up.
+## while it is held shows the card it comes to. A card face down has nothing to show; a finger or
+## the mouse that moves before the card comes up is scrolling the cards, and nothing comes up.
 ##
 ## Over the whole of the dialog, see [CatalogDialog], taking no clicks itself: the cards under it
-## still hear the mouse, the wheel and a finger's drag.
+## still hear the mouse, the wheel and a finger's drag. A finger is heard from the cards' own
+## [TouchScroll], which has it, and so is the mouse on a Steam Deck, where it is a finger.
 
 ## How long a press is held before the card comes up, in seconds; how far a mouse or a finger may
 ## move meanwhile and still be holding rather than dragging, in pixels.
@@ -28,7 +29,8 @@ const FROM := 0.92
 ## Over the pencil's rings round the cards, which stand over the rest of the dialog.
 const OVER := 10
 
-## What holds the card: [code]"key"[/code], [code]"mouse"[/code], or nothing.
+## What holds the card: [code]"key"[/code], [code]"mouse"[/code], [code]"finger"[/code], or
+## nothing.
 var holding := ""
 ## The card held up, a picture of it drawn at the size it is shown at, or null while none is; and
 ## the card itself, made again from the cell's and drawn into it, see [method _show].
@@ -40,6 +42,10 @@ var _cell: CatalogCell
 var _held_for := 0.0
 var _from := Vector2.ZERO
 var _shade: ColorRect
+## The cards' finger, heard from each list's [TouchScroll] once it is there, by its instance id;
+## and the one holding a card now.
+var _heard: Dictionary[int, bool] = {}
+var _finger: TouchScroll
 
 
 ## The zoom over [param dialog]'s cards, on top of everything in it.
@@ -65,18 +71,12 @@ func _init() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		if click.pressed:
-			hold(_cell_at(click.position), "mouse", click.position)
-		else:
-			let_go("mouse")
-		return
-	var moved := event as InputEventMouseMotion
-	if moved != null:
-		# Moved before the card came up: a drag scrolling the cards, not a hold.
-		if holding == "mouse" and shown == null and moved.position.distance_to(_from) > DRIFT:
-			let_go("mouse")
+	var mouse := event as InputEventMouse
+	if mouse != null:
+		# A finger's own mouse, and on a Steam Deck the mouse itself, are a finger, heard from the
+		# cards' [TouchScroll] instead.
+		if mouse.device != InputEvent.DEVICE_ID_EMULATION and not TouchScroll.mouse_is_finger():
+			_on_mouse(mouse)
 		return
 	if event.is_action_pressed(&"ui_accept") and not event.is_echo():
 		var focused := get_viewport().gui_get_focus_owner() as CatalogCell
@@ -87,8 +87,23 @@ func _input(event: InputEvent) -> void:
 		let_go("key")
 
 
-## [param cell] pressed and held, by [param by], from [param at] for the mouse: its card comes up
-## once it has been held for [constant HOLD], if it is face up.
+func _on_mouse(mouse: InputEventMouse) -> void:
+	var click := mouse as InputEventMouseButton
+	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
+		if click.pressed:
+			hold(_cell_at(click.position), "mouse", click.position)
+		else:
+			let_go("mouse")
+		return
+	var moved := mouse as InputEventMouseMotion
+	# Moved before the card came up: a drag scrolling the cards, not a hold.
+	if moved != null and holding == "mouse" and shown == null:
+		if moved.position.distance_to(_from) > DRIFT:
+			let_go("mouse")
+
+
+## [param cell] pressed and held, by [param by], from [param at] for the mouse or a finger: its card
+## comes up once it has been held for [constant HOLD], if it is face up.
 func hold(cell: CatalogCell, by: String, at: Vector2) -> void:
 	if cell == null or not cell.found or not holding.is_empty():
 		return
@@ -108,6 +123,7 @@ func let_go(by: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_listen()
 	if holding.is_empty():
 		return
 	if not is_instance_valid(_cell) or not _cell.is_visible_in_tree():
@@ -124,6 +140,30 @@ func _process(delta: float) -> void:
 		_held_for += delta
 		if _held_for >= HOLD:
 			_show(_cell)
+
+
+## The finger of each list of cards heard, once the list is there, see [TouchScroll].
+func _listen() -> void:
+	for grid: CardGrid in [_dialog.joker_grid, _dialog.item_grid]:
+		var well := _well_of(grid)
+		var finger := well.get_node_or_null("TouchScroll") as TouchScroll if well != null else null
+		if finger == null or _heard.has(finger.get_instance_id()):
+			continue
+		_heard[finger.get_instance_id()] = true
+		finger.finger_down.connect(_on_finger_down.bind(finger))
+		finger.finger_moved.connect(_on_finger_moved)
+		finger.finger_up.connect(let_go.bind("finger"))
+
+
+func _on_finger_down(at: Vector2, finger: TouchScroll) -> void:
+	_finger = finger
+	hold(_cell_at(at), "finger", at)
+
+
+## The finger moved before the card came up: scrolling the cards, not holding one.
+func _on_finger_moved(at: Vector2) -> void:
+	if holding == "finger" and shown == null and at.distance_to(_from) > DRIFT:
+		let_go("finger")
 
 
 ## [param cell]'s card made again and held up in the middle of the dialog, as big as
@@ -158,6 +198,8 @@ func _show(cell: CatalogCell) -> void:
 	shown.position = (size - shown.size) * 0.5
 	add_child(shown)
 	_shade.visible = true
+	if holding == "finger" and is_instance_valid(_finger):
+		_finger.kept = true
 	if not first:
 		return
 	Audio.play_sfx(&"card_flip", -12.0, 0.05)
@@ -180,15 +222,21 @@ func _put_away() -> void:
 	_shade.visible = false
 
 
+## The list of cards [param grid] scrolls in, or null.
+static func _well_of(grid: CardGrid) -> ScrollContainer:
+	var well: Node = grid
+	while well != null and not well is ScrollContainer:
+		well = well.get_parent()
+	return well as ScrollContainer
+
+
 ## The card cell under [param point] on the page shown, where the cards' well shows it, or null.
 func _cell_at(point: Vector2) -> CatalogCell:
 	for grid: CardGrid in [_dialog.joker_grid, _dialog.item_grid]:
 		if grid == null or not grid.is_visible_in_tree():
 			continue
-		var well: Node = grid
-		while well != null and not well is ScrollContainer:
-			well = well.get_parent()
-		if well != null and not (well as Control).get_global_rect().has_point(point):
+		var well := _well_of(grid)
+		if well != null and not well.get_global_rect().has_point(point):
 			continue
 		for cell: Control in grid.cells():
 			if cell is CatalogCell and cell.get_global_rect().has_point(point):

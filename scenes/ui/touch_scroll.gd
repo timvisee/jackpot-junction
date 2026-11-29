@@ -12,6 +12,12 @@ extends Node
 ## finger as well, see [method mouse_is_finger]. Elsewhere the mouse and the keys work the list as
 ## ever.
 
+## A finger put down on the list at [param at], a point on the screen; moved there; and lifted:
+## for whatever a finger held on the list does besides, a card held up large, see [CardZoom].
+signal finger_down(at: Vector2)
+signal finger_moved(at: Vector2)
+signal finger_up
+
 ## How far a finger may move, in the interface's units, and still be a tap.
 const SLOP := 12.0
 ## How fast a swipe let go slows, each second, and the slowest it goes on at, in pixels a second.
@@ -25,6 +31,9 @@ const MOUSE := 1000
 static var mouse_finger := -1
 
 var scroll: ScrollContainer
+## Whether the finger on the list is kept by something else till it is lifted, a card held up
+## large, see [CardZoom]: it neither scrolls the list nor taps what it was put down on.
+var kept := false
 
 ## The finger on the list, or -1; where it was put down; and whether it has moved far enough to be
 ## a drag rather than a tap.
@@ -87,11 +96,16 @@ func _touched(index: int, down: bool, at: Vector2) -> void:
 		_from = at
 		_dragged = false
 		_fling = 0.0
+		kept = false
 		get_viewport().set_input_as_handled()
+		finger_down.emit(at)
 	elif not down and index == _finger:
 		_finger = -1
 		get_viewport().set_input_as_handled()
-		if not _dragged:
+		var was_kept := kept
+		kept = false
+		finger_up.emit()
+		if not _dragged and not was_kept:
 			_tap(at)
 
 
@@ -99,6 +113,9 @@ func _touched(index: int, down: bool, at: Vector2) -> void:
 ## [param velocity]: past [constant SLOP], a drag scrolling the list.
 func _moved(at: Vector2, relative: Vector2, velocity: Vector2) -> void:
 	get_viewport().set_input_as_handled()
+	finger_moved.emit(at)
+	if kept:
+		return
 	var tall := _scale()
 	if not _dragged and at.distance_to(_from) > SLOP * tall:
 		_dragged = true
