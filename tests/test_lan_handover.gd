@@ -330,13 +330,15 @@ func test_following_down_the_line() -> void:
 ## over, the dialog up, rather than played on until the connection gives up. Here the old host is
 ## still there when asked after, so it was this machine's connection. A long frame here is not
 ## counted as the host's silence; and at a dedicated server's game, whose host is the server and
-## which is never handed over, the connection keeps its own patience.
+## which is never handed over, the connection keeps its own patience, the player told meanwhile that
+## the host has gone quiet.
 func test_a_host_gone_quiet_is_found_gone() -> void:
 	var host := _a_host()
 	Game.pending_config = MatchConfig.new()
 	Game.pending_config.port = port
 	var client: NetSession = await _a_client()
 	await _until(func() -> bool: return not client.host_controls.succession.is_empty(), 4000)
+	await _until(func() -> bool: return client.ping.heard_lately(), 2000)
 	Game.pending_config.online = "join"
 	Game.pending_config.address = "127.0.0.1"
 	Game.pending_config.server = "a server"
@@ -347,8 +349,14 @@ func test_a_host_gone_quiet_is_found_gone() -> void:
 		MultiplayerPeer.CONNECTION_CONNECTED
 	)
 	assert_bool(_handover.is_handing_over()).is_false()
+	# The player told meanwhile, the seconds counting, and no longer once the host knocks again.
+	_handover.lost_line.follow(client)
+	assert_bool(_handover.lost_line.visible).is_true()
+	assert_str(_handover.lost_line._time.text).is_equal("%d s" % floori(client.ping.quiet_for()))
 	host.ping.process_mode = Node.PROCESS_MODE_INHERIT
 	await _until(func() -> bool: return client.ping.heard_lately(), 2000)
+	_handover.lost_line.follow(client)
+	assert_bool(_handover.lost_line.visible).is_false()
 	client.ping._listen(client, 10.0)
 	assert_float(client.ping._quiet).is_less(NetPing.gone_after())
 	Game.pending_config.server = ""

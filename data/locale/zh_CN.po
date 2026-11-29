@@ -5482,6 +5482,15 @@ msgstr "谁能加入的设置只对之后进来的人生效。已经在这里的
 msgid "JACKPOT JUNCTION  ·  DEPT. OF KARTS  ·  LICENSED ON EVERY TABLE  ·  "
 msgstr "头奖路口  ·  卡丁车部  ·  每张赌桌均获许可  ·  庄家监制  ·  不作货币流通  ·  "
 
+#: scenes/ui/lost_host_line.gd
+msgid "Lost connection to the host"
+msgstr "与房主的连接已断开"
+
+#. Seconds since the host was last heard from, after "Lost connection to the host".
+#: scenes/ui/lost_host_line.gd scenes/ui/match_options.gd
+msgid "%d s"
+msgstr "%d 秒"
+
 #: scenes/ui/manage_players.gd
 msgid "Only the host can kick players or make someone else the host."
 msgstr "只有房主可以踢出玩家或将他人设为房主。"
@@ -5662,10 +5671,6 @@ msgstr "随机保留一张"
 #: scenes/ui/match_options.gd
 msgid "Keep all"
 msgstr "全部保留"
-
-#: scenes/ui/match_options.gd
-msgid "%d s"
-msgstr "%d 秒"
 
 #: scenes/ui/match_options.gd scripts/lifetime_stats.gd
 msgid "%d min"

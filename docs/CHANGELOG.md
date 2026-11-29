@@ -25,6 +25,9 @@ below, and hands the notes to the release workflow.
 - **Back to the table after a drop.** Dropped from an online game by a lost connection or a crash,
   the title or Play Online offers that game back on a rain check, and Reconnect gets you your own
   kart back where the host still keeps it.
+- **A word when the host goes quiet.** Online, after two seconds without a word from the host, the
+  top of the screen says the connection to the host is lost and counts the seconds, until the host
+  is heard again.
 
 ### Changed
 

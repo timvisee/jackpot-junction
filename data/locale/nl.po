@@ -5546,6 +5546,15 @@ msgstr "Wie mag meedoen, verandert voor wie hierna komt. Niemand die er al is, w
 msgid "JACKPOT JUNCTION  ·  DEPT. OF KARTS  ·  LICENSED ON EVERY TABLE  ·  "
 msgstr "JACKPOT JUNCTION  ·  AFD. KARTS  ·  TOEGELATEN AAN ELKE TAFEL  ·  "
 
+#: scenes/ui/lost_host_line.gd
+msgid "Lost connection to the host"
+msgstr "Verbinding met de host verbroken"
+
+#. Seconds since the host was last heard from, after "Lost connection to the host".
+#: scenes/ui/lost_host_line.gd scenes/ui/match_options.gd
+msgid "%d s"
+msgstr "%d s"
+
 #: scenes/ui/manage_players.gd
 msgid "Only the host can kick players or make someone else the host."
 msgstr "Alleen de host kan spelers kicken of iemand anders host maken."
@@ -5726,10 +5735,6 @@ msgstr "Houd er willekeurig een"
 #: scenes/ui/match_options.gd
 msgid "Keep all"
 msgstr "Alles houden"
-
-#: scenes/ui/match_options.gd
-msgid "%d s"
-msgstr "%d s"
 
 #: scenes/ui/match_options.gd scripts/lifetime_stats.gd
 msgid "%d min"

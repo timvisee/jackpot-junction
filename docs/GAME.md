@@ -11570,10 +11570,15 @@ patience (`NetLine.TIMEOUT_MIN`), so the watch never lets go of a host sooner th
 itself would. The seconds are counted in the player's own frames, a quarter of a second at most
 each, so a frame their own machine was slow over is not taken for the host's silence; and only in a
 game that would be handed over, a dedicated server's game keeping the connection's own patience.
-Everybody's arena stops where it stands, under a short dialog over it: the old host's name for its
-title, "Kit left", a line saying "Migrating host to Bob...", and a bar while everybody connects to
-Bob. Bob's machine then runs the match from what its own screen last showed of it,
-read off the match it was drawing (`MatchResume`): every slot where it was, every kart where it stood
+Every player is told sooner that something is wrong, a dedicated server's players too: from 2 s
+without a knock a line stands at the top of the screen under the clock, the amber sign of a slow
+line, "Lost connection to the host" and the seconds since the last knock counting up, "3 s"
+(`LostHostLine`). It goes the moment the host knocks again, and under the handover's dialog once
+that comes up; there is nothing to press, and a kart under it shows through it as through the HUD's
+own panels, 8.3. Everybody's arena stops where it stands, under a short dialog over it: the old
+host's name for its title, "Kit left", a line saying "Migrating host to Bob...", and a bar while
+everybody connects to Bob. Bob's machine then runs the match from what its own screen last showed of
+it, read off the match it was drawing (`MatchResume`): every slot where it was, every kart where it stood
 facing the way it faced, every banked score, kill and death, pot, held item, joker hand, life and
 the wait of a kart that was out, the clock, the bounty, the Jackpot's pile, and the chips, items and
 jokers lying dropped on the floor. The rest starts afresh: shots, turrets, bombs and oil in flight

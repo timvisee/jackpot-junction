@@ -5533,6 +5533,15 @@ msgstr ""
 msgid "JACKPOT JUNCTION  ·  DEPT. OF KARTS  ·  LICENSED ON EVERY TABLE  ·  "
 msgstr ""
 
+#: scenes/ui/lost_host_line.gd
+msgid "Lost connection to the host"
+msgstr ""
+
+#. Seconds since the host was last heard from, after "Lost connection to the host".
+#: scenes/ui/lost_host_line.gd scenes/ui/match_options.gd
+msgid "%d s"
+msgstr ""
+
 #: scenes/ui/manage_players.gd
 msgid "Only the host can kick players or make someone else the host."
 msgstr ""
@@ -5712,10 +5721,6 @@ msgstr ""
 
 #: scenes/ui/match_options.gd
 msgid "Keep all"
-msgstr ""
-
-#: scenes/ui/match_options.gd
-msgid "%d s"
 msgstr ""
 
 #: scenes/ui/match_options.gd scripts/lifetime_stats.gd

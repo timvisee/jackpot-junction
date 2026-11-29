@@ -85,6 +85,9 @@ var leave_button: Button
 ## Over the room of the game this machine took on, as the dialog goes, see [method _now_the_host]:
 ## the dialog's look and its title alone, taking nothing.
 var banner: Control
+## At a client, the word that its host has gone quiet, before the game is handed over, see
+## [LostHostLine]: under the dialog, which takes its place.
+var lost_line: LostHostLine
 ## Where the room goes once the game has a new host: there, as host or as a player, unless a test
 ## says otherwise.
 var go_on: Callable = Game.go_to_waiting
@@ -155,6 +158,7 @@ func _ready() -> void:
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(screen)
+	lost_line = LostHostLine.add_to(screen)
 	# Behind the dialog held over the waiting room passed through, the stock every menu stands on, as
 	# the map's loading screen after it does, see [method _hold].
 	_cover = Backdrop.new()
@@ -379,6 +383,7 @@ func _stop_the_room() -> void:
 
 
 func _process(delta: float) -> void:
+	lost_line.follow(Net.session if _kind == Kind.NONE else null)
 	if banner.visible:
 		_step_banner(delta)
 	if _held:

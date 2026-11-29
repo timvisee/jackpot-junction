@@ -108,6 +108,13 @@ func heard_lately() -> bool:
 	return _heard > 0 and Time.get_ticks_msec() - _heard <= int(LATELY * 1000.0)
 
 
+## At a client: how long the host has not knocked, in this machine's frames as [method _listen]
+## counts it, for the player to be told, see [LostHostLine]; nothing once the host is taken for
+## gone, the game being handed over, nor before its first knock.
+func quiet_for() -> float:
+	return _quiet if _heard > 0 and not _gone else 0.0
+
+
 ## At a client, the host's knocks listened for, GAME.md 10.8: none for [method gone_after] seconds
 ## and the host is taken for gone, crashed, killed or cut off, and the connection to it is put down
 ## as though it had hung up, for the game to be handed to its next host at once. Left to itself the
