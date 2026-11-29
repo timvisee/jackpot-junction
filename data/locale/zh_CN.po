@@ -2663,12 +2663,12 @@ msgid_plural "This game has room for %d players."
 msgstr[0] "本局最多容纳 %d 名玩家。"
 
 #: scenes/match/seat_switch_button.gd
-msgid "Watch instead"
-msgstr "改为观战"
+msgid "Spectate"
+msgstr "观战"
 
-#: scenes/match/seat_switch_button.gd
-msgid "Play instead"
-msgstr "改为参赛"
+#: scenes/match/seat_switch_button.gd scenes/ui/lan_page.gd scenes/ui/pad_sheets.gd scenes/ui/password_pane.gd scenes/ui/settings_screen.gd scripts/input/steam_actions.gd scripts/store/steam_joins.gd
+msgid "Join"
+msgstr "加入"
 
 #: scenes/match/seat_switch_button.gd
 msgid "Asking the host..."
@@ -2679,20 +2679,16 @@ msgid "No seat free"
 msgstr "没有空位"
 
 #: scenes/match/seat_switch_button.gd
-msgid "Join again as a player to play"
-msgstr "请以玩家身份重新加入后参赛"
+msgid "Rejoin with the password"
+msgstr "请用密码重新加入"
 
 #: scenes/match/seat_switch_button.gd
-msgid "Watch instead?"
+msgid "Spectate?"
 msgstr "改为观战？"
 
 #: scenes/match/seat_switch_button.gd
-msgid "A bot drives your kart for the rest of the map. Play again from here."
-msgstr "本局剩下的时间由机器人驾驶你的卡丁车。之后可在这里重新参赛。"
-
-#: scenes/match/seat_switch_button.gd scenes/ui/game_list.gd scenes/ui/lan_page.gd
-msgid "Watch"
-msgstr "观战"
+msgid "A bot drives your kart for the rest of the map. Join again from here."
+msgstr "本局剩下的时间由机器人驾驶你的卡丁车。之后可在这里重新加入。"
 
 #: scenes/match/showdown.gd
 msgid "watching the tie-breaker"
@@ -4857,6 +4853,10 @@ msgstr "好友"
 msgid "Host: %s"
 msgstr "房主：%s"
 
+#: scenes/ui/game_list.gd scenes/ui/lan_page.gd
+msgid "Watch"
+msgstr "观战"
+
 #: scenes/ui/game_list.gd
 msgid "Watch without a kart"
 msgstr "不开车，只观战"
@@ -5223,10 +5223,6 @@ msgstr "地址"
 #: scenes/ui/lan_page.gd scenes/ui/play_online.gd
 msgid "Port"
 msgstr "端口"
-
-#: scenes/ui/lan_page.gd scenes/ui/pad_sheets.gd scenes/ui/password_pane.gd scenes/ui/settings_screen.gd scripts/input/steam_actions.gd scripts/store/steam_joins.gd
-msgid "Join"
-msgstr "加入"
 
 #: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
 msgid "Cancel"
@@ -13677,6 +13673,21 @@ msgstr "头奖：%d"
 #: tools/make_workbench_prints.py
 msgid "check the wheel!"
 msgstr "检查轮盘！"
+
+#~ msgid "Watch instead"
+#~ msgstr "改为观战"
+
+#~ msgid "Play instead"
+#~ msgstr "改为参赛"
+
+#~ msgid "Join again as a player to play"
+#~ msgstr "请以玩家身份重新加入后参赛"
+
+#~ msgid "Watch instead?"
+#~ msgstr "改为观战？"
+
+#~ msgid "A bot drives your kart for the rest of the map. Play again from here."
+#~ msgstr "本局剩下的时间由机器人驾驶你的卡丁车。之后可在这里重新参赛。"
 
 #~ msgid "Steam friends"
 #~ msgstr "Steam 好友"

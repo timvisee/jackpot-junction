@@ -2709,11 +2709,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: scenes/match/seat_switch_button.gd
-msgid "Watch instead"
+msgid "Spectate"
 msgstr ""
 
-#: scenes/match/seat_switch_button.gd
-msgid "Play instead"
+#: scenes/match/seat_switch_button.gd scenes/ui/lan_page.gd scenes/ui/pad_sheets.gd scenes/ui/password_pane.gd scenes/ui/settings_screen.gd scripts/input/steam_actions.gd scripts/store/steam_joins.gd
+msgid "Join"
 msgstr ""
 
 #: scenes/match/seat_switch_button.gd
@@ -2725,19 +2725,15 @@ msgid "No seat free"
 msgstr ""
 
 #: scenes/match/seat_switch_button.gd
-msgid "Join again as a player to play"
+msgid "Rejoin with the password"
 msgstr ""
 
 #: scenes/match/seat_switch_button.gd
-msgid "Watch instead?"
+msgid "Spectate?"
 msgstr ""
 
 #: scenes/match/seat_switch_button.gd
-msgid "A bot drives your kart for the rest of the map. Play again from here."
-msgstr ""
-
-#: scenes/match/seat_switch_button.gd scenes/ui/game_list.gd scenes/ui/lan_page.gd
-msgid "Watch"
+msgid "A bot drives your kart for the rest of the map. Join again from here."
 msgstr ""
 
 #: scenes/match/showdown.gd
@@ -4904,6 +4900,10 @@ msgstr ""
 msgid "Host: %s"
 msgstr ""
 
+#: scenes/ui/game_list.gd scenes/ui/lan_page.gd
+msgid "Watch"
+msgstr ""
+
 #: scenes/ui/game_list.gd
 msgid "Watch without a kart"
 msgstr ""
@@ -5272,10 +5272,6 @@ msgstr ""
 
 #: scenes/ui/lan_page.gd scenes/ui/play_online.gd
 msgid "Port"
-msgstr ""
-
-#: scenes/ui/lan_page.gd scenes/ui/pad_sheets.gd scenes/ui/password_pane.gd scenes/ui/settings_screen.gd scripts/input/steam_actions.gd scripts/store/steam_joins.gd
-msgid "Join"
 msgstr ""
 
 #: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd

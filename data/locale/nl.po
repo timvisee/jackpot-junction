@@ -2711,12 +2711,12 @@ msgstr[0] "Dit spel heeft plaats voor %d speler."
 msgstr[1] "Dit spel heeft plaats voor %d spelers."
 
 #: scenes/match/seat_switch_button.gd
-msgid "Watch instead"
-msgstr "Liever meekijken"
+msgid "Spectate"
+msgstr "Meekijken"
 
-#: scenes/match/seat_switch_button.gd
-msgid "Play instead"
-msgstr "Liever meespelen"
+#: scenes/match/seat_switch_button.gd scenes/ui/lan_page.gd scenes/ui/pad_sheets.gd scenes/ui/password_pane.gd scenes/ui/settings_screen.gd scripts/input/steam_actions.gd scripts/store/steam_joins.gd
+msgid "Join"
+msgstr "Meedoen"
 
 #: scenes/match/seat_switch_button.gd
 msgid "Asking the host..."
@@ -2727,20 +2727,16 @@ msgid "No seat free"
 msgstr "Geen plek vrij"
 
 #: scenes/match/seat_switch_button.gd
-msgid "Join again as a player to play"
-msgstr "Doe opnieuw mee als speler om te spelen"
+msgid "Rejoin with the password"
+msgstr "Doe opnieuw mee met het wachtwoord"
 
 #: scenes/match/seat_switch_button.gd
-msgid "Watch instead?"
-msgstr "Liever meekijken?"
+msgid "Spectate?"
+msgstr "Meekijken?"
 
 #: scenes/match/seat_switch_button.gd
-msgid "A bot drives your kart for the rest of the map. Play again from here."
-msgstr "Een bot rijdt de rest van de map in je kart. Speel hier weer mee wanneer je wilt."
-
-#: scenes/match/seat_switch_button.gd scenes/ui/game_list.gd scenes/ui/lan_page.gd
-msgid "Watch"
-msgstr "Kijken"
+msgid "A bot drives your kart for the rest of the map. Join again from here."
+msgstr "Een bot rijdt de rest van de map in je kart. Doe hier weer mee wanneer je wilt."
 
 #: scenes/match/showdown.gd
 msgid "watching the tie-breaker"
@@ -4917,6 +4913,10 @@ msgstr "Vriend"
 msgid "Host: %s"
 msgstr "Host: %s"
 
+#: scenes/ui/game_list.gd scenes/ui/lan_page.gd
+msgid "Watch"
+msgstr "Kijken"
+
 #: scenes/ui/game_list.gd
 msgid "Watch without a kart"
 msgstr "Kijken zonder kart"
@@ -5286,10 +5286,6 @@ msgstr "Adres"
 #: scenes/ui/lan_page.gd scenes/ui/play_online.gd
 msgid "Port"
 msgstr "Poort"
-
-#: scenes/ui/lan_page.gd scenes/ui/pad_sheets.gd scenes/ui/password_pane.gd scenes/ui/settings_screen.gd scripts/input/steam_actions.gd scripts/store/steam_joins.gd
-msgid "Join"
-msgstr "Meedoen"
 
 #: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
 msgid "Cancel"
@@ -13758,6 +13754,21 @@ msgstr "jackpots: %d"
 #: tools/make_workbench_prints.py
 msgid "check the wheel!"
 msgstr "check het wiel!"
+
+#~ msgid "Watch instead"
+#~ msgstr "Liever meekijken"
+
+#~ msgid "Play instead"
+#~ msgstr "Liever meespelen"
+
+#~ msgid "Join again as a player to play"
+#~ msgstr "Doe opnieuw mee als speler om te spelen"
+
+#~ msgid "Watch instead?"
+#~ msgstr "Liever meekijken?"
+
+#~ msgid "A bot drives your kart for the rest of the map. Play again from here."
+#~ msgstr "Een bot rijdt de rest van de map in je kart. Speel hier weer mee wanneer je wilt."
 
 #~ msgid "Steam friends"
 #~ msgstr "Steam-vrienden"

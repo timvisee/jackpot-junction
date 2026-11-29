@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+### Changed
+
+- **Spectate and Join.** The pause menu's switch between playing and watching online now says
+  Spectate and Join.
+
 ### Fixed
 
 - **Spectate takes everybody off the field.** Switching to watching at a machine with more than one

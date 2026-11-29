@@ -1,22 +1,22 @@
 class_name SeatSwitchButton
 extends Node
 ## The pause menu's way between playing and watching in a game online, GAME.md 3.8 and 10.3, see
-## [SeatSwitch]: Watch instead for a client playing, on Steam, on a LAN or at a dedicated server,
-## and Play for one watching; not at the host, whose players play its game. Watching from the
+## [SeatSwitch]: Spectate for a client playing, on Steam, on a LAN or at a dedicated server, and
+## Join for one watching; not at the host, whose players play its game. Watching from the
 ## middle of a map asks first, a bot driving the kart for the rest of it; playing is asked of the
 ## host, the button waiting meanwhile, and a refusal is said on it for a moment. Either way done,
 ## the menu is put away for the game to be seen.
 
 ## The button's words, shown through tr(): playing, watching, asking the host, and why it said no.
-const WATCH := "Watch instead"
-const PLAY := "Play instead"
+const WATCH := "Spectate"
+const PLAY := "Join"
 const WAITING := "Asking the host..."
 const FULL := "No seat free"
-const LOCKED := "Join again as a player to play"
+const LOCKED := "Rejoin with the password"
 ## What watching from the middle of a map asks first, shown through tr().
-const WATCH_SURE := "Watch instead?"
-const WATCH_LINE := "A bot drives your kart for the rest of the map. Play again from here."
-const WATCH_YES := "Watch"
+const WATCH_SURE := "Spectate?"
+const WATCH_LINE := "A bot drives your kart for the rest of the map. Join again from here."
+const WATCH_YES := "Spectate"
 const WATCH_NO := "Stay"
 ## How long a refusal is said on the button, in seconds.
 const SAID_FOR := 2.5

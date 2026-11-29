@@ -8083,20 +8083,20 @@ was still talking to the host would sit in an empty lobby. A wrong one goes back
 which says the password was wrong, with Direct connect's boxes up holding the address it knocked at
 and the cursor on Join; so does Back, or B, which says nothing, since nothing went wrong.
 
-**Playing or watching.** At another machine than the host, in a Steam game, a LAN game or a game
-of a dedicated server, the pause menu has Watch instead under Manage players while its players
-play, and Play instead while it watches (`SeatSwitch`, `SeatSwitchButton`). Watch instead in the
-middle of a map asks first, "Watch instead?", a bot driving the kart for the rest of it, as for a
-player who leaves; in the lobby it does not ask. The host takes every player at that machine out
-of their seats, bots driving their karts on, and the machine watches as one that came to watch
-does. Play instead asks the host for a seat, the button saying Asking the host... meanwhile, and
-it is seated as a player coming back is, in a bot's kart or a free seat, its first player alone,
-the others sitting down again with J or Start; with none free the button says No seat free for a
-moment. Somebody let in to watch without the password the players give is not let play by it, the
-button saying Join again as a player to play. Done either way, the menu goes for the game to be
-seen. The host's own players play its game, so the host has neither; one who wants to watch hands
-the game on with Make host first. In the lobby the line under the ready count says You are
-watching while it watches, and what it said before once it plays again.
+**Playing or watching.** At another machine than the host, in a Steam game, a LAN game or a game of
+a dedicated server, the pause menu has Spectate under Manage players while its players play, and
+Join while it watches (`SeatSwitch`, `SeatSwitchButton`). Spectate in the middle of a map asks
+first, "Spectate?", a bot driving the kart for the rest of it, as for a player who leaves; in the
+lobby it does not ask. The host takes every player at that machine out of their seats, none of their
+karts played from it any more, bots driving their karts on, and the machine watches as one that came
+to watch does. Join asks the host for a seat, the button saying Asking the host... meanwhile, and it
+is seated as a player coming back is, in a bot's kart or a free seat, its first player alone, the
+others sitting down again with J or Start; with none free the button says No seat free for a moment.
+Somebody let in to watch without the password the players give is not let play by it, the button
+saying Rejoin with the password. Done either way, the menu goes for the game to be seen. The host's
+own players play its game, so the host has neither; one who wants to watch hands the game on with
+Make host first. In the lobby the line under the ready count says You are watching while it watches,
+and what it said before once it plays again.
 
 The host can show anybody out. Manage players, on the host's pause menu wherever the room is,
 comes up in place of the menu: everybody in the game as a seat card of 8.1a, the host's own
