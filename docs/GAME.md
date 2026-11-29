@@ -4380,7 +4380,8 @@ words. A hand is its cards and what is held with them, the count, the sign and t
 table of hands, not the soft dark behind them, which reaches most of a card above
 them and a kart shows through anyway; the description of a lifted card is one of
 its own, there only while it is shown, and each goes see-through for a kart under
-it alone. While a kart is under one, its middle with 1.1 m round it touching it, it
+it alone. A corner and the hints hung off it are one thing to its player, so a kart
+under either has both go see-through and come back together. While a kart is under one, its middle with 1.1 m round it touching it, it
 goes see-through, down to a quarter of itself in an eighth of a second, so the
 kart shows through it; and it comes back over two fifths of a second once no kart
 has been under it for half of one, so a kart running along under its edge does not

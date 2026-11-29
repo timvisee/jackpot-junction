@@ -13,6 +13,8 @@ below, and hands the notes to the release workflow.
 
 ### Changed
 
+- **A corner and its hints fade together.** A kart under your corner of the screen, or under the
+  hints hung off it, has both go see-through together instead of one at a time.
 - **The Steam Controller as the Deck.** Show controls draws the Steam Controller as the Steam Deck,
   the nearest to it, with the Steam Controller's own names, until Valve's drawing of it may be shown.
 - **Spectate and Join.** The pause menu's switch between playing and watching online now says

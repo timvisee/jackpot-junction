@@ -1,15 +1,15 @@
 class_name HudCovers
 extends Node
 ## What the match HUD lays over the room, GAME.md 8.2 and 8.3, and what is done about a kart under
-## it: each player's corner and the hints hung off it, the standings, the clock, the hands of
-## jokers, the online lobby's list, a close look put up at the side, see [CloseLook], and whatever
-## else is laid over the room, see [constant GROUP], go see-through while a kart is under them, so
-## the kart shows through; the respawn pick of a player who shares the screen, and on a touch screen
-## the middles of the controls under the thumbs, see [method TouchHud.covers], are told to the
-## camera instead, which keeps the karts out from under them, see [ClearView]. What is drawn, and
-## only that: a hand's or a pick's own rectangle is the whole screen, and only its cards, its pane
-## and its words are over anything; a line of words is as wide as its words, not as the row it is
-## set in.
+## it: each player's corner and the hints hung off it, together, the standings, the clock, the hands
+## of jokers, the online lobby's list, a close look put up at the side, see [CloseLook], and
+## whatever else is laid over the room, see [constant GROUP], go see-through while a kart is under
+## them, so the kart shows through; the respawn pick of a player who shares the screen, and on a
+## touch screen the middles of the controls under the thumbs, see [method TouchHud.covers], are told
+## to the camera instead, which keeps the karts out from under them, see [ClearView]. What is drawn,
+## and only that: a hand's or a pick's own rectangle is the whole screen, and only its cards, its
+## pane and its words are over anything; a line of words is as wide as its words, not as the row it
+## is set in.
 ##
 ## The camera used to keep the karts out from under all of it, going back and sliding its aim
 ## across ten times a second as the karts drove up to a panel and away again, and that was most of
@@ -50,6 +50,9 @@ var _owners: Array[Control] = []
 ## once it is all back, or gone.
 var _shown: Dictionary[int, float] = {}
 var _holding: Dictionary[int, float] = {}
+## Each player's corner and the hints hung off it, by the instance id of either: one thing to the
+## player, so a kart under one has both go see-through together.
+var _together: Dictionary[int, Array] = {}
 
 
 static func add_to(to: MatchHud) -> HudCovers:
@@ -113,12 +116,18 @@ func _shares(kept_only: bool) -> Array[Rect2]:
 func _gather() -> void:
 	_drawn.clear()
 	_owners.clear()
+	_together.clear()
 	if hud.dismissed or not hud.visible:
 		return
 	for slot: PlayerSlot in hud.match_node.slots:
 		var parts := hud.block_parts(slot.index)
+		var corner: Array[Control] = []
 		for part: String in ["box", "hints"]:
 			_add(parts.get(part))
+			if is_instance_valid(parts.get(part)):
+				corner.append(parts[part])
+		for piece: Control in corner:
+			_together[piece.get_instance_id()] = corner
 		# A hand's cards overlap, and are one thing over the room; so are a pick's. The two are
 		# kept apart, or the room between them would be taken as covered too. The description of a
 		# lifted card is a thing of its own, there only while it is shown, and the soft dark behind
@@ -234,11 +243,18 @@ func _look_under(rig: CameraRig) -> void:
 		for spot: Vector3 in spots:
 			var at := Vector2(spot.x, spot.y)
 			if at.clamp(_drawn[i].position, _drawn[i].end).distance_to(at) < spot.z:
-				var id := panel.get_instance_id()
-				_holding[id] = CLEAR_FOR
-				if not _shown.has(id):
-					_shown[id] = 1.0
+				for each: Control in _together.get(panel.get_instance_id(), [panel]):
+					_hold(each)
 				break
+
+
+## [param panel] held see-through for [constant CLEAR_FOR] more, going so from all of it if it is
+## not already.
+func _hold(panel: Control) -> void:
+	var id := panel.get_instance_id()
+	_holding[id] = CLEAR_FOR
+	if not _shown.has(id):
+		_shown[id] = 1.0
 
 
 ## Every see-through panel [param delta] seconds further toward what it should show, see

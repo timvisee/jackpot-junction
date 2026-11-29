@@ -68,6 +68,26 @@ func test_a_corner_goes_see_through_over_a_kart_and_comes_back() -> void:
 	assert_float(box.modulate.a).is_equal(1.0)
 
 
+## The hints hung off a player's corner go see-through with it, as one thing: a kart under the
+## corner has both go, and both come back together.
+func test_the_hints_go_see_through_with_their_corner() -> void:
+	var match_node := await _playing()
+	var hud := match_node.hud
+	var gathering := hud.get_node("Covers") as HudCovers
+	var box := hud.block_of(0)
+	var hints := hud.block_parts(0)["hints"] as Control
+	var kart := match_node.kart_of(1)
+	kart.global_position = _floor_under(match_node.camera_rig, box.get_global_rect().get_center())
+	_run(gathering, 0.5)
+	assert_float(box.modulate.a).is_equal_approx(HudCovers.SEE_THROUGH, 0.01)
+	assert_float(hints.modulate.a).is_equal_approx(HudCovers.SEE_THROUGH, 0.01)
+	var screen := hud.get_viewport().get_visible_rect().size
+	kart.global_position = _floor_under(match_node.camera_rig, screen * 0.5)
+	_run(gathering, HudCovers.CLEAR_FOR + HudCovers.FADE_IN + 0.2)
+	assert_float(box.modulate.a).is_equal(1.0)
+	assert_float(hints.modulate.a).is_equal(1.0)
+
+
 ## The camera is not told of the corners, which a kart shows through: what it keeps the karts out
 ## from under is what nothing shows through, here nothing at all.
 func test_the_camera_is_told_only_of_what_nothing_shows_through() -> void:
