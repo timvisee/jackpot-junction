@@ -6452,7 +6452,9 @@ the hand's, and a page of them doing it was restless. A key or a pad held along 
 row's end, the last card's too, rather than going on to the tabs over the cards or the pane beside
 them. On a touch screen a swipe scrolls the cards,
 carrying on a little once let go, and only a tap picks the card under it: the first touch of a swipe
-picked the card it landed on, and every card a swipe passed over after it. The pane is the pane of
+picked the card it landed on, and every card a swipe passed over after it. So do the pause menu's
+list, the achievements and the kart dialog's rack, on any touch screen, and on a Steam Deck, whose
+touch screen Steam hands a game as the mouse, by the mouse's left button too. The pane is the pane of
 8.3, the one a match describes a card in, printed on paper: its name, how
 rare and what kind, what it does, and from the story's second stage the term it is under that, 8.7.
 A switch and a field stand under the pane, as they were left for the rest of a run. Detailed, off to

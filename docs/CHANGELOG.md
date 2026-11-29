@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+### Added
+
+- **Scroll with a finger on a Steam Deck.** The catalog, the achievements, the pause menu and the
+  kart dialog's rack scroll with a finger on a Steam Deck's screen, and a tap picks what it lands on.
+
 ### Changed
 
 - **A corner and its hints fade together.** A kart under your corner of the screen, or under the

@@ -7,14 +7,22 @@ extends Node
 ## the cursor as a click would. Heard before the list is: without it the first touch of a swipe gave
 ## the card under it the cursor, which the list then scrolled to keep in sight, and the mouse a
 ## phone makes of a finger gave every card it passed over the cursor too, so that mouse is left
-## alone over the list. Nothing at all off a touch screen, where the mouse and the keys work the
-## list as ever.
+## alone over the list. A touch screen's fingers are heard wherever they come, a laptop's too; on a
+## Steam Deck, whose touch screen Steam hands a game as the mouse, the mouse's left button is a
+## finger as well, see [method mouse_is_finger]. Elsewhere the mouse and the keys work the list as
+## ever.
 
 ## How far a finger may move, in the interface's units, and still be a tap.
 const SLOP := 12.0
 ## How fast a swipe let go slows, each second, and the slowest it goes on at, in pixels a second.
 const FLING_SLOWS := 5.0
 const FLING_LEAST := 40.0
+## The finger the mouse is, on a Steam Deck: no index a touch screen gives one.
+const MOUSE := 1000
+
+## Whether the mouse is a finger on this machine, see [method mouse_is_finger]: -1 until it is
+## worked out, then 0 or 1, and set for the tests.
+static var mouse_finger := -1
 
 var scroll: ScrollContainer
 
@@ -38,46 +46,79 @@ static func attach(list: ScrollContainer) -> TouchScroll:
 	return made
 
 
+## Whether the mouse's left button is a finger on this machine: on a Steam Deck, whose touch screen
+## Steam hands a game as the mouse unless the player has asked for it as a touch screen.
+static func mouse_is_finger() -> bool:
+	if mouse_finger < 0:
+		var deck := OS.get_environment(Game.STEAM_DECK_ENV) == "1"
+		mouse_finger = 1 if deck or Store.hardware() == ViewChoices.STEAM_DECK else 0
+	return mouse_finger == 1
+
+
 func _input(event: InputEvent) -> void:
-	if not TouchInput.enabled or scroll == null or not scroll.is_visible_in_tree():
+	if scroll == null or not scroll.is_visible_in_tree():
 		return
 	# Under a dialog that keeps the touches, such as the kart dialog over a room's menu.
 	if TouchInput.kept_from(scroll):
 		return
 	var mouse := event as InputEventMouse
 	if mouse != null:
-		# The phone's mouse made of the finger, over the list: the finger itself is heard.
-		if (
-			mouse.device == InputEvent.DEVICE_ID_EMULATION
-			and (_finger >= 0 or _over(mouse.position))
-		):
-			get_viewport().set_input_as_handled()
+		# The mouse made of a finger, over the list: the finger itself is heard.
+		if mouse.device == InputEvent.DEVICE_ID_EMULATION:
+			if _finger >= 0 or _over(mouse.position):
+				get_viewport().set_input_as_handled()
+		elif mouse_is_finger():
+			_mouse_as_finger(mouse)
 		return
 	var touch := event as InputEventScreenTouch
 	if touch != null:
-		if touch.pressed and _finger < 0 and _over(touch.position):
-			_finger = touch.index
-			_from = touch.position
-			_dragged = false
-			_fling = 0.0
-			get_viewport().set_input_as_handled()
-		elif not touch.pressed and touch.index == _finger:
-			_finger = -1
-			get_viewport().set_input_as_handled()
-			if not _dragged:
-				_tap(touch.position)
+		_touched(touch.index, touch.pressed, touch.position)
 		return
 	var drag := event as InputEventScreenDrag
-	if drag == null or drag.index != _finger:
-		return
+	if drag != null and drag.index == _finger:
+		_moved(drag.position, drag.relative, drag.velocity)
+
+
+## The finger [param index] put down at [param at] or, not [param down], lifted there: put down on
+## the list, it is the list's; lifted where it was put down, it taps what is under it.
+func _touched(index: int, down: bool, at: Vector2) -> void:
+	if down and _finger < 0 and _over(at):
+		_finger = index
+		_from = at
+		_dragged = false
+		_fling = 0.0
+		get_viewport().set_input_as_handled()
+	elif not down and index == _finger:
+		_finger = -1
+		get_viewport().set_input_as_handled()
+		if not _dragged:
+			_tap(at)
+
+
+## The finger on the list moved to [param at], by [param relative] since it was last heard, at
+## [param velocity]: past [constant SLOP], a drag scrolling the list.
+func _moved(at: Vector2, relative: Vector2, velocity: Vector2) -> void:
 	get_viewport().set_input_as_handled()
 	var tall := _scale()
-	if not _dragged and drag.position.distance_to(_from) > SLOP * tall:
+	if not _dragged and at.distance_to(_from) > SLOP * tall:
 		_dragged = true
 	if _dragged:
-		var along := drag.relative.x if _across() else drag.relative.y
+		var along := relative.x if _across() else relative.y
 		_scrolled(-roundi(along / tall))
-		_fling = -(drag.velocity.x if _across() else drag.velocity.y) / tall
+		_fling = -(velocity.x if _across() else velocity.y) / tall
+
+
+## [param mouse] as a finger, on a Steam Deck: its left button put down and lifted, and the mouse
+## moved while it is down. Moved with the button up, it points as ever.
+func _mouse_as_finger(mouse: InputEventMouse) -> void:
+	var button := mouse as InputEventMouseButton
+	if button != null:
+		if button.button_index == MOUSE_BUTTON_LEFT:
+			_touched(MOUSE, button.pressed, button.position)
+		return
+	var motion := mouse as InputEventMouseMotion
+	if motion != null and _finger == MOUSE:
+		_moved(motion.position, motion.relative, motion.velocity)
 
 
 ## The list going on after a swipe, slowing, until it is slow enough to stop or a finger has it.
