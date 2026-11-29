@@ -2994,13 +2994,9 @@ msgstr "De verbinding met iedereen die meedoet wordt verbroken."
 msgid "Disconnect everybody"
 msgstr "Iedereen loskoppelen"
 
-#: scenes/net/host_handover.gd
+#: scenes/net/host_handover.gd scenes/ui/lost_host_line.gd
 msgid "Lost connection to the players"
 msgstr "Verbinding met de spelers verbroken"
-
-#: scenes/net/host_handover.gd
-msgid "Looking for the game..."
-msgstr "Spel wordt gezocht..."
 
 #: scenes/net/host_handover.gd scenes/waiting/host_settings.gd
 msgid "You are now the host"
@@ -13792,6 +13788,9 @@ msgstr "jackpots: %d"
 #: tools/make_workbench_prints.py
 msgid "check the wheel!"
 msgstr "check het wiel!"
+
+#~ msgid "Looking for the game..."
+#~ msgstr "Spel wordt gezocht..."
 
 #~ msgid "The host left. You choose the match and who may join now."
 #~ msgstr "De host is weg. Nu kies jij de match en wie mag meedoen."

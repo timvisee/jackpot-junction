@@ -368,7 +368,8 @@ func test_a_host_lost_without_a_word() -> void:
 
 
 ## A Steam host deaf to its players, as though its own connection were cut, while the lobby names
-## who hosts after it: its room stopped under the dialog while it looks for the game there; with
+## who hosts after it: it says so at the top of the screen, its room going on, while it looks for
+## the game there; with
 ## one other machine all it could lose, it plays on a few seconds later, still looking; and once
 ## the one named says in the lobby they took the game on from it, it follows them, the lobby
 ## handed to them as at Make host. Their word of another host is nothing to it.
@@ -387,8 +388,9 @@ func test_a_cut_off_host_follows_the_one_named() -> void:
 	session.ping.process_mode = Node.PROCESS_MODE_DISABLED
 	session.ping._deaf = NetPing.gone_after()
 	await _until(func() -> bool: return _handover.is_handing_over(), 1000)
-	assert_bool(_handover.dialog.is_open()).is_true()
-	assert_str(_handover.dialog._title.text).is_equal("Lost connection to the players")
+	await await_idle_frame()
+	assert_bool(_handover.dialog.visible).is_false()
+	assert_str(_handover.lost_line._words.text).is_equal(LostHostLine.CUT_WORDS)
 	_fake.member_says(lobby, NEXT, SteamLobby.TOOK_KEY, "76561197960287999")
 	var alone := roundi(HostHandover.LOOK_ALONE * 1000.0)
 	await _until(func() -> bool: return not _handover.is_handing_over(), alone + 1000)

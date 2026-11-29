@@ -3,10 +3,13 @@ extends HBoxContainer
 ## A player's word that the host has gone quiet, GAME.md 10.8: after [constant AFTER] seconds with
 ## no knock from the host, see [method NetPing.quiet_for], the amber sign of a slow line, "Lost
 ## connection to the host" and the seconds since the host was last heard, counting up, at the top of
-## the screen under the clock. Gone the moment the host knocks again, or as the game is handed to
-## its next host, whose dialog says the rest; at a game of a dedicated server, which is never handed
-## over, up until the connection gives up. Nothing to press and nothing to close, and a kart under
-## it shows through it as through the HUD's own panels, see [HudCovers].
+## the screen under the clock. And the host's, cut off from its players while it looks for the game
+## they may have gone on with, see [method HostHandover._cut_off]: "Lost connection to the players"
+## and the seconds since it last heard any, its room going on meanwhile. Gone the moment the host
+## knocks again, or as the game is handed to its next host, whose dialog says the rest; at a game of
+## a dedicated server, which is never handed over, up until the connection gives up. Nothing to
+## press and nothing to close, and a kart under it shows through it as through the HUD's own panels,
+## see [HudCovers].
 ##
 ## Kept by [HostHandover], which outlives the rooms as the connection does, under its dialog.
 
@@ -18,6 +21,7 @@ const FROM_TOP := 150.0
 const SIGN := 24.0
 ## What it says, shown through tr().
 const WORDS := "Lost connection to the host"
+const CUT_WORDS := "Lost connection to the players"
 
 var _words: Label
 var _time: Label
@@ -55,15 +59,21 @@ static func add_to(parent: Control) -> LostHostLine:
 
 
 ## Up or not for [param session], the game this machine plays in, every frame: at a client whose
-## host has not knocked for [constant AFTER] seconds; never at the host, nor with no game, null.
-func follow(session: NetSession) -> void:
+## host has not knocked for [constant AFTER] seconds, and at a host [param cut_off] from its
+## players; never at a host otherwise, nor with no game, null.
+func follow(session: NetSession, cut_off := false) -> void:
 	var quiet := 0.0
-	if session != null and not session.is_host and session.ping != null:
-		quiet = session.ping.quiet_for()
+	var hosting := session != null and session.is_host
+	if session != null and session.ping != null:
+		if hosting and cut_off:
+			quiet = maxf(session.ping.deaf_for(), AFTER)
+		elif not hosting:
+			quiet = session.ping.quiet_for()
 	var up := quiet >= AFTER
-	if up != visible:
+	var words := tr(CUT_WORDS) if hosting else tr(WORDS)
+	if up != visible or (up and _words.text != words):
 		visible = up
-		_words.text = tr(WORDS) if up else ""
+		_words.text = words if up else ""
 		# Told to the HUD while it is up, for a kart under it to show through, see [HudCovers].
 		if up:
 			add_to_group(HudCovers.GROUP)

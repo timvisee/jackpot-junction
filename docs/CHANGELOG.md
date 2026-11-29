@@ -43,9 +43,10 @@ below, and hands the notes to the release workflow.
 - **More patience with a quiet host.** Online, a host who stops answering is waited on for ten
   seconds on Steam and five on the local network before the game moves to the next host, so a short
   hiccup on the line no longer hands the game over.
-- **A cut-off host finds its game.** A host who loses its connection to everybody stops and looks
-  for the game at the player it named next, and joins it there, rather than playing on alone. If
-  the players come back it carries on, and if nothing turns up the game ends.
+- **A cut-off host finds its game.** A host who loses its connection to everybody says so at the top
+  of the screen and, driving on meanwhile, looks for the game at the player it named next, joining
+  it there once found. If the players come back it carries on, and if nothing turns up the game
+  ends.
 - **A cut-off host keeps its karts.** On Steam, a host who lost its connection and then joins the
   game at the next host sits down in its own karts again, score and all.
 

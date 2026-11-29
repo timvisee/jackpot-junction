@@ -11655,20 +11655,22 @@ answers to its knocks (`NetPing.cut_off`): none of them heard for as long as the
 on Steam and 5 s off it, counted in its own frames, and somebody named to host after it, and it
 takes it that it is the one cut off and that they are on their way to that player. A player its
 connection lets go of meanwhile counts as gone quiet rather than gone, as one hanging up answers
-just before it does. Its arena stops where it stands under the dialog, "Lost connection to the
-players" over "Looking for the game...", with the bar and Leave, and it looks for the game there
+just before it does. Nothing stops yet: its own players drive on while the top of the screen says
+"Lost connection to the players" and the seconds since it last heard any, the amber sign of a slow
+line before them, as a player is told of a host gone quiet, and it looks for the game there
 (`CutOffLook`): on Steam the player the lobby named saying in it that they took the game on from
 this host, and off Steam a game answering at the address of anybody in the line it last told them,
 each asked once a second. Who it named is remembered while it still hears them, and on Steam the
 lobby goes on naming them, the host telling it nothing new about who is next while it hears nobody.
-Found, it follows them in as everybody else did, on Steam handing them the lobby as at Make host
-and sitting down in its own karts again, kept for it there; off Steam it sits down in bots' karts
-as anybody joining does. Its players heard again, it plays on where it stopped. With nothing found
-and nobody back in 30 s, the game is over for it, and Play Online says "The connection to the game
-was lost". A host whose one other machine went quiet may as well have lost it to a crash as be the
-one cut off, so it plays on after 5 s rather than be put out of its own game by a crashed player,
-still looking for the game for the rest of the 30 s; and with nobody named, nobody could have taken
-the game on, and it plays on at once.
+Found, its arena stops where it stands under the dialog, "Migrating host to" whoever has it, and it
+follows them in as everybody else did, on Steam handing them the lobby as at Make host and sitting
+down in its own karts again, kept for it there; off Steam it sits down in bots' karts as anybody
+joining does. Its players heard again, the words go and it plays on. With nothing found and nobody
+back in 30 s, the game is over for it, and Play Online says "The connection to the game was lost". A
+host whose one other machine went quiet may as well have lost it to a crash as be the one cut off,
+so it plays on after 5 s rather than be put out of its own game by a crashed player, still looking
+for the game for the rest of the 30 s; and with nobody named, nobody could have taken the game on,
+and it plays on at once.
 
 Who takes over: on a planned leave, the player who has been in the game longest, as at
 a dedicated server; on a crash or a lost connection, on Steam the same player, as the lobby names

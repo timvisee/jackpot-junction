@@ -533,15 +533,18 @@ func _a_cut_off_host(others := 0) -> NetSession:
 	return host
 
 
-## A host that hears none of its players while one of them was named to host next stops its room
-## under the dialog and looks for the game; with one other machine all it could lose, which may as
-## well have crashed, it plays on a few seconds later, rather than be thrown out of its own game.
+## A host that hears none of its players while one of them was named to host next says so at the
+## top of the screen and looks for the game, its room going on meanwhile, nothing stopped and no
+## dialog up till the game is found; with one other machine all it could lose, which may as well
+## have crashed, it plays on a few seconds later, rather than be thrown out of its own game.
 func test_a_cut_off_host_plays_on_alone() -> void:
 	var host: NetSession = await _a_cut_off_host()
 	assert_bool(_handover.is_handing_over()).is_true()
-	assert_bool(_handover.dialog.is_open()).is_true()
-	assert_str(_handover.dialog._title.text).is_equal("Lost connection to the players")
-	assert_str(_handover.dialog._line.text).is_equal("Looking for the game...")
+	await _until(func() -> bool: return _handover.lost_line.visible, 500)
+	assert_bool(_handover.dialog.visible).is_false()
+	assert_dict(_handover._stopped).is_empty()
+	assert_bool(_handover.lost_line.visible).is_true()
+	assert_str(_handover.lost_line._words.text).is_equal(LostHostLine.CUT_WORDS)
 	assert_bool(_handover._alone).is_true()
 	# Its own address is not asked, where its own game answers.
 	await await_millis(roundi(HostHandover.LOOK_ALONE * 1000.0) - 1000)
@@ -549,6 +552,8 @@ func test_a_cut_off_host_plays_on_alone() -> void:
 	await _until(func() -> bool: return not _handover.is_handing_over(), 2000)
 	assert_bool(_handover.is_handing_over()).is_false()
 	assert_bool(_handover.dialog.visible).is_false()
+	await _until(func() -> bool: return not _handover.lost_line.visible, 500)
+	assert_bool(_handover.lost_line.visible).is_false()
 	assert_array(_went).is_empty()
 	assert_array(_gave_up).is_empty()
 	# Nobody listened for any longer, so it is not taken for cut off again.

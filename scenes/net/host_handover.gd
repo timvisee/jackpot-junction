@@ -32,9 +32,10 @@ extends CanvasLayer
 ## kept across scenes.
 ##
 ## A host whose players all go quiet on it at once is most likely the one cut off, and they on
-## their way to the one it named, see [method _cut_off]: its room stops under the dialog while it
-## looks for the game there, see [CutOffLook], and follows it in; it plays on should they come back,
-## and gives the game up should nothing turn up, rather than play on in a game of its own.
+## their way to the one it named, see [method _cut_off]: it says so at the top of the screen, its
+## room going on meanwhile, while it looks for the game there, see [CutOffLook]; found, the room
+## stops under the dialog and it follows the game in. It plays on should they come back, and gives
+## the game up should nothing turn up, rather than play on in a game of its own.
 
 ## What is being handed over: nothing, a Steam game through its lobby, a game on the game's own
 ## network, or at a host cut off from its players, the game they may have taken on without it.
@@ -70,12 +71,11 @@ const LOST := "The connection to the game was lost"
 ## At a host cut off from its players, see [method _cut_off]: how long it looks for the game gone on
 ## without it before that game is over for it, in seconds; and with only one other machine to lose,
 ## which may as well have crashed as gone on without it, how long before it plays on, the game still
-## looked for meanwhile, see [method _listen_to_players]. And what the dialog says, shown through
-## tr().
+## looked for meanwhile, see [method _listen_to_players]. And what the dialog says once the game is
+## found, shown through tr().
 const CUT_GIVE_UP := 30.0
 const LOOK_ALONE := 5.0
 const CUT_OFF := "Lost connection to the players"
-const LOOKING := "Looking for the game..."
 ## The scenes a game is played in, a room or a map, stopped where they stand under the dialog while
 ## the game is handed over: everything in them holds the session that has gone.
 const ROOMS: Array[String] = [
@@ -99,8 +99,9 @@ var leave_button: Button
 ## Over the room of the game this machine took on, as the dialog goes, see [method _now_the_host]:
 ## the dialog's look and its title alone, taking nothing.
 var banner: Control
-## At a client, the word that its host has gone quiet, before the game is handed over, see
-## [LostHostLine]: under the dialog, which takes its place.
+## At a client, the word that its host has gone quiet, before the game is handed over, and at a
+## host cut off from its players while it looks for the game, see [LostHostLine]: under the dialog,
+## which takes its place.
 var lost_line: LostHostLine
 ## Where the room goes once the game has a new host: there, as host or as a player, unless a test
 ## says otherwise.
@@ -426,7 +427,11 @@ func _start_the_room() -> void:
 
 
 func _process(delta: float) -> void:
-	lost_line.follow(Net.session if _kind == Kind.NONE else null)
+	var looking := _kind == Kind.CUT_OFF and not dialog.visible
+	if looking:
+		lost_line.follow(_cut_from if is_instance_valid(_cut_from) else null, true)
+	else:
+		lost_line.follow(Net.session if _kind == Kind.NONE else null)
 	if banner.visible:
 		_step_banner(delta)
 	if _held:
@@ -558,19 +563,20 @@ func _listen_to_players(session: NetSession, delta: float) -> void:
 	_cut_off(session)
 
 
-## The host of [param session] cut off from its players, GAME.md 10.8: its room stopped where it
-## stands under the dialog, "Lost connection to the players" over "Looking for the game...", with
-## its bar and Leave, while it looks for the game gone on without it, see [method _step_cut_off].
+## The host of [param session] cut off from its players, GAME.md 10.8: "Lost connection to the
+## players" and the seconds since at the top of the screen, see [LostHostLine], its room going on
+## meanwhile, while it looks for the game gone on without it, see [method _step_cut_off]. Nothing
+## stops until that game is found and followed, or given up on.
 func _cut_off(session: NetSession) -> void:
 	_kind = Kind.CUT_OFF
 	_cut_from = session
 	_alone = session.ping.listened_for() <= 1
 	_look_on = 0.0
+	_waited = 0.0
 	_watching = false
 	_resume = {}
 	_left_name = ""
 	_cut.start()
-	_open(tr(CUT_OFF), tr(LOOKING))
 
 
 ## A host cut off from its players: the game gone on without it found and followed in, see
