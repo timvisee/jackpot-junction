@@ -367,6 +367,46 @@ func test_a_host_lost_without_a_word() -> void:
 	)
 
 
+## A Steam host deaf to its players, as though its own connection were cut, while the lobby names
+## who hosts after it: its room stopped under the dialog while it looks for the game there; with
+## one other machine all it could lose, it plays on a few seconds later, still looking; and once
+## the one named says in the lobby they took the game on from it, it follows them, the lobby
+## handed to them as at Make host. Their word of another host is nothing to it.
+func test_a_cut_off_host_follows_the_one_named() -> void:
+	Game.pending_config = SteamJoins.host_config()
+	Store.steam.lobbies.host(8, SteamLobby.Who.FRIENDS)
+	var lobby := Store.steam.lobby()
+	_fake.lobbies[lobby]["members"].append(NEXT)
+	_fake.friends[NEXT] = "Bo"
+	var session := Net.open(null)
+	session.is_host = true
+	Store.steam.lobbies.describe({SteamLobby.NEXT_KEY: str(NEXT)})
+	await _until(func() -> bool: return _handover._cut.named == NEXT, 2000)
+	assert_int(_handover._cut.named).is_equal(NEXT)
+	assert_float(NetPing.gone_after()).is_equal(NetPing.STEAM_GONE_AFTER)
+	session.ping.process_mode = Node.PROCESS_MODE_DISABLED
+	session.ping._deaf = NetPing.gone_after()
+	await _until(func() -> bool: return _handover.is_handing_over(), 1000)
+	assert_bool(_handover.dialog.is_open()).is_true()
+	assert_str(_handover.dialog._title.text).is_equal("Lost connection to the players")
+	_fake.member_says(lobby, NEXT, SteamLobby.TOOK_KEY, "76561197960287999")
+	var alone := roundi(HostHandover.LOOK_ALONE * 1000.0)
+	await _until(func() -> bool: return not _handover.is_handing_over(), alone + 1000)
+	assert_bool(_handover.is_handing_over()).is_false()
+	assert_bool(_handover.dialog.visible).is_false()
+	assert_array(_went).is_empty()
+	assert_array(_gave_up).is_empty()
+	assert_bool(Store.steam.lobbies.hosting).is_true()
+	_fake.member_says(lobby, NEXT, SteamLobby.TOOK_KEY, str(_fake.account))
+	await _until(func() -> bool: return not _went.is_empty(), 2000)
+	assert_array(_fake.calls).contains(["setLobbyOwner %d %d" % [lobby, NEXT]])
+	assert_array(_went).has_size(1)
+	assert_int(_went[0].steam_host).is_equal(NEXT)
+	assert_object(Net.session).is_null()
+	assert_int(Store.steam.lobby()).is_equal(lobby)
+	assert_str(_handover.dialog._title.text).is_equal("Lost connection to the players")
+
+
 func _until(done: Callable, most: int) -> void:
 	var waited := 0
 	while not done.call() and waited < most:

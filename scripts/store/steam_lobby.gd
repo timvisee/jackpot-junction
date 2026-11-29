@@ -190,6 +190,17 @@ func settle_owner() -> void:
 		api.call(&"setLobbyOwner", id, host_account)
 
 
+## At the host: the player it named in the lobby to host after it, GAME.md 10.8, by account, while
+## they are in it, or 0.
+func named_next() -> int:
+	if id == 0 or not hosting:
+		return 0
+	var named := int(str(api.call(&"getLobbyData", id, NEXT_KEY)))
+	if named == 0 or named == int(api.call(&"getSteamID")) or not has_member(id, named):
+		return 0
+	return named
+
+
 ## At the host: the player it named next who says they took the game on from it, GAME.md 10.8, by
 ## account, or 0. Everybody else found this machine gone, its connection cut for a few seconds, and
 ## went on without it.

@@ -6,6 +6,10 @@ extends Node
 ## answer, and puts the time on the seats that client holds, see [member PlayerSlot.round_trip];
 ## it goes out with the rest of each player in the snapshot, so every list says the same.
 ##
+## Each end listens by it as well, GAME.md 10.8: a client for the host's knocks, to find a host gone
+## quiet, see [method _listen]; and the host for the answers, to find itself cut off from all of
+## them, see [method cut_off].
+##
 ## Lives under the [NetSession] at the same place on every machine, as a call from one to the
 ## other has to.
 
@@ -40,6 +44,13 @@ var _next := 0.0
 var _heard := 0
 var _quiet := 0.0
 var _gone := false
+## At the host: how long none of its clients has answered a knock, in its own frames as
+## [method _listen] counts, while it has any to hear from, see [method cut_off]; the clients the
+## connection let go of while they were not answering, which count as gone quiet on it rather than
+## gone, see [method _forget]; and those it has stopped listening for, see [method write_off].
+var _deaf := 0.0
+var _lost: Dictionary[int, bool] = {}
+var _written_off: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
@@ -53,6 +64,7 @@ func _process(delta: float) -> void:
 	if not session.is_host:
 		_listen(session, delta)
 		return
+	_deaf = _deaf + minf(delta, FRAME_MOST) if listened_for() > 0 else 0.0
 	_next -= delta
 	if _next > 0.0:
 		return
@@ -132,7 +144,47 @@ func _listen(session: NetSession, delta: float) -> void:
 	multiplayer.multiplayer_peer.close()
 
 
+## At the host: whether it has heard none of its clients for as long as they wait for it before
+## taking it for gone, [method gone_after], GAME.md 10.8: its own connection cut, most likely, and
+## its game gone on without it at the player it named to host next, see [HostHandover].
+func cut_off() -> bool:
+	return _deaf >= gone_after()
+
+
+## At the host: how long it has heard none of its clients, see [method cut_off].
+func deaf_for() -> float:
+	return _deaf
+
+
+## At the host: how many clients it listens for, connected or let go of while quiet, see
+## [method _forget], other than those it stopped listening for, see [method write_off].
+func listened_for() -> int:
+	var count := _lost.size()
+	for peer: int in multiplayer.get_peers():
+		if not _written_off.has(peer):
+			count += 1
+	return count
+
+
+## At the host: everybody it has not heard from given up on, until they answer again, for a host
+## playing on without them, GAME.md 10.8: what is left of their connections is not taken for a cut
+## off again.
+func write_off() -> void:
+	for peer: int in multiplayer.get_peers():
+		_written_off[peer] = true
+	_lost.clear()
+	_deaf = 0.0
+
+
+## [param peer] gone. At the host, one the connection let go of after it had not answered for a
+## while is lost rather than gone, see [method cut_off]: a client that hangs up says so, and has
+## answered just before.
 func _forget(peer: int) -> void:
+	var since: int = _waiting.get(peer, 0)
+	var quiet := since != 0 and Time.get_ticks_usec() - since > int(LATELY * 1000000.0)
+	if quiet and not _written_off.has(peer):
+		_lost[peer] = true
+	_written_off.erase(peer)
 	_round_trips.erase(peer)
 	_waiting.erase(peer)
 
@@ -150,6 +202,10 @@ func _answer(sent: int) -> void:
 	var session := get_parent() as NetSession
 	if session != null:
 		session.conduct.spoke(peer)
+	# Heard: the connection works, and whoever went quiet on it before is gone for good.
+	_deaf = 0.0
+	_lost.clear()
+	_written_off.erase(peer)
 	var trip := (Time.get_ticks_usec() - sent) / 1000.0
 	if trip < 0.0 or trip > MOST:
 		return

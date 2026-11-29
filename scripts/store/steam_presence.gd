@@ -69,7 +69,10 @@ func _process(delta: float) -> void:
 		var door := Net.session.door
 		said[SteamLobby.PLAN_KEY] = MatchResume.plan_of(Game.pending_config, door, lobbies.who)
 		said[SteamLobby.HOSTED_KEY] = str(Store.steam.account)
-		said[SteamLobby.NEXT_KEY] = str(Net.session.host_controls.successor_account())
+		# Who hosts next only while the host hears its players: once they have all gone quiet on it,
+		# it may be the one cut off, and they on their way to the one named, see [HostHandover].
+		if Net.session.ping == null or Net.session.ping.deaf_for() < NetPing.LATELY:
+			said[SteamLobby.NEXT_KEY] = str(Net.session.host_controls.successor_account())
 		lobbies.describe(said)
 
 

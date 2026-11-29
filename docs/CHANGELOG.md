@@ -42,6 +42,9 @@ below, and hands the notes to the release workflow.
 - **More patience with a quiet host.** Online, a host who stops answering is waited on for ten
   seconds on Steam and five on the local network before the game moves to the next host, so a short
   hiccup on the line no longer hands the game over.
+- **A cut-off host finds its game.** A host who loses its connection to everybody stops and looks
+  for the game at the player it named next, and joins it there, rather than playing on alone. If
+  the players come back it carries on, and if nothing turns up the game ends.
 
 ### Fixed
 

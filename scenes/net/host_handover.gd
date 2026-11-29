@@ -30,10 +30,15 @@ extends CanvasLayer
 ## room unseen, see [member MatchConfig.into_map], the dialog kept up until the map's own loading
 ## screen is. Made by [Game] from its path, so nothing it names is compiled with the autoloads, and
 ## kept across scenes.
+##
+## A host whose players all go quiet on it at once is most likely the one cut off, and they on
+## their way to the one it named, see [method _cut_off]: its room stops under the dialog while it
+## looks for the game there, see [CutOffLook], and follows it in; it plays on should they come back,
+## and gives the game up should nothing turn up, rather than play on in a game of its own.
 
-## What is being handed over: nothing, a Steam game through its lobby, or a game on the game's own
-## network.
-enum Kind { NONE, STEAM, LAN }
+## What is being handed over: nothing, a Steam game through its lobby, a game on the game's own
+## network, or at a host cut off from its players, the game they may have taken on without it.
+enum Kind { NONE, STEAM, LAN, CUT_OFF }
 
 ## Over everything a room puts up, the pause menu and Steam's own questions too.
 const LAYER := 96
@@ -62,6 +67,15 @@ const TOLD_FOR := 1.0
 ## Why the game was given up on when it was this machine's connection that went, not the host,
 ## shown through tr().
 const LOST := "The connection to the game was lost"
+## At a host cut off from its players, see [method _cut_off]: how long it looks for the game gone on
+## without it before that game is over for it, in seconds; and with only one other machine to lose,
+## which may as well have crashed as gone on without it, how long before it plays on, the game still
+## looked for meanwhile, see [method _listen_to_players]. And what the dialog says, shown through
+## tr().
+const CUT_GIVE_UP := 30.0
+const LOOK_ALONE := 5.0
+const CUT_OFF := "Lost connection to the players"
+const LOOKING := "Looking for the game..."
 ## The scenes a game is played in, a room or a map, stopped where they stand under the dialog while
 ## the game is handed over: everything in them holds the session that has gone.
 const ROOMS: Array[String] = [
@@ -147,6 +161,15 @@ var _shown_left := 0.0
 var _fading: Tween
 ## How much longer until a Steam game's lobby is looked at again, see [method _look_at_the_lobby].
 var _look_left := 0.0
+## At a host cut off from its players, GAME.md 10.8: the game it looks for, see [CutOffLook]; its
+## session; whether one other machine was all it could lose, see [constant LOOK_ALONE]; how much
+## longer it looks once it plays on; and the room it stopped, how each of its nodes ran before by
+## their instance ids, to run again should they come back, see [method _start_the_room].
+var _cut := CutOffLook.new()
+var _cut_from: NetSession
+var _alone := false
+var _look_on := 0.0
+var _stopped: Dictionary[int, int] = {}
 
 
 func _ready() -> void:
@@ -295,8 +318,9 @@ static func _host_name_in(session: NetSession) -> String:
 
 ## Hands the Steam game hosted here to the player at the account [param account], GAME.md 10.8:
 ## the lobby theirs, the session closed with the lobby kept, and this machine following them as
-## the others do. Make host from Manage players.
-func hand_to(account: int) -> void:
+## the others do, under [param heading]. Make host from Manage players; and a host cut off from its
+## players, the game gone on without it, see [method _found].
+func hand_to(account: int, heading := "") -> void:
 	if not Store.on() or not Net.hosting() or _kind != Kind.NONE:
 		return
 	var lobbies := Store.steam.lobbies
@@ -311,7 +335,7 @@ func hand_to(account: int) -> void:
 	lobbies.hand_to(account)
 	lobbies.hosting = false
 	lobbies.handing_over = true
-	_open(tr("Handing over"))
+	_open(heading if not heading.is_empty() else tr("Handing over"))
 	_close_soon()
 
 
@@ -352,7 +376,7 @@ func _close_soon() -> void:
 	get_tree().create_timer(TOLD_FOR, true).timeout.connect(closing)
 
 
-func _open(heading: String) -> void:
+func _open(heading: String, line := "") -> void:
 	release_hold()
 	_stop_the_room()
 	# Whatever this machine said it took on in a game handed over before is long past.
@@ -360,7 +384,7 @@ func _open(heading: String) -> void:
 		Store.steam.lobbies.say(SteamLobby.TOOK_KEY, "")
 	_heading = heading
 	_waited = 0.0
-	dialog.set_title(_heading, tr("Migrating host..."))
+	dialog.set_title(_heading, line if not line.is_empty() else tr("Migrating host..."))
 	bar.value = 0.0
 	if _easing != null:
 		_easing.kill()
@@ -370,16 +394,35 @@ func _open(heading: String) -> void:
 	dialog.open(leave_button)
 
 
-## The room or map stops where it stands, GAME.md 10.8, until the next one takes its place: those
-## of its nodes that run even while the game is paused, the pause menu among them, as well.
+## The room or map stops where it stands, GAME.md 10.8, until the next one takes its place, or at a
+## host cut off from its players until they come back, see [method _start_the_room]: those of its
+## nodes that run even while the game is paused, the pause menu among them, as well.
 func _stop_the_room() -> void:
 	var scene := get_tree().current_scene
 	if scene == null or scene.scene_file_path not in ROOMS:
 		return
-	scene.process_mode = Node.PROCESS_MODE_DISABLED
+	_stop(scene)
 	for node: Node in scene.find_children("*", "", true, false):
 		if node.process_mode == Node.PROCESS_MODE_ALWAYS:
-			node.process_mode = Node.PROCESS_MODE_DISABLED
+			_stop(node)
+
+
+## [param node] stopped, how it ran before kept for [method _start_the_room].
+func _stop(node: Node) -> void:
+	var id := node.get_instance_id()
+	if not _stopped.has(id):
+		_stopped[id] = node.process_mode
+	node.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## The room stopped by [method _stop_the_room] run again as it ran before, at a host cut off from
+## its players that plays on, GAME.md 10.8.
+func _start_the_room() -> void:
+	for id: int in _stopped:
+		var node := instance_from_id(id) as Node
+		if node != null:
+			node.process_mode = _stopped[id] as Node.ProcessMode
+	_stopped.clear()
 
 
 func _process(delta: float) -> void:
@@ -392,8 +435,12 @@ func _process(delta: float) -> void:
 		_step_steam(delta)
 	elif _kind == Kind.LAN:
 		_step_line(delta)
-	elif _kind == Kind.NONE and Store.on():
-		_look_at_the_lobby(delta)
+	elif _kind == Kind.CUT_OFF:
+		_step_cut_off(delta)
+	elif _kind == Kind.NONE:
+		_listen_to_players(Net.session, delta)
+		if Store.on() and _kind == Kind.NONE:
+			_look_at_the_lobby(delta)
 
 
 ## A Steam game: whoever hosts it next found, see [method _next_host], and hosting it here if that
@@ -484,6 +531,104 @@ func _look_at_the_lobby(delta: float) -> void:
 	var taken := lobbies.taken_from_here()
 	if taken != 0:
 		hand_to(taken)
+
+
+## At the host of [param session], its players listened for, GAME.md 10.8: none of them heard for
+## as long as they wait for it, see [method NetPing.cut_off], with somebody named to host after it,
+## and it is most likely the one cut off and they on their way to that player, see
+## [method _cut_off]; with nobody named, nobody could have taken the game on, and it plays on. Who
+## was named is remembered while it still hears them. A host that played on after losing its one
+## other machine still looks for the game a while, see [constant LOOK_ALONE].
+func _listen_to_players(session: NetSession, delta: float) -> void:
+	if session == null or not session.is_host or session.dedicated or session.ping == null:
+		_look_on = 0.0
+		return
+	if _look_on > 0.0:
+		_look_on -= delta
+		if _found(session, delta):
+			return
+	var ping := session.ping
+	if ping.deaf_for() < NetPing.LATELY:
+		_cut.remember(session, delta)
+	if not ping.cut_off():
+		return
+	if not _cut.anybody():
+		ping.write_off()
+		return
+	_cut_off(session)
+
+
+## The host of [param session] cut off from its players, GAME.md 10.8: its room stopped where it
+## stands under the dialog, "Lost connection to the players" over "Looking for the game...", with
+## its bar and Leave, while it looks for the game gone on without it, see [method _step_cut_off].
+func _cut_off(session: NetSession) -> void:
+	_kind = Kind.CUT_OFF
+	_cut_from = session
+	_alone = session.ping.listened_for() <= 1
+	_look_on = 0.0
+	_watching = false
+	_resume = {}
+	_left_name = ""
+	_cut.start()
+	_open(tr(CUT_OFF), tr(LOOKING))
+
+
+## A host cut off from its players: the game gone on without it found and followed in, see
+## [method _found]; or its players heard from again, and it plays on where it stopped; or nothing
+## found in [constant CUT_GIVE_UP] seconds, and the game is over for it, as for a player whose next
+## host never came. With only one other machine it could lose, it plays on after
+## [constant LOOK_ALONE] seconds instead, still looking for the game until then.
+func _step_cut_off(delta: float) -> void:
+	_waited += delta
+	var session := _cut_from
+	if not is_instance_valid(session) or not session.is_host or session.ping == null:
+		_carry_on(0.0)
+		return
+	if not session.ping.cut_off():
+		_carry_on(0.0)
+		return
+	if _found(session, delta):
+		return
+	if _alone and _waited >= LOOK_ALONE:
+		session.ping.write_off()
+		_carry_on(CUT_GIVE_UP - _waited)
+	elif _waited >= CUT_GIVE_UP:
+		give_up(tr(LOST))
+
+
+## The game the host of [param session] was cut off from found gone on without it, GAME.md 10.8,
+## and followed in, see [CutOffLook]: on Steam the lobby handed to its new host and this machine
+## following them, as at Make host; off Steam in after them at their address, as the others went.
+## Says whether it was.
+func _found(session: NetSession, delta: float) -> bool:
+	var found := _cut.look(delta)
+	# On Steam the lobby goes with the game hosted here, and only from the session it is hosted by.
+	if found.is_empty() or (found.has("account") and Net.session != session):
+		return false
+	_look_on = 0.0
+	_kind = Kind.NONE
+	if found.has("account"):
+		hand_to(int(found["account"]), tr(CUT_OFF))
+		return true
+	var named := str(found.get("name", ""))
+	if named.is_empty():
+		named = tr("the next host")
+	if not dialog.visible:
+		_open(tr(CUT_OFF))
+	dialog.set_title(tr(CUT_OFF), tr("Migrating host to %s...") % named)
+	_into_map = MatchResume.carried(session.match_node)
+	var token := session.host_controls.rejoin_token
+	_follow(follow_config(str(found["address"]), _cut.port, _cut.password, 1, false, token))
+	return true
+
+
+## A host cut off from its players plays on, GAME.md 10.8: its room run again where it stopped, the
+## dialog put away, and the game still looked for [param look_on] seconds more, see
+## [method _listen_to_players].
+func _carry_on(look_on: float) -> void:
+	_start_the_room()
+	_done()
+	_look_on = look_on
 
 
 ## Off Steam: the one in line hosts it now if it is this machine; otherwise their address is asked
@@ -695,6 +840,8 @@ func _done(held := false) -> void:
 	_asking_old = false
 	_resume = {}
 	_into_map = false
+	_cut_from = null
+	_stopped.clear()
 	if held:
 		return
 	if _easing != null:

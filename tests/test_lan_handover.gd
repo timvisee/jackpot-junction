@@ -464,3 +464,153 @@ func test_no_client_hands_the_game_over() -> void:
 		assert_str(str(each["name"])).is_not_equal("Mallory")
 	host.free()
 	get_tree().set_multiplayer(null, other.get_path())
+
+
+## A host listening for its players, GAME.md 10.8: one that hangs up is gone; one that goes quiet,
+## crashed or cut off, is lost once the connection lets go of it, still listened for; and once none
+## has answered for as long as they wait for the host, the host takes it that it is the one cut
+## off. Written off, nobody is listened for until they answer again.
+func test_a_host_hears_its_players_go_quiet() -> void:
+	var host := _a_host()
+	Game.pending_config = MatchConfig.new()
+	Game.pending_config.port = port
+	var client: NetSession = await _a_client()
+	var other: Node = auto_free(Node.new())
+	other.name = "OtherRoot"
+	add_child(other)
+	get_tree().set_multiplayer(SceneMultiplayer.new(), other.get_path())
+	var leaving: NetSession = await _a_client("", other)
+	await _until(func() -> bool: return host.ping._round_trips.size() == 2, 3000)
+	assert_int(host.ping.listened_for()).is_equal(2)
+	assert_bool(host.ping.cut_off()).is_false()
+	# Hung up: gone, not lost.
+	leaving.free()
+	await _until(func() -> bool: return host.multiplayer.get_peers().size() == 1, 3000)
+	assert_dict(host.ping._lost).is_empty()
+	assert_int(host.ping.listened_for()).is_equal(1)
+	# Gone quiet: its machine says nothing more, the connection left standing as a crash leaves it.
+	var peer := client.multiplayer.get_unique_id()
+	var held := client.multiplayer
+	client.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().set_multiplayer(SceneMultiplayer.new(), _client_root.get_path())
+	var since := Time.get_ticks_msec()
+	var gone := roundi(NetPing.gone_after() * 1000.0)
+	await _until(func() -> bool: return host.ping.cut_off(), gone + 3000)
+	assert_bool(host.ping.cut_off()).is_true()
+	assert_int(Time.get_ticks_msec() - since).is_greater_equal(gone - 300)
+	assert_int(host.ping.listened_for()).is_equal(1)
+	await _until(func() -> bool: return host.multiplayer.get_peers().is_empty(), 15000)
+	assert_bool(host.ping._lost.has(peer)).is_true()
+	assert_int(host.ping.listened_for()).is_equal(1)
+	assert_bool(host.ping.cut_off()).is_true()
+	host.ping.write_off()
+	assert_int(host.ping.listened_for()).is_equal(0)
+	assert_bool(host.ping.cut_off()).is_false()
+	assert_object(held).is_not_null()
+	host.free()
+	get_tree().set_multiplayer(null, other.get_path())
+
+
+## A host and one client, the host remembering who it named next and then deaf to them, as though
+## its own connection were cut: [param others] more machines lost besides. The client here is not
+## the one cut off, and never takes its host for gone, as at a dedicated server's game.
+func _a_cut_off_host(others := 0) -> NetSession:
+	var host := _a_host()
+	Game.pending_config = MatchConfig.new()
+	Game.pending_config.port = port
+	Game.pending_config.server = "never handed over"
+	var client: NetSession = await _a_client()
+	await _until(func() -> bool: return not host.ping._round_trips.is_empty(), 3000)
+	_handover._listen_to_players(host, CutOffLook.REMEMBER_EVERY)
+	assert_int(_handover._cut.line.size()).is_equal(1)
+	assert_int(int(_handover._cut.line[0]["peer"])).is_equal(client.multiplayer.get_unique_id())
+	assert_int(_handover._cut.port).is_equal(port)
+	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
+	for lost: int in others:
+		host.ping._lost[1000 + lost] = true
+	host.ping._deaf = NetPing.gone_after()
+	_handover._listen_to_players(host, 0.0)
+	return host
+
+
+## A host that hears none of its players while one of them was named to host next stops its room
+## under the dialog and looks for the game; with one other machine all it could lose, which may as
+## well have crashed, it plays on a few seconds later, rather than be thrown out of its own game.
+func test_a_cut_off_host_plays_on_alone() -> void:
+	var host: NetSession = await _a_cut_off_host()
+	assert_bool(_handover.is_handing_over()).is_true()
+	assert_bool(_handover.dialog.is_open()).is_true()
+	assert_str(_handover.dialog._title.text).is_equal("Lost connection to the players")
+	assert_str(_handover.dialog._line.text).is_equal("Looking for the game...")
+	assert_bool(_handover._alone).is_true()
+	# Its own address is not asked, where its own game answers.
+	await await_millis(roundi(HostHandover.LOOK_ALONE * 1000.0) - 1000)
+	assert_bool(_handover.is_handing_over()).is_true()
+	await _until(func() -> bool: return not _handover.is_handing_over(), 2000)
+	assert_bool(_handover.is_handing_over()).is_false()
+	assert_bool(_handover.dialog.visible).is_false()
+	assert_array(_went).is_empty()
+	assert_array(_gave_up).is_empty()
+	# Nobody listened for any longer, so it is not taken for cut off again.
+	assert_int(host.ping.listened_for()).is_equal(0)
+	assert_bool(host.ping.cut_off()).is_false()
+	host.free()
+
+
+## A cut-off host whose players answer again plays on where it stopped; with nothing heard and
+## nothing found in time, among several machines lost, the game is over for it. With nobody named
+## to host next, nobody could have taken the game on, and it plays on.
+func test_a_cut_off_host_heard_again_or_not() -> void:
+	var host: NetSession = await _a_cut_off_host(1)
+	assert_bool(_handover._alone).is_false()
+	host.ping.process_mode = Node.PROCESS_MODE_INHERIT
+	await _until(func() -> bool: return not _handover.is_handing_over(), 3000)
+	assert_bool(_handover.is_handing_over()).is_false()
+	assert_dict(host.ping._lost).is_empty()
+	assert_array(_gave_up).is_empty()
+	# Deaf again, and this time nothing comes back.
+	host.ping.process_mode = Node.PROCESS_MODE_DISABLED
+	host.ping._lost[1000] = true
+	host.ping._deaf = NetPing.gone_after()
+	_handover._listen_to_players(host, 0.0)
+	assert_bool(_handover.is_handing_over()).is_true()
+	_handover._waited = HostHandover.CUT_GIVE_UP - 0.1
+	await _until(func() -> bool: return not _gave_up.is_empty(), 2000)
+	assert_array(_gave_up).contains_exactly([HostHandover.LOST])
+	assert_array(_went).is_empty()
+	# Nobody named.
+	_handover._cut.line = []
+	host.ping._deaf = NetPing.gone_after()
+	_handover._listen_to_players(host, 0.0)
+	assert_bool(_handover.is_handing_over()).is_false()
+	assert_bool(host.ping.cut_off()).is_false()
+	host.free()
+
+
+## A cut-off host finds the game gone on without it at the address of the one it named, and
+## follows it in there, as the player it was.
+func test_a_cut_off_host_follows_its_game() -> void:
+	var host: NetSession = await _a_cut_off_host()
+	var elsewhere := FreePorts.take()
+	var taken := ENetMultiplayerPeer.new()
+	assert_int(taken.create_server(elsewhere)).is_equal(OK)
+	NetLine.compress(taken)
+	# Their machine at another port of this one, which is not asked otherwise.
+	_handover._cut._own = PackedStringArray()
+	_handover._cut.port = elsewhere
+	var named := str(_handover._cut.line[0]["name"])
+	await _until(
+		func() -> bool:
+			taken.poll()
+			return not _went.is_empty(),
+		3000
+	)
+	assert_int(_went.size()).is_equal(1)
+	assert_str(_went[0].online).is_equal("join")
+	assert_str(_went[0].address).is_equal("127.0.0.1")
+	assert_int(_went[0].port).is_equal(elsewhere)
+	assert_int(_went[0].was_peer).is_equal(1)
+	assert_bool(_handover.is_handing_over()).is_false()
+	assert_str(_handover.dialog._line.text).is_equal("Migrating host to %s..." % named)
+	taken.close()
+	host.free()

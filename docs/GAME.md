@@ -11648,6 +11648,26 @@ went, and Play Online says "The connection to the game was lost". Over the inter
 has to be reached at their address as the old one was, a forwarded port; a player nobody reaches
 ends up hosting a game of their own.
 
+A host cut off from its players, its own connection gone for a while, does not play on in a game of
+its own while everybody else goes on without it. It listens for them as they listen for it, by their
+answers to its knocks (`NetPing.cut_off`): none of them heard for as long as they wait for it, 10 s
+on Steam and 5 s off it, counted in its own frames, and somebody named to host after it, and it
+takes it that it is the one cut off and that they are on their way to that player. A player its
+connection lets go of meanwhile counts as gone quiet rather than gone, as one hanging up answers
+just before it does. Its arena stops where it stands under the dialog, "Lost connection to the
+players" over "Looking for the game...", with the bar and Leave, and it looks for the game there
+(`CutOffLook`): on Steam the player the lobby named saying in it that they took the game on from
+this host, and off Steam a game answering at the address of anybody in the line it last told them,
+each asked once a second. Who it named is remembered while it still hears them, and on Steam the
+lobby goes on naming them, the host telling it nothing new about who is next while it hears nobody.
+Found, it follows them in as everybody else did, on Steam handing them the lobby as at Make host.
+Its players heard again, it plays on where it stopped. With nothing found and nobody back in 30 s,
+the game is over for it, and Play Online says "The connection to the game was lost". A host whose
+one other machine went quiet may as well have lost it to a crash as be the one cut off, so it plays
+on after 5 s rather than be put out of its own game by a crashed player, still looking for the game
+for the rest of the 30 s; and with nobody named, nobody could have taken the game on, and it plays
+on at once.
+
 Who takes over: on a planned leave, the player who has been in the game longest, as at
 a dedicated server; on a crash or a lost connection, on Steam the same player, as the lobby names
 them, or with nobody named whoever Steam makes its owner, and off Steam the first in line who

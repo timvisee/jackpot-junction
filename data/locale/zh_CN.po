@@ -2939,6 +2939,14 @@ msgstr "所有已加入的人都将断开连接。"
 msgid "Disconnect everybody"
 msgstr "断开所有人"
 
+#: scenes/net/host_handover.gd
+msgid "Lost connection to the players"
+msgstr "与玩家的连接已断开"
+
+#: scenes/net/host_handover.gd
+msgid "Looking for the game..."
+msgstr "正在寻找对局……"
+
 #: scenes/net/host_handover.gd scenes/waiting/host_settings.gd
 msgid "You are now the host"
 msgstr "你现在是房主"
