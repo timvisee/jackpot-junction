@@ -12,7 +12,7 @@ extends VBoxContainer
 ## does, says how it is played rather than how many play in it, and draws its seats and ping at the
 ## row's end instead, see [GameSeats], with a padlock after its name when it wants a password and
 ## Friend when a Steam friend is in it. A full one cannot be joined, says so, and can still be
-## watched.
+## watched. A row only timed again keeps its place and the cursor, its ping changed where it is.
 
 ## [param game] chosen, to play in, [param mode] "join", or to watch, "watch".
 signal chosen(game: Dictionary, mode: String)
@@ -33,6 +33,9 @@ const FULL_TAG := "Full"
 ## tr().
 const SINGLE_MAP := "Single map, %d min"
 
+## The games as last shown, each without its ping, to tell a list only timed again from a new one.
+var _shown: Array = []
+
 
 func _init() -> void:
 	add_theme_constant_override("separation", 8)
@@ -40,7 +43,19 @@ func _init() -> void:
 
 ## The rows made again for [param games], which is while a pad's cursor may be on one: it stays on
 ## the same button of the same game if that is still there, and goes to [param fallback] if not.
+## The same games with nothing but their ping changed keep their rows, the ping changed on them.
 func show_games(games: Array[Dictionary], fallback: Control) -> void:
+	var unpinged := games.map(
+		func(game: Dictionary) -> Dictionary:
+			var without := game.duplicate()
+			without.erase("ping")
+			return without
+	)
+	if unpinged == _shown and get_child_count() == games.size():
+		for game: Dictionary in games:
+			_timed_again(game)
+		return
+	_shown = unpinged
 	var had := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var kept := ""
 	if had != null and is_ancestor_of(had):
@@ -258,6 +273,18 @@ func _say_row(join: Button, game: Dictionary, full: bool) -> void:
 			)
 		)
 	ScreenReader.name(join, title_of(game), " · ".join(parts))
+
+
+## [param game] timed again, its row kept: the ping its seats show, and what its button says.
+func _timed_again(game: Dictionary) -> void:
+	var join := find_child("Join%d" % int(game["id"]), true, false) as Button
+	var seats := join.get_node_or_null("Seats") as GameSeats if join != null else null
+	var ping := int(game.get("ping", SteamPublic.NO_PING))
+	if seats == null or seats.ping == ping:
+		return
+	seats.ping = ping
+	seats.queue_redraw()
+	_say_row(join, game, is_full(game))
 
 
 ## The padlock after the name of a game that wants a password, in the gray of the line under it.

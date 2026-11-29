@@ -48,6 +48,9 @@ const MAKING_BUILT := 0.92
 ## How many games a visitor may ask for in a second before it is flooding, and shown out: a player
 ## presses Make a game once, and the hall makes one game each at a time anyway.
 const MAKES_A_SECOND := 10
+## The round trip ENet guesses before it has timed anything, in milliseconds, see
+## [method round_trip].
+const UNTIMED := 500
 
 ## At the server: the hall it is the wire of. Null at a player's machine.
 var hall: ServerHall
@@ -129,6 +132,21 @@ func reach(at: String, port: int) -> Error:
 	self.port = port
 	_turned_away = false
 	return OK
+
+
+## At a player's machine: how long the last packet the connection timed took to the server and back,
+## in milliseconds, GAME.md 9.3a: it times what it sends to make sure it arrives, and with nothing
+## to send knocks twice a second; -1 until it has timed one, or with no connection. The server's
+## games are on its machine, so all of them share it.
+func round_trip() -> int:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet == null or not _talking() or enet.get_peer(1) == null:
+		return -1
+	var server := enet.get_peer(1)
+	var time := roundi(server.get_statistic(ENetPacketPeer.PEER_LAST_ROUND_TRIP_TIME))
+	# Untimed, it is still ENet's own first guess, with no wobble to it yet.
+	var wobble := server.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE)
+	return -1 if time == UNTIMED and is_zero_approx(wobble) else maxi(time, 1)
 
 
 ## At a player's machine: asks the server to make a game for it, see [signal made].

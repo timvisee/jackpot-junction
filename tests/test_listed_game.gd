@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## A game as the lists of games show it, GAME.md 9.3, 9.3a and 10.8: the one account a host gives
 ## of how its game stands, the same for a Steam lobby, a LAN host's answer and a dedicated server's
-## list; what a list makes of what it heard; and a row of it.
+## list; what a list makes of what it heard; the ping a list shows; and a row of it, which keeps its
+## place when only its ping changes.
 
 const MATCH_SCENE := preload("res://scenes/match/match.tscn")
 
@@ -96,6 +97,52 @@ func test_what_a_list_heard_is_cleaned() -> void:
 	assert_bool(older.has("chips")).is_false()
 	assert_bool(older.has("bots")).is_false()
 	assert_bool(older.has("colors")).is_false()
+
+
+## The ping a list shows is the middle one of the last few round trips, so one late answer does not
+## move it; none before one was timed.
+func test_the_ping_is_the_middle_of_the_last_few_round_trips() -> void:
+	var trips := RoundTrips.new()
+	assert_int(trips.middle()).is_equal(SteamPublic.NO_PING)
+	trips.add(0)
+	assert_int(trips.middle()).is_equal(1)
+	for ms: int in [12, 900, 14, 13]:
+		trips.add(ms)
+	assert_int(trips.middle()).is_equal(13)
+	for ms: int in [40, 41, 42]:
+		trips.add(ms)
+	assert_int(trips.middle()).is_equal(40)
+
+
+## A row timed again keeps its place, its seats showing the new ping and its button saying it; a
+## ping nobody could tell is left off; anything else changed makes the row again.
+func test_a_row_timed_again_keeps_its_place() -> void:
+	var list: GameList = auto_free(GameList.new())
+	add_child(list)
+	var game := {"id": 4, "name": "Ann", "title": "", "lobby": true, "map": "", "players": 1}
+	game.merge({"most": 4, "password": false, "version": Game.version(), "watching": true})
+	game.merge({"colors": [2], "bots": 1, "mode": "Grand Prix", "chips": true, "ping": 12})
+	list.show_games([game], null)
+	var join := list.find_child("Join4", true, false) as Button
+	var seats := join.find_child("Seats", true, false) as GameSeats
+	assert_int(seats.ping).is_equal(12)
+	assert_str(join.accessibility_description).contains("12 ms")
+	var again := game.duplicate()
+	again["ping"] = 30
+	list.show_games([again], null)
+	assert_object(list.find_child("Join4", true, false)).is_same(join)
+	assert_int(seats.ping).is_equal(30)
+	assert_str(join.accessibility_description).contains("30 ms")
+	again["ping"] = SteamPublic.NO_PING
+	list.show_games([again], null)
+	assert_int(seats.ping).is_equal(SteamPublic.NO_PING)
+	assert_str(join.accessibility_description).not_contains(" ms")
+	again["players"] = 2
+	again["colors"] = [2, 5]
+	list.show_games([again], null)
+	assert_object(list.find_child("Join4", true, false)).is_not_same(join)
+	# The old row let go of at the end of the frame.
+	await await_idle_frame()
 
 
 ## A game with a password wears a padlock after its name, and the word is left to the screen

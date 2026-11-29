@@ -18,6 +18,8 @@ below, and hands the notes to the release workflow.
 - **Who's playing, on every list.** LAN games and a dedicated server's games show their players'
   chips, the bots and how the game is played, as Steam games do, with a padlock on one that wants a
   password.
+- **Ping on LAN and server games.** LAN games show the round trip to their host, and a dedicated
+  server's games the round trip to the server.
 
 ### Changed
 

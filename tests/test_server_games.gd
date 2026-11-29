@@ -235,8 +235,9 @@ func test_back_and_the_server_going_both_go_back_to_play_online() -> void:
 
 
 ## A game that says its people's colors is drawn as a Steam game is, GAME.md 9.3a: its seats as
-## chips, how it is played, and a padlock for its password.
-func test_a_games_row_shows_its_people() -> void:
+## chips, how it is played, a padlock for its password, and the ping to the server, which every one
+## of its games shares, once the connection has timed it.
+func test_a_games_row_shows_its_people_and_the_ping() -> void:
 	var screen := await _screen()
 	_hall.make_game(_hall.multiplayer.get_peers()[0])
 	assert_bool(await _wait_until(func() -> bool: return not _launched.is_empty(), 4000)).is_true()
@@ -252,3 +253,8 @@ func test_a_games_row_shows_its_people() -> void:
 	var seats: GameSeats = join.find_child("Seats", true, false)
 	assert_array(seats.colors).is_equal([1, 3])
 	assert_int(seats.bots).is_equal(2)
+	var timed := await _wait_until(func() -> bool: return seats.ping > 0, 4000)
+	assert_bool(timed).override_failure_message("the ping never showed").is_true()
+	# Timed again, the row stays where it is, the cursor with it.
+	assert_object(games.find_child("Join1", true, false)).is_same(join)
+	assert_str(join.accessibility_description).contains("%d ms" % seats.ping)

@@ -19,6 +19,12 @@ const START_WAIT := 20.0
 const QUIET_WAIT := 10.0
 ## Seconds between one look at every game and the next.
 const TICK := 1.0
+## Frames a second while nobody is at the door, enough to answer a knock or a report within a tenth
+## of a second, and while anybody is: quick enough for the round trip their list times to the
+## server to be the line's, not the hall's wait for its next frame, see [method
+## ServerLink.round_trip].
+const IDLE_FPS := 10
+const LOOKED_AT_FPS := 60
 
 var args: ServerArgs
 var link: ServerLink
@@ -33,6 +39,9 @@ var quiet_wait := QUIET_WAIT
 var launch: Callable = _launch
 var running: Callable = OS.is_process_running
 var stop: Callable = OS.kill
+## Whether the hall sets the frame rate, [constant IDLE_FPS] or [constant LOOKED_AT_FPS]: the
+## server's own process does, and a test's is left at its own.
+var paced := false
 
 ## Every game by its number: its process, port and key, who made it and when, when it was last
 ## heard, and how it last said it stands.
@@ -322,6 +331,7 @@ func _launch(started: PackedStringArray) -> int:
 
 
 func _process(delta: float) -> void:
+	_pace()
 	if _web != null:
 		_web.poll()
 	_hear_the_games()
@@ -333,6 +343,15 @@ func _process(delta: float) -> void:
 	_tick_left = TICK
 	_look_at_the_games()
 	_send_the_list()
+
+
+## Quick while anybody is connected or knocking, and slow again once nobody is, if [member paced].
+func _pace() -> void:
+	if not paced:
+		return
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	var anybody := enet != null and enet.host != null and not enet.host.get_peers().is_empty()
+	Engine.max_fps = LOOKED_AT_FPS if anybody else IDLE_FPS
 
 
 ## What the games have said: a line for the log, how far along one being made is, how one stands,

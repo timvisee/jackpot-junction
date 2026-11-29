@@ -8006,7 +8006,8 @@ part of it. A row each, drawn the way a Steam game's is, 10.8: a
 button with the game's name on it, a padlock after it when it wants a password, over a smaller
 line in gray saying whether it is in the lobby or which map it is on and how it is played,
 "Playing Crossfire, map 2 of 3 · Grand Prix", and at its right end the seats as chips, its
-people's in their colors, its bots' gray and its free seats rings, which joins it, and an eye beside it, which watches it instead, see 10.3, "Watch" its tooltip: a word
+people's in their colors, its bots' gray and its free seats rings, then the ping as four bars and
+its number, which joins it, and an eye beside it, which watches it instead, see 10.3, "Watch" its tooltip: a word
 on every row beside the words of the row is one more word to read, and the eye is the same on all
 of them. The eye cannot be pressed on a game whose host lets nobody watch. A game with every seat
 taken says Full after its name, its button dimmed, and can only be watched. A pointer resting on a
@@ -8018,20 +8019,25 @@ one line, cleaned the way a player's name is, and a name or a line too long for 
 ellipsis. The rows go in the lobby first, then by name. A host on an older version that says no
 name and no map is listed by whose it is and "Playing", and one from before 2026-11-29 that says
 nothing of its people's colors keeps the row it had, how many play in it of how many may and
-whether it wants a password said in its gray line, with no chips. Every host tells
+whether it wants a password said in its gray line, with no chips and no ping. Every host tells
 every list how its game stands by the one account (`ListedGame`): the Steam lobby, a LAN host's
 answer and a dedicated server's list, so the three never say a game differently. Anything not yet
 known is left off rather than guessed: a dedicated server's game says nothing of how it is played,
-nor of bots to come, until the player with the say has chosen a match, 9.3a. A game hosted by a test, in the unit tests or the
+nor of bots to come, until the player with the say has chosen a match, 9.3a, and a ping nobody has
+timed yet shows no bars. A game hosted by a test, in the unit tests or the
 multiplayer check, says it is one, "(test)" after its name or "Test game" for one with none, since
 it answers anybody on the network who looks, its developer's own game among them; the server check
 names its server and its game "Server check (test)". The list is made again as games come, go and change, and a
-pad's cursor stays on the button it was on. Finding is asking rather than being called to: about once a second the screen asks on
+pad's cursor stays on the button it was on; a row whose ping alone changed keeps its place, the
+ping changed on it. Finding is asking rather than being called to: about once a second the screen asks on
 port 7779 of every machine the network reaches, and of its own, which a broadcast does not always
 reach, and a host answers from there to whoever asked. That is what lets several copies of the
 game on one machine all look at once; only the host needs the port to itself, and a second host
 on the same machine is reached by its address. A game that stops answering drops off the list
-after a few seconds. Under the box, side by side and as wide as it together, Host a game hosts
+after a few seconds. Each answer is timed, from the question going out to the answer coming in:
+the round trip to the host, its frame there included as a game played with it has it too. A
+game's first answer to each question counts, and its ping is the middle one of its last five, so
+one late answer, or a frame the host took long over, does not move it. Under the box, side by side and as wide as it together, Host a game hosts
 one at this machine, on port 7777, and Direct connect asks for an address and a port, with Join,
 Watch and Cancel, for a game the asking does not reach: another network, or a router that keeps
 broadcasts in. It asks in a dialog over the list laid out the way the match settings are, see 9.6:
@@ -8236,7 +8242,10 @@ the eye beside it, and Make a game under them. Each game tells the server how it
 host answers it, its people's colors, its bots and how it is played among it, and the server
 passes that on in its list without naming anything of the game. How it is played, and the bots
 still to come in its lobby, are said once the player with the say has chosen a match, and not
-before. A game made on a server is named the way a hosted
+before. The ping on its rows is the round trip to the server, which all its games share, since
+they are processes on its machine: the connection to the server times what it sends to be sure
+it arrives, knocking twice a second when it has nothing to send, and the screen shows the middle
+one of the last five it read, a second apart. A game made on a server is named the way a hosted
 one is, by its maker in Lobby settings, which start from the name the maker last gave, and anybody
 the host's say passes to can change it. Over the box it says which server it is and what to do there, "Connected to" its address
 and port, "Join a game on this server, or make one now." On all
@@ -8327,7 +8336,10 @@ megabytes of it, so the hall is started without them: the game's main loop is a 
 own, `GameTree`, which drops them before they load when the game is started with `--server` and no
 game to run, and the first scene is a boot scene, which goes on to the title, the hall or a game,
 rather than the title, which would bring the game in by itself. The hall names nothing of the game,
-since whatever it names it loads, and it runs ten frames a second with its physics off.
+since whatever it names it loads, and it runs ten frames a second with its physics off. While
+anybody is at its door or looking at its list it runs sixty, so the round trip a player's list
+times to it is the line's rather than the hall's wait for its next frame, up to a tenth of a
+second, and ten again once nobody is.
 
 **The log.** The server writes a line to its output for everything worth knowing, with the date,
 the time and which game it was: the server opening, and that it asks for a password; who is asked for it, and who gave a wrong one
@@ -11461,9 +11473,10 @@ friend is in it, over a gray line of its mode and where it is: "Grand Prix · Cr
 color for each player, a gray chip for each bot and a ring for each free seat, so bots making way
 for people is seen at a glance. Then the ping, as four bars and its number, and the eye beside the
 row, to watch. The LAN tab and a server's games draw their rows the same way, from the same
-account of a game every host gives (`ListedGame`, `GameList`, `GameSeats`), 9.3 and 9.3a. Each
-host writes its Steam ping location into its lobby, so the ping is Steam's estimate from here, made
-without connecting. Over 200 ms it is one red bar, and the game can still
+account of a game every host gives (`ListedGame`, `GameList`, `GameSeats`), 9.3 and 9.3a; only
+their pings are timed differently. Each host writes its Steam ping location into its lobby, so the
+ping is Steam's estimate from here, made without connecting; a host whose ping nobody can tell
+shows no bars rather than four dark ones. Over 200 ms it is one red bar, and the game can still
 be joined. There is no language on a row: the game has no chat, so players of different languages
 have nothing to say to each other that emotes do not say. Over the list, how many people are
 playing the game on Steam right now, "140 playing now", but only from 50 up: a smaller number

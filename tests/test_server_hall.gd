@@ -20,9 +20,12 @@ var _launched: Array[PackedStringArray] = []
 var _ended: Array[int] = []
 var _stopped: Array[int] = []
 var _games := PacketPeerUDP.new()
+## The frame rate the test runs at, which a paced hall changes, see [member ServerHall.paced].
+var _fps_was := 0
 
 
 func before_test() -> void:
+	_fps_was = Engine.max_fps
 	port = FreePorts.take()
 	_launched.clear()
 	_ended.clear()
@@ -45,6 +48,7 @@ func after_test() -> void:
 	for root: Node in _client_roots:
 		get_tree().set_multiplayer(null, root.get_path())
 	_client_roots.clear()
+	Engine.max_fps = _fps_was
 
 
 ## A hall for [param games] games, under a node called Net, as the server's own is, asking for
@@ -207,6 +211,33 @@ func test_a_game_is_made_listed_and_forgotten_when_its_process_ends() -> void:
 	var gone := await _wait_until(func() -> bool: return lists[-1].is_empty(), 4000)
 	assert_bool(gone).override_failure_message("the game stayed in the list").is_true()
 	assert_int(_hall.count()).is_equal(0)
+
+
+## The server's own hall runs a handful of frames a second while nobody is at its door, and quick
+## while anybody is, so the round trip a player's list times to it is the line's rather than the
+## hall's wait for its next frame; a test's hall leaves the frame rate alone.
+func test_a_paced_hall_is_quick_while_anybody_is_at_the_door() -> void:
+	_open_hall()
+	await await_millis(100)
+	assert_int(Engine.max_fps).is_equal(_fps_was)
+	_hall.paced = true
+	await await_millis(100)
+	assert_int(Engine.max_fps).is_equal(ServerHall.IDLE_FPS)
+	var ann := _visitor("Ann")
+	var quick := await _wait_until(
+		func() -> bool: return Engine.max_fps > ServerHall.IDLE_FPS, 4000
+	)
+	assert_bool(quick).override_failure_message("the hall stayed slow").is_true()
+	assert_int(Engine.max_fps).is_equal(ServerHall.LOOKED_AT_FPS)
+	# Timed by Ann's end once it has heard back.
+	var timed := await _wait_until(func() -> bool: return ann.round_trip() > 0, 4000)
+	assert_bool(timed).override_failure_message("the round trip was never timed").is_true()
+	ann.multiplayer.multiplayer_peer.close()
+	var idle := await _wait_until(
+		func() -> bool: return Engine.max_fps == ServerHall.IDLE_FPS, 4000
+	)
+	assert_bool(idle).override_failure_message("the hall never slowed down again").is_true()
+	_hall.paced = false
 
 
 ## Garbage for a hello, or a second hello, is dropped there and then and said, with the address it

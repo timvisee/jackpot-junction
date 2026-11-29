@@ -1,9 +1,10 @@
 class_name GameSeats
 extends Control
-## A Steam game's seats and ping at the end of its row, GAME.md 10.8: a chip in their color for
-## each player, a gray chip for each bot and a ring for each free seat, so bots making way for
-## people is seen at a glance; then the ping as four bars and its number, one red bar past
-## [constant SLOW]. Drawn, not read: the row's button says the same in words for a screen reader.
+## A game's seats and ping at the end of its row, GAME.md 10.8, on every list of games: a chip in
+## their color for each player, a gray chip for each bot and a ring for each free seat, so bots
+## making way for people is seen at a glance; then the ping as four bars and its number, one red bar
+## past [constant SLOW], or nothing at all while nobody could tell it. Drawn, not read: the row's
+## button says the same in words for a screen reader.
 
 ## How big a chip is, the room between two, and how many fit at most.
 const CHIP := 14.0
@@ -78,6 +79,8 @@ func _draw() -> void:
 		else:
 			draw_arc(center, CHIP / 2.0 - 1.0, 0.0, TAU, 20, FREE, 1.5)
 		x += CHIP + CHIP_GAP
+	if ping < 0:
+		return
 	x = MOST * (CHIP + CHIP_GAP) + 12.0
 	var lit := bars_for(ping)
 	var ink := SLOW_INK if ping >= SLOW else LIT
@@ -86,8 +89,6 @@ func _draw() -> void:
 		var rect := Rect2(x, middle + BAR_HIGH / 2.0 - tall, BAR, tall)
 		draw_rect(rect, ink if bar < lit else UNLIT)
 		x += BAR + BAR_GAP
-	if ping < 0:
-		return
 	var font := Type.TEXT
 	var at := Vector2(x + 6.0, middle + Type.SMALL * 0.35)
 	draw_string(font, at, tr("%d ms") % ping, HORIZONTAL_ALIGNMENT_LEFT, -1, Type.SMALL, NUMBER_INK)

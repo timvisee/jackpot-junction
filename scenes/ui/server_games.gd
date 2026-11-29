@@ -3,10 +3,14 @@ extends Control
 ## The games on a dedicated server, GAME.md 9.3a, once Play Online has connected to it, under the
 ## name its owner gave it, or Games for one with none: a row each the way the LAN games screen lists
 ## the games on the network, with Join and Watch, see [GameList], its people's chips and how it is
-## played as its game says them, see [ListedGame]. Under them Make a game, which starts one there
-## and goes into its lobby with the host's say. Joining or watching one goes into its lobby the way
-## joining a LAN game does. Back hangs up and goes back to Play Online's servers, and so does the
-## server going away.
+## played as its game says them, see [ListedGame], and the ping to the server, which all its games
+## share: the middle one of its last few round trips, see [RoundTrips], read every second. Under
+## them Make a game, which starts one there and goes into its
+## lobby with the host's say. Joining or watching one goes into its lobby the way joining a LAN game
+## does. Back hangs up and goes back to Play Online's servers, and so does the server going away.
+
+## How often the ping on the rows is read again, in seconds.
+const PING_EVERY := 1.0
 
 ## The line to the server Play Online made, see [ServerLink].
 var link: ServerLink
@@ -26,6 +30,8 @@ var note: Label
 var _games: GameList
 ## The box the games are listed in, see [ListBox].
 var _box: ListBox
+var _ping_left := 0.0
+var _round_trips := RoundTrips.new()
 
 
 ## A line in red for what went wrong, hidden while there is nothing to say.
@@ -96,11 +102,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			_busy_done()
 
 
-## [param games] as the server lists them, cleaned, see [method ListedGame.heard].
+func _process(delta: float) -> void:
+	_ping_left -= delta
+	if _ping_left > 0.0 or link == null or not is_instance_valid(link):
+		return
+	_ping_left = PING_EVERY
+	var trip := link.round_trip()
+	if trip >= 0:
+		_round_trips.add(trip)
+	_show_games(link.games)
+
+
+## [param games] as the server lists them, cleaned, see [method ListedGame.heard], each with the
+## ping to the server.
 func _show_games(games: Array[Dictionary]) -> void:
+	var ping := _round_trips.middle()
 	var shown: Array[Dictionary] = []
 	for game: Dictionary in games:
-		shown.append(ListedGame.heard(game))
+		var heard := ListedGame.heard(game)
+		heard["ping"] = ping
+		shown.append(heard)
 	_games.show_games(shown, make_button)
 
 

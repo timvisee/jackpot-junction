@@ -62,11 +62,12 @@ func test_the_lan_screen_finds_a_hosted_game_and_what_it_is() -> void:
 	assert_bool(game["lobby"]).is_true()
 	assert_str(game["address"]).is_not_empty()
 	# Its people's colors, and in the lobby with no match chosen, no bots: drawn as chips, see
-	# [ListedGame].
+	# [ListedGame]; and the round trip to it, timed.
 	assert_bool(game["chips"]).is_true()
 	assert_array(game["colors"]).is_equal([host_match.slots[0].color_index])
 	assert_int(game["bots"]).is_equal(0)
 	assert_str(game["mode"]).is_empty()
+	assert_int(game["ping"]).is_greater(0)
 	# Hosted by a test, it says it is one, see [method NetDoor.listed_title].
 	assert_str(GameList.title_of(game)).is_equal(NetDoor.TEST_TITLE)
 	assert_str(GameList.describe(game)).is_equal("In the lobby · password")

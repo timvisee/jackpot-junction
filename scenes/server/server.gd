@@ -4,14 +4,12 @@ extends Node
 ## [GameTree], and asking as little of the machine as it can while nobody plays: a handful of
 ## frames a second, and no physics, since the games it starts are processes of their own.
 
-## Frames a second: enough to answer a knock or a report within a tenth of a second, and nothing is
-## drawn or simulated here to need more.
-const FPS := 10
-
 
 func _ready() -> void:
 	var args := ServerArgs.of_this_process()
-	Engine.max_fps = FPS
+	# A handful of frames a second, and more only while anybody is at the door, see
+	# [member ServerHall.paced]: nothing is drawn or simulated here to need more.
+	Engine.max_fps = ServerHall.IDLE_FPS
 	OS.low_processor_usage_mode = true
 	PhysicsServer3D.set_active(false)
 	PhysicsServer2D.set_active(false)
@@ -31,6 +29,7 @@ func _ready() -> void:
 	hall.name = "Hall"
 	hall.args = args
 	hall.home = net
+	hall.paced = true
 	add_child(hall)
 	var error := hall.open()
 	if error != OK:
