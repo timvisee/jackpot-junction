@@ -108,7 +108,9 @@ func _a_client(password := "", root: Node = null) -> NetSession:
 	return client
 
 
-## A game is found at its address once it is hosted there, and not at a port nobody hosts on.
+## A game is found at its address once it is hosted there, and not at a port nobody hosts on: one
+## held here by a socket that answers nothing, so no suite running beside this one can host there
+## meanwhile, which a port only free when it was dealt let one do under load.
 func test_asking_whether_a_game_is_up() -> void:
 	var host := _a_host()
 	var probe := HostProbe.new("127.0.0.1", port)
@@ -119,13 +121,17 @@ func test_asking_whether_a_game_is_up() -> void:
 		6000
 	)
 	assert_bool(probe.reached).is_true()
-	var nobody := HostProbe.new("127.0.0.1", FreePorts.take())
+	var silent := PacketPeerUDP.new()
+	var held := FreePorts.take()
+	assert_int(silent.bind(held, "127.0.0.1")).is_equal(OK)
+	var nobody := HostProbe.new("127.0.0.1", held)
 	await _until(
 		func() -> bool:
 			nobody.poll()
 			return nobody.reached or nobody.failed,
 		8000
 	)
+	silent.close()
 	assert_bool(nobody.reached).is_false()
 	assert_bool(HostProbe.new("", port).failed).is_true()
 	host.free()
