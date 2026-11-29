@@ -59,6 +59,25 @@ func sit_down(device: int) -> ClientSeat:
 	return made
 
 
+## Every player here gets up at once, to watch, GAME.md 10.3: no kart of [param match_node] is
+## played from this machine any more, the first player's included, which the match keeps apart
+## and would otherwise go on driving from here.
+func stand_all_up(match_node: Match) -> void:
+	for each: ClientSeat in seats.duplicate():
+		stand_up(each, match_node)
+	if match_node == null:
+		return
+	var first := match_node.local_slot
+	match_node.local_slot = -1
+	match_node.local_seats.clear()
+	if first >= 0 and first < match_node.slots.size():
+		var slot := match_node.slots[first]
+		if slot.input == match_node.local_input:
+			slot.input = KartInput.new()
+		if slot.kart != null:
+			slot.kart.input = slot.input
+
+
 ## Takes [param each] off [param match_node]: its seat is somebody else's now, or nobody's.
 func stand_up(each: ClientSeat, match_node: Match) -> void:
 	seats.erase(each)

@@ -91,8 +91,7 @@ func _watch_me() -> void:
 @rpc("authority", "call_remote", "reliable")
 func _watching_now() -> void:
 	var on := session()
-	for each: ClientSeat in on.seats.duplicate():
-		on._here.stand_up(each, on.match_node)
+	on._here.stand_all_up(on.match_node)
 	on.local_slot = -1
 	on.watching = true
 	asking = false

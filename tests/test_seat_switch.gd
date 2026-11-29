@@ -91,6 +91,31 @@ func test_a_player_watches_and_plays_again() -> void:
 	assert_array(heard).is_equal([true, false])
 
 
+## Two players at a client switch to watching together: neither kart is theirs at the host any more,
+## and nobody here plays, the second player's corner gone with the first's.
+func test_every_player_at_a_client_gets_up_to_watch() -> void:
+	await _game(false)
+	await _until(func() -> bool: return _client.local_slot >= 0, 12000)
+	_client.add_seat(0)
+	await _until(
+		func() -> bool: return _client.seats.size() == 2 and _client.seats[1].slot >= 0, 4000
+	)
+	var slots: Array[int] = [_client.seats[0].slot, _client.seats[1].slot]
+	assert_int(slots[1]).is_greater_equal(0)
+	SeatSwitch.of(_client).watch()
+	await _until(func() -> bool: return _client.watching, 4000)
+	for index: int in slots:
+		assert_bool(_host_match.slots[index].input is NetInput).is_false()
+		assert_bool(_client.match_node.is_local_seat(index)).is_false()
+	assert_int(_client.local_slot).is_equal(-1)
+	var peer := _host.multiplayer.get_peers()[0]
+	assert_bool(_host._peer_slots.has(peer)).is_false()
+	await await_millis(1500)
+	for index: int in slots:
+		assert_bool(_host_match.slots[index].input is NetInput).is_false()
+	assert_bool(_host._peer_slots.has(peer)).is_false()
+
+
 ## Somebody let in to watch without the password the players give is not let play by it.
 func test_a_watcher_let_in_without_the_password_may_not_play() -> void:
 	await _game(true, "sesame", false)

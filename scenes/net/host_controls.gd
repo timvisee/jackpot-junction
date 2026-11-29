@@ -836,8 +836,7 @@ func bench(index: int) -> void:
 ## At a client: its kart is a bot's, GAME.md 10.8, and it watches until a press.
 @rpc("authority", "call_remote", "reliable")
 func _bench_here() -> void:
-	for each: ClientSeat in session.seats.duplicate():
-		session._here.stand_up(each, session.match_node)
+	session._here.stand_all_up(session.match_node)
 	session.local_slot = -1
 	session.watching = true
 	benched = true

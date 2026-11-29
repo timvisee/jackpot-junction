@@ -11,6 +11,12 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Spectate takes everybody off the field.** Switching to watching at a machine with more than one
+  player now takes every one of them out of their kart, the first included, instead of leaving one
+  driving from there.
+
 ## [0.26.0] - 2026-11-28
 
 A lost host is now found within seconds, a Steam game going straight to the next host, and online
