@@ -22,6 +22,9 @@ const LAYER := 40
 ## says the game is gone before it goes, in seconds.
 const PATIENCE := 3000
 const GONE_FOR := 1.6
+## How much more room the rain check has under it than the rows of a dialog have, before the
+## buttons.
+const TICKET_ROOM := 16
 ## How far along the bar eases while the places are asked, see [HostHandover].
 const EASE_REACH := 0.9
 ## What it asks and says, shown through tr().
@@ -133,7 +136,11 @@ func _dress() -> void:
 	ticket.name = "RainCheck"
 	ticket.show_for(_record)
 	ticket.chosen.connect(_reconnect)
-	_rows.add_child(ticket)
+	var room := MarginContainer.new()
+	room.name = "TicketRoom"
+	room.add_theme_constant_override("margin_bottom", TICKET_ROOM)
+	room.add_child(ticket)
+	_rows.add_child(room)
 	bar = add_bar()
 	bar.visible = false
 	reconnect_button = add_button(tr("Reconnect"), true)
