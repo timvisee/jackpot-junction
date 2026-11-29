@@ -148,7 +148,7 @@ func _maker() -> void:
 	# The joiner leaves, and the say comes back to whoever has been in the longest since.
 	if not await _until(session.host_controls.mine, 40.0, "the say came back once the joiner left"):
 		return
-	_check(_told(back, "The host left."), "and the maker was told it is the host again")
+	_check(_told(back, "You are now the host"), "and the maker was told it is the host again")
 	await _seconds(1.0)
 	_say("leaving")
 	Game.go_to_title()
@@ -194,10 +194,10 @@ func _hand_the_say_on(room: Node) -> bool:
 	return true
 
 
-## Whether the notice over [param room] says [param words] at the start of its message.
+## Whether the notice over [param room] says [param words], headline and all.
 func _told(room: Node, words: String) -> bool:
 	var notice := room.get_node_or_null("Notice") as NoticePane
-	return notice != null and notice.visible and notice._message.text.begins_with(words)
+	return notice != null and notice.visible and notice.said() == words
 
 
 ## Joins the maker's game from the list, plays it, is handed the say with Make host, and leaves.
@@ -212,6 +212,7 @@ func _joiner() -> void:
 		func(each: Node) -> String: return (each as Label).text
 	)
 	_check("Server check (test)" in titles, "the server's name is over its games")
+	_say("the maker's game reads %s" % MenuTheme.lines_of(join).replace("\n", " / "))
 	_check(
 		MenuTheme.lines_of(join).begins_with("Server check (test)\nIn the lobby"),
 		"the maker's game is listed by its name, over how it stands"
@@ -246,7 +247,7 @@ func _joiner() -> void:
 		"the maker handed the joiner the say"
 	):
 		return
-	_check(_told(back, "Maker made you the host."), "and it was told who made it the host")
+	_check(_told(back, "Maker made you the host"), "and it was told who made it the host")
 	await _seconds(2.0)
 	_say("leaving")
 	Game.go_to_title()
@@ -369,17 +370,17 @@ func _watcher() -> void:
 	_finished = true
 
 
-## Play instead from the pause menu in the map, GAME.md 10.3, see [SeatSwitch]: seated in a kart
-## and playing; then Watch instead, which asks first in a map, and watching again.
+## Join from the pause menu in the map, GAME.md 10.3, see [SeatSwitch]: seated in a kart and
+## playing; then Spectate, which asks first in a map, and watching again.
 func _plays_a_while() -> bool:
 	var menu := _scene().get_node_or_null("PauseMenu") as PauseMenu
 	if not _check(menu != null, "the map has a pause menu"):
 		return false
 	var button := menu.find_child("SeatSwitch", true, false) as Button
 	if not await _until(
-		func() -> bool: return button.visible and button.text == "Play instead",
+		func() -> bool: return button.visible and button.text == SeatSwitchButton.PLAY,
 		10.0,
-		"the menu has Play instead"
+		"the menu has Join"
 	):
 		return false
 	var played: Match = Net.session.match_node
@@ -392,19 +393,19 @@ func _plays_a_while() -> bool:
 	if not await _until(
 		func() -> bool: return Net.session.local_slot >= 0 and not Net.session.watching,
 		20.0,
-		"Play instead seated it in a kart"
+		"Join seated it in a kart"
 	):
 		return false
 	var playing := Net.session.match_node.slots[Net.session.local_slot]
 	_check(playing.is_human(), "a kart it drives")
 	await _seconds(2.0)
 	if not await _until(
-		func() -> bool: return button.text == "Watch instead", 5.0, "and the menu says Watch instead"
+		func() -> bool: return button.text == SeatSwitchButton.WATCH, 5.0, "and the menu says Spectate"
 	):
 		return false
 	menu.set_paused(true)
 	button.pressed.emit()
-	if not _check(menu.asking(), "Watch instead asks first in a map"):
+	if not _check(menu.asking(), "Spectate asks first in a map"):
 		return false
 	menu._confirm.yes_button().pressed.emit()
 	return await _until(
