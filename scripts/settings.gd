@@ -354,6 +354,10 @@ var lobby_title := ""
 ## The last secret a host gave this machine, where it holds and till when, GAME.md 10.8, for the
 ## game started again after a crash to be back in its own kart, see [RejoinSeats].
 var rejoin := {}
+## The online game this machine last played in at another's, kept while it plays there and after
+## a drop, for the menus to offer it back, GAME.md 10.8; a clean leave forgets it, see
+## [ReconnectOffer].
+var reconnect := {}
 ## The Steam supporter pack, GAME.md 10.8: the day it was first seen owned here, for the license's
 ## endorsement, and whether its thank-you card has been shown. Kept with the machine and its Steam
 ## account rather than a profile, which the cloud would carry to the next install.
@@ -484,6 +488,8 @@ func load_machine(file: ConfigFile) -> void:
 	)
 	var kept: Variant = file.get_value("online", "rejoin", {})
 	rejoin = kept if kept is Dictionary else {}
+	var offered: Variant = file.get_value("online", "reconnect", {})
+	reconnect = offered if offered is Dictionary else {}
 	supporter_since = str(file.get_value("supporter", "since", ""))
 	supporter_thanked = bool(file.get_value("supporter", "thanked", false))
 
@@ -561,6 +567,7 @@ func write_machine(file: ConfigFile) -> void:
 	file.set_value("online", "play_online_tab", play_online_tab)
 	file.set_value("online", "lobby_title", lobby_title)
 	file.set_value("online", "rejoin", rejoin)
+	file.set_value("online", "reconnect", reconnect)
 	file.set_value("supporter", "since", supporter_since)
 	file.set_value("supporter", "thanked", supporter_thanked)
 

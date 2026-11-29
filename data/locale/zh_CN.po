@@ -392,7 +392,7 @@ msgid "JACKPOT!"
 msgstr "头奖！"
 
 #. Over a slot machine whose pull is void, its bettor taken out mid-spin.
-#: scenes/arena/slot_pad.gd
+#: scenes/arena/slot_pad.gd scenes/ui/rain_check.gd
 msgid "VOID"
 msgstr "作废"
 
@@ -663,7 +663,7 @@ msgstr "{name}还没有驾照。以{name}的身份游戏并通过驾考，就能
 msgid "Earn it now"
 msgstr "现在就考"
 
-#: scenes/garage/bay_school.gd scenes/loyalty/loyalty_tour.gd scenes/waiting/host_settings.gd scripts/story/story_lines.gd
+#: scenes/garage/bay_school.gd scenes/loyalty/loyalty_tour.gd scenes/ui/reconnect_prompt.gd scenes/waiting/host_settings.gd scripts/story/story_lines.gd
 msgid "Not now"
 msgstr "以后再说"
 
@@ -5224,7 +5224,7 @@ msgstr "地址"
 msgid "Port"
 msgstr "端口"
 
-#: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
+#: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/reconnect_prompt.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
 msgid "Cancel"
 msgstr "取消"
 
@@ -6556,6 +6556,43 @@ msgstr "附近还没有对局。正在开一局带机器人的对局：其他人
 #: scenes/ui/quick_play.gd scenes/ui/steam_page.gd
 msgid "Quick Play"
 msgstr "快速游戏"
+
+#: scenes/ui/rain_check.gd
+msgid "RAIN CHECK"
+msgstr "补场券"
+
+#: scenes/ui/rain_check.gd scripts/story/story_lines.gd
+msgid "ADMIT ONE"
+msgstr "单人入场"
+
+#: scenes/ui/rain_check.gd
+msgid "Good till %s"
+msgstr "有效至 %s"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Back to the table?"
+msgstr "回到牌桌？"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "You dropped out. Reconnect to pick up where you left off."
+msgstr "你掉线了。重新连接，从离开的地方继续。"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Reconnecting..."
+msgstr "正在重新连接……"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "That game is gone"
+msgstr "那局对局已经没了"
+
+#. A game at a dedicated server whose host is not known, after the server.
+#: scenes/ui/reconnect_prompt.gd
+msgid "A game on %s"
+msgstr "%s上的一局对局"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Reconnect"
+msgstr "重新连接"
 
 #: scenes/ui/results_screen.gd scripts/story/story_lines.gd
 msgid "Payout slip"
@@ -10624,10 +10661,6 @@ msgstr "庄家诚邀你光临"
 #: scripts/story/story_lines.gd
 msgid "HOUSE RULES  ·  THE COUNT ROOM  ·  5 MIN  ·  3 SEATS TAKEN"
 msgstr "庄家规矩  ·  点钞室  ·  5 分钟  ·  已占 3 座"
-
-#: scripts/story/story_lines.gd
-msgid "ADMIT ONE"
-msgstr "单人入场"
 
 #: scripts/story/story_lines.gd
 msgid "THIS TICKET IS NOT TRANSFERABLE."

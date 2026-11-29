@@ -87,6 +87,8 @@ func _ready() -> void:
 	link.making.connect(_on_making)
 	link.lost.connect(func() -> void: leave.call(tr("The server closed the connection")))
 	_show_games(link.games)
+	# A game of this server's that this machine dropped out of, offered back, GAME.md 10.8.
+	ReconnectPrompt.offer_over(self, "%s:%d" % [link.address, link.port])
 
 
 ## B on a pad, or Escape, is the Back button, GAME.md 4.2: OK on a game that could not be made, and

@@ -126,6 +126,11 @@ func join(lobby: int, watching := false) -> void:
 	Store.steam.lobbies.join(lobby)
 
 
+## Whether a lobby is being joined just now, until Steam has let this machine in or said why not.
+func is_joining() -> bool:
+	return _joining != 0
+
+
 func _on_entered(lobby: int, host: int) -> void:
 	if lobby != _joining:
 		return

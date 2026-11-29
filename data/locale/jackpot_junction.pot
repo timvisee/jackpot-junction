@@ -393,7 +393,7 @@ msgid "JACKPOT!"
 msgstr ""
 
 #. Over a slot machine whose pull is void, its bettor taken out mid-spin.
-#: scenes/arena/slot_pad.gd
+#: scenes/arena/slot_pad.gd scenes/ui/rain_check.gd
 msgid "VOID"
 msgstr ""
 
@@ -666,7 +666,7 @@ msgstr ""
 msgid "Earn it now"
 msgstr ""
 
-#: scenes/garage/bay_school.gd scenes/loyalty/loyalty_tour.gd scenes/waiting/host_settings.gd scripts/story/story_lines.gd
+#: scenes/garage/bay_school.gd scenes/loyalty/loyalty_tour.gd scenes/ui/reconnect_prompt.gd scenes/waiting/host_settings.gd scripts/story/story_lines.gd
 msgid "Not now"
 msgstr ""
 
@@ -5274,7 +5274,7 @@ msgstr ""
 msgid "Port"
 msgstr ""
 
-#: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
+#: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/reconnect_prompt.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
 msgid "Cancel"
 msgstr ""
 
@@ -6614,6 +6614,43 @@ msgstr ""
 
 #: scenes/ui/quick_play.gd scenes/ui/steam_page.gd
 msgid "Quick Play"
+msgstr ""
+
+#: scenes/ui/rain_check.gd
+msgid "RAIN CHECK"
+msgstr ""
+
+#: scenes/ui/rain_check.gd scripts/story/story_lines.gd
+msgid "ADMIT ONE"
+msgstr ""
+
+#: scenes/ui/rain_check.gd
+msgid "Good till %s"
+msgstr ""
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Back to the table?"
+msgstr ""
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "You dropped out. Reconnect to pick up where you left off."
+msgstr ""
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Reconnecting..."
+msgstr ""
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "That game is gone"
+msgstr ""
+
+#. A game at a dedicated server whose host is not known, after the server.
+#: scenes/ui/reconnect_prompt.gd
+msgid "A game on %s"
+msgstr ""
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Reconnect"
 msgstr ""
 
 #: scenes/ui/results_screen.gd scripts/story/story_lines.gd
@@ -10685,10 +10722,6 @@ msgstr ""
 
 #: scripts/story/story_lines.gd
 msgid "HOUSE RULES  ·  THE COUNT ROOM  ·  5 MIN  ·  3 SEATS TAKEN"
-msgstr ""
-
-#: scripts/story/story_lines.gd
-msgid "ADMIT ONE"
 msgstr ""
 
 #: scripts/story/story_lines.gd

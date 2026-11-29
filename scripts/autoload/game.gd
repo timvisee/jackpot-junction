@@ -31,6 +31,9 @@ const STEAM_KEYBOARD := "res://scripts/store/steam_keyboard.gd"
 ## The supporter pack bought while the game runs, its thank-you card at once in the menus,
 ## GAME.md 10.8, see [SupporterWatch], made from its path too.
 const SUPPORTER_WATCH := "res://scenes/ui/supporter_watch.gd"
+## The game played at another's, kept for the menus to offer back after a drop, GAME.md 10.8, see
+## [ReconnectWatch], made from its path too.
+const RECONNECT_WATCH := "res://scenes/net/reconnect_watch.gd"
 ## Frames a `--bench` run throws away before it starts counting: the shader compiles and the
 ## first arena build belong to loading rather than to running.
 const BENCH_WARMUP := 120
@@ -224,6 +227,8 @@ func _ready() -> void:
 	var checked := path.begins_with("res://addons/gdUnit4/") or path.begins_with("res://tools/")
 	if not serving and not checked:
 		add_child(load(HOST_HANDOVER).new())
+		# And a game dropped out of is offered back, GAME.md 10.8.
+		add_child(load(RECONNECT_WATCH).new())
 	# A text box the phone's keyboard comes up over is shown over the keyboard, GAME.md 8.3.
 	if TouchInput.enabled:
 		KeyboardBar.add_to(self)

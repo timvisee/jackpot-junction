@@ -810,7 +810,9 @@ else's results screen, see 10.3.
   being drawn again, so it does not stutter as it starts. The first time the title comes up
   after the profile's first map played to its whistle, the house's welcome to its loyalty
   program comes up the same way, a letter with the program's card on it and one button, Activate
-  card, and opens the program's map, 8.9. And until the driving test of 9.4a is passed a flyer
+  card, and opens the program's map, 8.9. An online game this machine dropped out of, its
+  connection lost or the game crashed, is offered back over the title before any of those, on a rain
+  check with Reconnect and Not now, 10.8. And until the driving test of 9.4a is passed a flyer
   beside the Driving School button, pointing at it: a sign of the school's
   paper cut to an arrow at the button (`ArrowStyle`, 8.1a), a red hairline
   inside its edge, the learner's L on it, NOW ENROLLING blinking in the rubber
@@ -11673,9 +11675,41 @@ who goes during a map theirs, a bot at the wheel meanwhile as ever, but not of a
 out, and nobody joining meanwhile is sat in one while there is another bot's kart or room for a
 kart of their own: on Steam by their account, and off Steam by the secret it gave them alone, 16 random bytes,
 which every player's machine keeps on disk, the last one only, for half an hour after it was last
-told, with where it holds: the host it joined and everybody in line to host after it. The game
-started again knocks with it at any of those, and nowhere else. A map carried over keeps the karts
-of anybody not back in its first 15 seconds the same way, for the rest of it.
+told or last played in its game, with where it holds: the host it joined and everybody in line to
+host after it. The game started again knocks with it at any of those, and nowhere else. A map
+carried over keeps the karts of anybody not back in its first 15 seconds the same way, for the rest
+of it.
+
+**Back to the table.** The player need not find that game again: the menus offer it back
+(`ReconnectOffer`, `ReconnectWatch`, `ReconnectPrompt`). While a machine plays in a game hosted
+somewhere else, on Steam, on the network here or at a dedicated server, it keeps on disk which game
+that is, from the moment the host lets it in and again every five minutes: the Steam lobby, or the
+address and port it joined with the password it got in with, the server's for a dedicated server's
+game, and whose game it is. Leaving on purpose forgets it: Leave, Back to title, Quit, closing the
+window, the game over, being shown out, Leave on a handover's dialog, or hosting a game of its own.
+Anything else leaves it behind: the connection lost, a handover given up, the game crashed or
+killed. It holds for half an hour after the machine was last in the game, as the secret does. Where
+a drop lands, Play Online for a Steam game or a handover given up, the dedicated server's games for
+one of its own, and the title for the rest and for the game started again, the dialogs' pane comes
+up over the screen with a round blue sign: "Back to the table?", "You dropped out. Reconnect to pick
+up where you left off.", the game on a rain check of the House's cream paper, and Reconnect in foil
+with the cursor, and Not now. The rain check is notched as every ticket is, a red hairline inside
+its edge and the license's arcs off its foot; on a stub torn along a line of holes, RAIN CHECK in
+the stamp's red over ADMIT ONE and a number; then whose game it is, "Ann's game", or "A game on" a
+dedicated server named, on two lines when long, "Good till 21:42" under it, and the House's rubber
+stamp saying where it is played, PLAYED ON over STEAM, LAN or SERVER. Reconnect, or a click or a tap
+on the rain check, joins it again: a Steam game through its lobby, as a friend's is joined, Play
+Online saying why not should the lobby be gone; off Steam every place it may be is asked at once,
+where it was joined and on the network here everybody in line to host it after, for 3 s, under
+"Reconnecting..." with a bar and Cancel, which goes back to the question, and the first in that
+order to answer is joined, as before, to play or to watch. Nobody answering, the sign turns to the
+yellow diamond, the pane says "That game is gone", VOID is struck across the rain check, and it goes
+by itself after 1.6 s with nothing to press. Not now, Back or B forgets the game too, so it is
+offered once. On the title it is the card of the visit, the first after the invitation, and a visit
+back from the settings or Play Online brings none; the title's own buttons stay where they are under
+it. It is named for a screen reader, the rain check's words with it, and the pointing hand is over
+the rain check and the buttons. A game left on purpose is never offered, and the secret is kept
+either way, so a player who left and joins the same game again from a list still has their kart.
 
 **The store page** says in one line how online works.
 

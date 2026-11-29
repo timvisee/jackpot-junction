@@ -176,6 +176,8 @@ func _ready() -> void:
 	else:
 		Game.play_online_note = ""
 		show_tab(Game.settings.play_online_tab)
+		# The online game this machine dropped out of, offered back over it, GAME.md 10.8.
+		ReconnectPrompt.offer_over(self)
 
 
 ## The tabs, standing on the top edge of the box showing, in from the notch of its corner, with

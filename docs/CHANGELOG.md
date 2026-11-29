@@ -22,6 +22,9 @@ below, and hands the notes to the release workflow.
   password.
 - **Ping on LAN and server games.** LAN games show the round trip to their host, and a dedicated
   server's games the round trip to the server.
+- **Back to the table after a drop.** Dropped from an online game by a lost connection or a crash,
+  the title or Play Online offers that game back on a rain check, and Reconnect gets you your own
+  kart back where the host still keeps it.
 
 ### Changed
 

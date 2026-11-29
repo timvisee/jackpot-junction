@@ -3,14 +3,15 @@ extends Node
 ## What the title puts up by itself as it comes up, GAME.md 3.8: the shaders compiling first, once a
 ## version, said in a pane over all of it, 10.7, see [WarmupPane]; then one card a visit at the
 ## most, the first of them due: the invitation that brought the player here, the first time a
-## profile comes to the title, STORY.md 6.1a; the supporter pack's thanks, GAME.md 10.8; the
-## House's welcome to its loyalty program, 8.9; a letter of the House's as a stage begins, STORY.md
-## 6.11. A visit back from the settings or Play Online, where the player went to change something
-## rather than to play, brings none but the invitation. A card is put up at once, under the
-## warm-up's pane, so it has drawn everything once by the time it starts, and started once the
-## shaders have compiled. Once nothing is up the title is the player's, see [signal opened]. The
-## supporter pack bought while one is up has its thanks come right after it, see [method
-## thank_after], and an achievement's toast waits for it, see [constant UP].
+## profile comes to the title, STORY.md 6.1a; the online game this machine dropped out of, offered
+## back, GAME.md 10.8, see [ReconnectPrompt]; the supporter pack's thanks, 10.8; the House's welcome
+## to its loyalty program, 8.9; a letter of the House's as a stage begins, STORY.md 6.11. A visit
+## back from the settings or Play Online, where the player went to change something rather than to
+## play, brings none but the invitation. A card is put up at once, under the warm-up's pane, so it
+## has drawn everything once by the time it starts, and started once the shaders have compiled.
+## Once nothing is up the title is the player's, see [signal opened]. The supporter pack bought
+## while one is up has its thanks come right after it, see [method thank_after], and an
+## achievement's toast waits for it, see [constant UP].
 
 ## Nothing is up any more: the title is the player's, its opening to play or the cursor to go on
 ## Play.
@@ -35,8 +36,8 @@ var to_school := Game.go_to_tutorial
 ## The House's welcome to its loyalty program while it is up, GAME.md 8.9, and the map it opens
 ## until that is put away.
 var welcome: LoyaltyWelcome
-## The supporter pack's thanks while they are up, GAME.md 10.8, or a letter of the House's, STORY.md
-## 6.11.
+## The supporter pack's thanks while they are up, GAME.md 10.8, a letter of the House's, STORY.md
+## 6.11, or the online game dropped out of, offered back, see [ReconnectPrompt].
 var mail: Variant
 
 var _title: Control
@@ -70,6 +71,10 @@ func put_up() -> void:
 	# Nothing more on a visit back from the settings or Play Online.
 	elif quiet:
 		pass
+	# Or the online game this machine dropped out of, offered back while it still goes on, GAME.md
+	# 10.8: first of what is left, the rest kept for a visit after.
+	elif ReconnectPrompt.wanted(_title):
+		mail = ReconnectPrompt.over(_title)
 	# Or the supporter pack's thanks, GAME.md 10.8, the same way: next after the invitation, never
 	# with it.
 	elif SupporterThanks.due():

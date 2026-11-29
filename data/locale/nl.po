@@ -393,7 +393,7 @@ msgid "JACKPOT!"
 msgstr "JACKPOT!"
 
 #. Over a slot machine whose pull is void, its bettor taken out mid-spin.
-#: scenes/arena/slot_pad.gd
+#: scenes/arena/slot_pad.gd scenes/ui/rain_check.gd
 msgid "VOID"
 msgstr "ONGELDIG"
 
@@ -666,7 +666,7 @@ msgstr "{name} heeft nog geen rijbewijs. Speel als {name} en slaag voor het rije
 msgid "Earn it now"
 msgstr "Nu halen"
 
-#: scenes/garage/bay_school.gd scenes/loyalty/loyalty_tour.gd scenes/waiting/host_settings.gd scripts/story/story_lines.gd
+#: scenes/garage/bay_school.gd scenes/loyalty/loyalty_tour.gd scenes/ui/reconnect_prompt.gd scenes/waiting/host_settings.gd scripts/story/story_lines.gd
 msgid "Not now"
 msgstr "Niet nu"
 
@@ -5287,7 +5287,7 @@ msgstr "Adres"
 msgid "Port"
 msgstr "Poort"
 
-#: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
+#: scenes/ui/lan_page.gd scenes/ui/name_dialog.gd scenes/ui/play_online.gd scenes/ui/profiles_tab.gd scenes/ui/quick_play.gd scenes/ui/reconnect_prompt.gd scenes/ui/settings_screen.gd scenes/ui/steam_input_row.gd
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -6628,6 +6628,43 @@ msgstr "Nog geen spellen bij jou in de buurt. Er begint er een met bots: spelers
 #: scenes/ui/quick_play.gd scenes/ui/steam_page.gd
 msgid "Quick Play"
 msgstr "Snel spelen"
+
+#: scenes/ui/rain_check.gd
+msgid "RAIN CHECK"
+msgstr "RETOURTJE"
+
+#: scenes/ui/rain_check.gd scripts/story/story_lines.gd
+msgid "ADMIT ONE"
+msgstr "ÉÉN PERSOON"
+
+#: scenes/ui/rain_check.gd
+msgid "Good till %s"
+msgstr "Geldig tot %s"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Back to the table?"
+msgstr "Terug naar de tafel?"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "You dropped out. Reconnect to pick up where you left off."
+msgstr "Je viel weg. Maak opnieuw verbinding om verder te gaan waar je was."
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Reconnecting..."
+msgstr "Opnieuw verbinden..."
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "That game is gone"
+msgstr "Dat spel is er niet meer"
+
+#. A game at a dedicated server whose host is not known, after the server.
+#: scenes/ui/reconnect_prompt.gd
+msgid "A game on %s"
+msgstr "Een spel op %s"
+
+#: scenes/ui/reconnect_prompt.gd
+msgid "Reconnect"
+msgstr "Opnieuw verbinden"
 
 #: scenes/ui/results_screen.gd scripts/story/story_lines.gd
 msgid "Payout slip"
@@ -10705,10 +10742,6 @@ msgstr "HET HUIS NODIGT JE UIT"
 #: scripts/story/story_lines.gd
 msgid "HOUSE RULES  ·  THE COUNT ROOM  ·  5 MIN  ·  3 SEATS TAKEN"
 msgstr "HUISREGELS  ·  DE TELKAMER  ·  5 MIN  ·  3 PLAATSEN BEZET"
-
-#: scripts/story/story_lines.gd
-msgid "ADMIT ONE"
-msgstr "ÉÉN PERSOON"
 
 #: scripts/story/story_lines.gd
 msgid "THIS TICKET IS NOT TRANSFERABLE."

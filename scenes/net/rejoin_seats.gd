@@ -9,7 +9,8 @@ extends RefCounted
 ## again knocks with it. The same secret proves who a player was at a new host, see
 ## [method MatchResume.vouched].
 
-## How long a client keeps the last secret after it was last told it, in seconds.
+## How long a client keeps the last secret after it was last told it, or last played in its game,
+## in seconds.
 const KEPT_FOR := 1800.0
 
 ## At the host: the secret each client was given, by peer; the clients sent theirs; each client's
@@ -147,6 +148,16 @@ static func remember(token: String, config: MatchConfig, line: Array, port: int)
 	var until := Time.get_unix_time_from_system() + KEPT_FOR
 	settings.rejoin = {"token": token, "places": places, "until": until}
 	settings.save_to_disk()
+
+
+## At a client still playing in the game [param config] joined: the last secret, where it holds
+## there, kept till [param until] at the least, for a game played longer than [constant KEPT_FOR]
+## not to lose it, see [ReconnectOffer].
+static func still_in(config: MatchConfig, until: float) -> void:
+	var settings := Game.settings
+	if settings == null or token_for(config).is_empty():
+		return
+	settings.rejoin["until"] = maxf(float(settings.rejoin.get("until", 0.0)), until)
 
 
 ## The last secret kept, for knocking at the game [param config] joins: empty where it does not
