@@ -681,6 +681,7 @@ func _took_over_here(from: String, banked: int, coins: int, jokers: int) -> void
 ## they all have and have the room up, see [method _hold_the_resume].
 func resume_from(resume: Dictionary) -> void:
 	_kept_for = MatchResume.seats_kept(resume)
+	rejoin.adopt(MatchResume.seats_kept(resume, true))
 	_built.clear()
 	_resuming = true
 	_resume_left = RESUME_WAIT

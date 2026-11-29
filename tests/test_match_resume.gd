@@ -100,10 +100,14 @@ func test_a_client_takes_the_map_as_its_host_goes() -> void:
 	assert_int(int(slots[0]["banked"])).is_equal(250)
 	assert_int(int(slots[0]["coins"])).is_equal(17)
 	assert_bool(slots[0]["here"]).is_false()
-	# The host's own kart is nobody's to come back to: the host is the one who went, and nobody
-	# holds the start for them.
-	assert_bool((slots[0] as Dictionary).has("account")).is_false()
+	# Nobody holds the start for the host's own kart: the host is the one who went. On Steam it is
+	# kept for it all the same, by its account, should it come back, cut off rather than gone.
+	assert_bool(slots[0]["went"]).is_true()
+	assert_int(int(slots[0]["account"])).is_equal(Store.steam.account)
 	assert_dict(MatchResume.seats_kept(resume)).is_empty()
+	var went := MatchResume.seats_kept(resume, true)
+	assert_array(went.keys()).is_equal(["a%d" % Store.steam.account])
+	assert_int(int(went.values()[0][0]["slot"])).is_equal(0)
 	assert_bool(slots[1]["here"]).is_true()
 	assert_bool(slots[1]["human"]).is_true()
 	# Unless it handed the game on by Make host and plays on in it: its kart is kept for it then,
@@ -116,6 +120,7 @@ func test_a_client_takes_the_map_as_its_host_goes() -> void:
 		return false
 	await _until(stays, 4000)
 	var kept := MatchResume.seats_kept(MatchResume.capture(client))
+	assert_dict(MatchResume.seats_kept(MatchResume.capture(client), true)).is_empty()
 	assert_int(kept.size()).is_equal(1)
 	assert_int(int((kept.values()[0] as Dictionary)[0]["slot"])).is_equal(0)
 	# Nothing to carry over from a lobby.
@@ -286,6 +291,30 @@ func test_a_player_comes_back_to_their_own_kart() -> void:
 	assert_int(slot.index).is_equal(1)
 	assert_int(slot.banked).is_equal(400)
 	assert_bool(host.host_controls.holds_for_next_map(77)).is_false()
+
+
+## A Steam host who went, cut off from its players rather than gone, comes back to the new host's
+## map: nobody waited for it, but its karts were kept for it, and nobody else is sat in them
+## meanwhile.
+func test_a_host_who_went_comes_back_to_its_karts() -> void:
+	var host_match := _a_match(_host_root)
+	var host: NetSession = auto_free(NetSession.new())
+	host.name = "Session"
+	host.match_node = host_match
+	host.is_host = true
+	_host_root.add_child(host)
+	var resume := _a_resume(host_match.joker_catalog.printed()[0].id)
+	var bo: Dictionary = resume["slots"][1]
+	bo["went"] = true
+	assert_dict(MatchResume.seats_kept(resume)).is_empty()
+	MatchResume.start(host_match, resume)
+	host.host_controls.resume_from(resume)
+	assert_dict(host.host_controls._kept_for).is_empty()
+	assert_array(host.host_controls.rejoin.slots_kept({})).contains_exactly([1])
+	var back := host.host_controls.rejoin.claim(BO, "")
+	assert_int(int(back[0]["slot"])).is_equal(1)
+	assert_int(int(back[0]["color"])).is_equal(5)
+	assert_array(host.host_controls.rejoin.slots_kept({})).is_empty()
 
 
 ## Off Steam a player coming back is known by the peer they were, which only the secret the old

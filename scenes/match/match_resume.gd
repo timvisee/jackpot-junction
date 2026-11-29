@@ -95,8 +95,8 @@ static func _kart_of(kart: Kart) -> Dictionary:
 
 ## Whose each slot of [param session]'s room is, by its index: the Steam account, or off Steam the
 ## peer and the proof of its secret, and the number of the seat at their machine of everybody
-## playing, this machine's own players marked here. Off Steam the line of who hosts next says it,
-## see [method HostControls.succession_line].
+## playing, this machine's own players marked here, and on Steam the host who went marked as such.
+## Off Steam the line of who hosts next says it, see [method HostControls.succession_line].
 static func owners_of(session: NetSession) -> Dictionary:
 	var owners := {}
 	for entry: Variant in session.host_controls.succession:
@@ -107,11 +107,20 @@ static func owners_of(session: NetSession) -> Dictionary:
 				owner["seat"] = int(number)
 				owner["proof"] = str((entry as Dictionary).get("proof", ""))
 				owners[int(seats[number])] = owner
+	var went := 0
 	for guest: Dictionary in session.host_controls.guests():
-		# The host who went is not coming back to their karts, and nobody waits on them; one who
-		# handed the game on by Make host plays on, and has them back by the seat at its machine.
+		# The host who went is waited on by nobody; one who handed the game on by Make host plays
+		# on, and has its karts back by the seat at its machine. On Steam one who went is known by
+		# its account all the same, and kept its karts should it come back, its own connection cut
+		# rather than its game gone, see [method seats_kept].
 		var host := bool(guest.get("host", false))
-		if not guest.has("slot") or (host and not guest.has("stays")):
+		if not guest.has("slot"):
+			continue
+		if host and not guest.has("stays"):
+			var account := int(guest.get("account", 0))
+			if account != 0:
+				owners[int(guest["slot"])] = {"account": account, "seat": went, "went": true}
+			went += 1
 			continue
 		# What the line said of it kept, its proof among it.
 		var owner: Dictionary = owners.get(int(guest["slot"]), {})
@@ -297,14 +306,18 @@ static func _restore_floor(match_node: Match, left: Dictionary) -> void:
 ## The seats [param resume] keeps for the players coming back, by who they were, see
 ## [method returning]: the number of each seat at their machine and the slot it is, with its
 ## color, team and name, see [method PeerSeats.kept_for], and off Steam the proof of the secret
-## that player was given, see [method vouched].
-static func seats_kept(resume: Dictionary) -> Dictionary:
+## that player was given, see [method vouched]. Or with [param went], those of the host who went,
+## on Steam, which nobody waits for, kept for it for the rest of the map as for any player who went,
+## see [method RejoinSeats.adopt]: a host cut off from its players follows them here, GAME.md 10.8.
+static func seats_kept(resume: Dictionary, went := false) -> Dictionary:
 	var kept := {}
 	var entries: Array = resume.get("slots", [])
 	for index: int in entries.size():
 		var entry: Dictionary = entries[index]
 		var key := returning(int(entry.get("account", 0)), int(entry.get("peer", 0)))
 		if not bool(entry.get("human", false)) or bool(entry.get("here", false)) or key.is_empty():
+			continue
+		if bool(entry.get("went", false)) != went:
 			continue
 		var theirs: Dictionary = kept.get(key, {})
 		theirs[int(entry.get("seat", 0))] = {

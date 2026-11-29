@@ -45,6 +45,8 @@ below, and hands the notes to the release workflow.
 - **A cut-off host finds its game.** A host who loses its connection to everybody stops and looks
   for the game at the player it named next, and joins it there, rather than playing on alone. If
   the players come back it carries on, and if nothing turns up the game ends.
+- **A cut-off host keeps its karts.** On Steam, a host who lost its connection and then joins the
+  game at the next host sits down in its own karts again, score and all.
 
 ### Fixed
 

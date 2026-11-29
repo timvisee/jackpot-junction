@@ -11603,7 +11603,8 @@ gone, taking no key, click or cursor meanwhile. A map's countdown and its wait f
 the middle of the screen as well, so they wait for it to go: first the word, then the countdown,
 never both at once. Meanwhile the new host's own players count as still on their way, so every
 other screen's wait says somebody is still awaited rather than nobody. The host who went is never
-waited for to come back.
+waited for to come back; on Steam its karts are kept for it all the same, by its account, as any
+player's who went during a map are, in case its own connection went rather than its game.
 
 How it is handed over. The host keeps in its lobby what a new host takes the game on with, the match
 as its settings have it and its door but for a password, whether it is a Quick Play game and who may
@@ -11660,13 +11661,14 @@ players" over "Looking for the game...", with the bar and Leave, and it looks fo
 this host, and off Steam a game answering at the address of anybody in the line it last told them,
 each asked once a second. Who it named is remembered while it still hears them, and on Steam the
 lobby goes on naming them, the host telling it nothing new about who is next while it hears nobody.
-Found, it follows them in as everybody else did, on Steam handing them the lobby as at Make host.
-Its players heard again, it plays on where it stopped. With nothing found and nobody back in 30 s,
-the game is over for it, and Play Online says "The connection to the game was lost". A host whose
-one other machine went quiet may as well have lost it to a crash as be the one cut off, so it plays
-on after 5 s rather than be put out of its own game by a crashed player, still looking for the game
-for the rest of the 30 s; and with nobody named, nobody could have taken the game on, and it plays
-on at once.
+Found, it follows them in as everybody else did, on Steam handing them the lobby as at Make host
+and sitting down in its own karts again, kept for it there; off Steam it sits down in bots' karts
+as anybody joining does. Its players heard again, it plays on where it stopped. With nothing found
+and nobody back in 30 s, the game is over for it, and Play Online says "The connection to the game
+was lost". A host whose one other machine went quiet may as well have lost it to a crash as be the
+one cut off, so it plays on after 5 s rather than be put out of its own game by a crashed player,
+still looking for the game for the rest of the 30 s; and with nobody named, nobody could have taken
+the game on, and it plays on at once.
 
 Who takes over: on a planned leave, the player who has been in the game longest, as at
 a dedicated server; on a crash or a lost connection, on Steam the same player, as the lobby names
