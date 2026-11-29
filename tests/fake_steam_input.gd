@@ -29,6 +29,8 @@ var panel_shows := true
 ## Each origin as Steam translates it to an Xbox One pad's, which an Xbox pad's own are already;
 ## Steam's picture of an origin, by the file, and its name for it.
 var xbox_of: Dictionary[int, int] = {}
+## Controller types Steam does not translate to, as for one newer than the game's Steamworks.
+var untranslated: Array[int] = []
 var pictures: Dictionary[int, String] = {}
 var words: Dictionary[int, String] = {}
 ## The light of each controller, by handle: its color, or null for the player's own in Steam.
@@ -109,10 +111,12 @@ func getAnalogActionOrigins(
 
 
 ## An origin to an Xbox One pad's, see [member xbox_of], and back to any other controller's: the
-## first origin translated to it, or itself.
+## first origin translated to it, or itself; to one of [member untranslated], always itself.
 func translateActionOrigin(destination_input: int, source_origin: int) -> int:
 	if destination_input == SteamPads.XBOX_ONE:
 		return xbox_of.get(source_origin, source_origin)
+	if destination_input in untranslated:
+		return source_origin
 	for origin: int in xbox_of:
 		if xbox_of[origin] == source_origin:
 			return origin

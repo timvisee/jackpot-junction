@@ -19,6 +19,9 @@ const DECK_L4 := 373
 const DECK_R4 := 375
 const DECK_RIGHT_STICK := 366
 const DECK_RIGHT_PAD := 349
+## A controller type Steam does not translate to, and its Y.
+const NEWER := 17
+const NEWER_Y := 900
 const PICTURE := "res://assets/icons/touch_app.svg"
 
 var _steam: FakeSteamInput
@@ -137,6 +140,18 @@ func test_a_trackpad_set_to_be_a_stick_is_not_drawn_as_the_stick() -> void:
 	glyph._process(0.0)
 	assert_int(glyph.kind).is_equal(InputGlyph.Kind.STICK)
 	assert_str(glyph.caption).is_equal("R")
+
+
+## A controller newer than the game's Steamworks, which Steam does not translate back to, as the
+## Steam Controller of 2026: its buttons are still drawn as the pad's own, checked on the Deck's.
+func test_a_controller_steam_cannot_translate_to_is_drawn_as_a_pad() -> void:
+	_steam.untranslated.append(NEWER)
+	_start(NEWER)
+	_steam.xbox_of = {NEWER_Y: XBOX_Y}
+	_steam.origins["fire"] = [NEWER_Y]
+	var glyph := _glyph(InputActions.FIRE)
+	assert_int(glyph.kind).is_equal(InputGlyph.Kind.FACE)
+	assert_int(glyph.face).is_equal(JOY_BUTTON_Y)
 
 
 func test_a_layout_changed_in_steam_is_drawn_again() -> void:

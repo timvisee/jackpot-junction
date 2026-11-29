@@ -39,6 +39,9 @@ const STIR := 0.002
 ## style of Steam's own pictures of a button: white on black, as the game's own hints are dark.
 const XBOX_ONE := 3
 const GLYPH_DARK := 2
+## Steam's type of the Steam Deck's controls, which have trackpads and back buttons besides a pad's
+## own and which every Steam this game runs on can translate to, see [method _event_of].
+const STEAM_DECK := 14
 ## How Steam is told to light a controller: in the color given, or in the player's own again.
 const LED_SET := 0
 const LED_RESTORE := 1
@@ -336,13 +339,25 @@ func _drawn(origin: int) -> Dictionary:
 ## nearest, is not the stick.
 func _event_of(origin: int, type: int, action: StringName, device: int) -> InputEvent:
 	var xbox := int(api.call(&"translateActionOrigin", XBOX_ONE, origin))
-	if int(api.call(&"translateActionOrigin", type, xbox)) != origin:
+	if not _round_trips(origin, xbox, type):
 		return null
 	if XBOX_BUTTONS.has(xbox):
 		return _button(device, XBOX_BUTTONS[xbox], true)
 	if XBOX_PUSHES.has(xbox):
 		return _motion(device, XBOX_PUSHES[xbox][0], XBOX_PUSHES[xbox][1])
 	return _axis_event(xbox, action, device)
+
+
+## Whether [param origin] is the very control the Xbox One pad's [param xbox] is: translated back to
+## a controller of Steam's [param type], it is [param origin] again; or, where Steam does not
+## translate to that type, as for a controller newer than the Steamworks this game was built with,
+## the same on the Steam Deck's controls. A trackpad set to be a stick is neither: it comes back as
+## the stick.
+func _round_trips(origin: int, xbox: int, type: int) -> bool:
+	if int(api.call(&"translateActionOrigin", type, xbox)) == origin:
+		return true
+	var deck := int(api.call(&"translateActionOrigin", STEAM_DECK, origin))
+	return deck != 0 and int(api.call(&"translateActionOrigin", STEAM_DECK, xbox)) == deck
 
 
 ## An Xbox One pad's stick or trigger [param xbox] moved the way [param action] goes, or null.

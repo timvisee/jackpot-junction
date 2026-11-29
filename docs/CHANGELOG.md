@@ -18,6 +18,9 @@ below, and hands the notes to the release workflow.
 
 ### Fixed
 
+- **Lines on the blueprint with Steam Input.** For a controller newer than Steam's own list of the
+  game, such as the Steam Controller, Show controls draws its lines from the buttons to what they
+  do again, and the hints show the buttons, instead of Steam's pictures down the sides.
 - **No OK to press on a notice.** "You are now the host" at a dedicated server, and the notice a
   player turned away from a full game gets, go by themselves with nothing to press, since a pad
   could not press their OK.
