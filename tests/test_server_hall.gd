@@ -306,6 +306,29 @@ func test_a_flood_of_datagrams_is_said() -> void:
 	assert_str(said[0]).contains("datagrams a second").contains("firewall")
 
 
+## A player's end is not talking to the server until it is let in: the connection is up while the
+## two say hello, and a game asked for then would be lost rather than made.
+func test_a_visitor_is_not_talking_until_it_is_let_in() -> void:
+	# A server that hears the hello and never answers it.
+	var heard := [false]
+	var door := _hall_root.multiplayer as SceneMultiplayer
+	door.auth_callback = func(_id: int, _data: PackedByteArray) -> void: heard[0] = true
+	door.auth_timeout = 30.0
+	var peer := ENetMultiplayerPeer.new()
+	assert_int(peer.create_server(port, 4)).is_equal(OK)
+	NetLine.compress(peer)
+	door.multiplayer_peer = peer
+	var ann := _visitor("Ann")
+	var waiting := func() -> bool:
+		var up := ann.multiplayer.multiplayer_peer.get_connection_status()
+		return heard[0] and up == MultiplayerPeer.CONNECTION_CONNECTED
+	assert_bool(await _wait_until(waiting, 4000)).is_true()
+	assert_bool(ann._talking()).is_false()
+	assert_int(ann.round_trip()).is_equal(-1)
+	door.multiplayer_peer.close()
+	door.multiplayer_peer = null
+
+
 ## A visitor that asks for games faster than anybody presses a button is shown out, and told why.
 func test_a_visitor_flooding_the_hall_is_shown_out() -> void:
 	_open_hall()

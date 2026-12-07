@@ -155,9 +155,13 @@ func make_game() -> void:
 		_make.rpc_id(1)
 
 
+## At a player's machine: whether the server has let it in. The connection is up a moment before,
+## while the two say hello, see [method _answer], and what is sent to the server then is lost.
 func _talking() -> bool:
 	var peer := multiplayer.multiplayer_peer
-	return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return false
+	return multiplayer.get_peers().has(1)
 
 
 func _on_connected() -> void:
