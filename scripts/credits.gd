@@ -286,6 +286,19 @@ const THINGS: Array[Dictionary] = [
 		"steam": true,
 	},
 	{
+		"what": "The Steam Controller's drawing, on How to hold the wheel",
+		"who": "Valve Corporation",
+		"terms": "CC BY-NC-SA 4.0, with Valve's permission",
+		"where": "gitlab.steamos.cloud/SteamHardware/SteamController",
+		"files":
+		[
+			"res://assets/controllers/steam_controller_front.svg",
+			"res://assets/controllers/steam_controller_top.svg",
+		],
+		# Valve's permission is Steamworks support ticket HT-FJPD-G7BX-FDXG, see THIRD_PARTY.md.
+		"copyright": ["2026 Valve Corporation"],  # NO_TRANSLATE
+	},
+	{
 		# In every build: the game draws the tap from its path in GlyphArt, which every build has.
 		"what": "Material Symbols, the tap",
 		"who": "Google",

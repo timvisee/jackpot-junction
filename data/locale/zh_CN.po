@@ -8063,6 +8063,18 @@ msgid "partner.steamgames.com/doc/steamhardware/steamdeck/svg"
 msgstr "partner.steamgames.com/doc/steamhardware/steamdeck/svg"
 
 #: scripts/credits.gd
+msgid "The Steam Controller's drawing, on How to hold the wheel"
+msgstr "Steam Controller 线稿图，用在“方向盘握法”上"
+
+#: scripts/credits.gd
+msgid "CC BY-NC-SA 4.0, with Valve's permission"
+msgstr "CC BY-NC-SA 4.0，经 Valve 许可使用"
+
+#: scripts/credits.gd
+msgid "gitlab.steamos.cloud/SteamHardware/SteamController"
+msgstr "gitlab.steamos.cloud/SteamHardware/SteamController"
+
+#: scripts/credits.gd
 msgid "Material Symbols, the tap"
 msgstr "Material Symbols，点按图标"
 

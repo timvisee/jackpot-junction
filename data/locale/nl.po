@@ -8143,6 +8143,18 @@ msgid "partner.steamgames.com/doc/steamhardware/steamdeck/svg"
 msgstr "partner.steamgames.com/doc/steamhardware/steamdeck/svg"
 
 #: scripts/credits.gd
+msgid "The Steam Controller's drawing, on How to hold the wheel"
+msgstr "De tekening van de Steam Controller, in \"Zo houd je het stuur vast\""
+
+#: scripts/credits.gd
+msgid "CC BY-NC-SA 4.0, with Valve's permission"
+msgstr "CC BY-NC-SA 4.0, met toestemming van Valve"
+
+#: scripts/credits.gd
+msgid "gitlab.steamos.cloud/SteamHardware/SteamController"
+msgstr "gitlab.steamos.cloud/SteamHardware/SteamController"
+
+#: scripts/credits.gd
 msgid "Material Symbols, the tap"
 msgstr "Material Symbols, de tik"
 

@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+### Changed
+
+- **The Steam Controller, drawn.** Show controls draws the Steam Controller from Valve's own drawing
+  of it, rather than as the Steam Deck.
+
 ## [0.26.1] - 2026-11-29
 
 Dropped from an online game, you're offered it back on a rain check, and LAN and server games show
