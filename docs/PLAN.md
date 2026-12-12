@@ -5378,7 +5378,7 @@ Checked before planning, on Godot 4.7.2:
   packs every font and the tap icon; its PCK of 2026-10-20 holds the eleven `.fontdata`.
 - The hall runs without the game's autoloads (GameTree), so a script that names `Audio`, `Game` or a
   class that does fails to compile there: `Credits.in_this_build` names `Store` and `Audio` today.
-  The server check holds the hall under 160 MB while it holds no game.
+  The server check holds the hall under 200 MB while it holds no game (160 MB before Godot 4.8).
 - ServerWeb answers with `put_data`, which blocks until the kernel takes it all. Today's pages are a
   few KB; a 70 KB page to a client that never reads would hold the hall.
 

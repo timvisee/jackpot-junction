@@ -41,7 +41,7 @@ overrides:
 | `JJ_TABLE`      | `--table`      | `standard`, every card on the table; `penny` for power-ups alone, `roulette` for a few cards dealt each map, GAME.md 3.17 |
 
 A game is about a quarter of a gigabyte of memory, and a server with no game
-running about 90 MB and next to no processor: a game's process is only started
+running about 120 MB and next to no processor: a game's process is only started
 when somebody makes a game. Whoever makes a game has the host's say over it,
 passed on to whoever has been in it longest when they leave, and a game ends by
 itself once everybody playing has left it. The server logs where it listens as

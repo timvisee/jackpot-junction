@@ -23,8 +23,9 @@
 # Usage: tools/server_check          (about a minute)
 #
 # The server has to be small while it holds no game: started without the game's autoloads, it is
-# the engine and little more, and one that grew past SVCHECK_IDLE_MB (160, for the editor build this
-# runs) has started loading the game again, see scripts/game_tree.gd.
+# the engine and little more, and one that grew past SVCHECK_IDLE_MB (200, for the editor build this
+# runs, about 165 MB on Godot 4.8, whose own engine holds some 35 MB more than 4.7's did; the game
+# loaded again adds about 90 MB) has started loading the game again, see scripts/game_tree.gd.
 #
 # SVCHECK_SERVER=<binary> runs an exported server build, such as a release's, in place of this
 # checkout; it offers no match as short as the clients ask for, so SVCHECK_LENGTH=60 goes with it.
@@ -38,7 +39,7 @@ set -uo pipefail
 export JJ_SETTINGS="${JJ_SETTINGS:-tests.cfg}"
 cd "$(dirname "$0")/.."
 port="${SVCHECK_PORT:-$(tools/free_port 16)}"
-idle_mb="${SVCHECK_IDLE_MB:-160}"
+idle_mb="${SVCHECK_IDLE_MB:-200}"
 if [[ -n ${SVCHECK_LOGS:-} ]]; then
 	logs=$SVCHECK_LOGS
 	mkdir -p "$logs"

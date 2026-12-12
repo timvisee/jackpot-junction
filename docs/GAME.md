@@ -8334,7 +8334,7 @@ server, and a way back at its foot; made once as the page opens and gzipped wher
 it, some 80 KB as it is. In a container the page's TCP port is published to be reached, see
 docker/compose.yaml, the host's own port 80 usually being taken already.
 
-**Idle.** A server nobody plays on is little more than the engine: about 90 MB and next to no
+**Idle.** A server nobody plays on is little more than the engine: about 120 MB and next to no
 processor, and no game's process runs until somebody makes a game. The game's own autoloads, its
 settings, sound, events and connection, bring nearly all of the game in with them, over a hundred
 megabytes of it, so the hall is started without them: the game's main loop is a scene tree of its
