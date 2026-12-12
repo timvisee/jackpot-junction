@@ -1,4 +1,4 @@
-# Common commands. Requires a Godot 4.7 binary (see tools/godot) and gdtoolkit (pipx install gdtoolkit).
+# Common commands. Requires a Godot 4.8 binary (see tools/godot) and gdtoolkit (pipx install gdtoolkit).
 GODOT ?= tools/godot
 GDLINT ?= gdlint
 GDFORMAT ?= gdformat

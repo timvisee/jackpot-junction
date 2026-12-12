@@ -15,6 +15,8 @@ below, and hands the notes to the release workflow.
 
 - **The Steam Controller, drawn.** Show controls draws the Steam Controller from Valve's own drawing
   of it, rather than as the Steam Deck.
+- **Godot 4.8.** The game is built with Godot 4.8, which reads the 2026 Steam Controller without
+  Steam, too.
 
 ## [0.26.1] - 2026-11-29
 

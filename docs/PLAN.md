@@ -9,20 +9,20 @@ change, change GAME.md first, then the code.
 
 | Item             | State                                                                                     |
 |------------------|-------------------------------------------------------------------------------------------|
-| Godot            | 4.7.2 stable via Steam: `~/.local/share/Steam/steamapps/common/Godot Engine/godot.x11.opt.tools.64`. Runs headless. `~/bin/godot` is 4.4.1 and must not touch this project |
-| Export templates | The Steam Godot ships its own under `editor_data/export_templates`, so `make export` works locally; the release workflow downloads the official 4.7.2 templates |
+| Godot            | 4.8 stable via Steam: `~/.local/share/Steam/steamapps/common/Godot Engine/godot.x11.opt.tools.64`. Runs headless. `~/bin/godot` is 4.4.1 and must not touch this project |
+| Export templates | The Steam Godot ships its own under `editor_data/export_templates`, so `make export` works locally; the release workflow downloads the official 4.8 templates |
 | gdUnit4          | Not installed. Add to `addons/` in phase 0, pinned to a release that supports 4.7        |
 | gdtoolkit        | Not installed. `pipx install gdtoolkit` for `gdlint` and `gdformat`                       |
 | CI               | GitHub Actions, repo `timvisee/jackpot-junction`, branch `master`                         |
 | Display          | A local display is available. Windowed runs from the agent sandbox render at about 1 frame per second, so screenshots use few frames: `tools/godot --path . --disable-vsync res://scenes/dev/playground.tscn ++ --screenshot=<png> --frames=8`. Handling feel still needs a human |
 
-Headless commands used throughout, with `godot47` standing for the Steam binary:
+Headless commands used throughout, with `godot48` standing for the Steam binary:
 
 ```
-godot47 --headless --path . --import                        # reimport assets, catch parse errors
-godot47 --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a tests   # unit tests
-godot47 --headless --path . res://scenes/dev/playground.tscn --quit-after 300  # scene smoke run
-godot47 --headless --path . --doctool /tmp/godot-doc         # dump the 4.7 class reference when an API is in doubt
+godot48 --headless --path . --import                        # reimport assets, catch parse errors
+godot48 --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a tests   # unit tests
+godot48 --headless --path . res://scenes/dev/playground.tscn --quit-after 300  # scene smoke run
+godot48 --headless --path . --doctool /tmp/godot-doc         # dump the 4.8 class reference when an API is in doubt
 gdlint scenes scripts tests && gdformat --check scenes scripts tests
 ```
 

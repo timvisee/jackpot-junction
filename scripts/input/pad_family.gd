@@ -26,9 +26,8 @@ const SHARE_PADS: Array[int] = [0x05C4, 0x09CC, 0x0BA0, 0x0268]
 ## Valve's, and of its pads the Steam Deck's own controls; the first Steam Controller of 2015,
 ## wired, through its dongle and over Bluetooth, lettered as an Xbox pad is; and the Steam
 ## Controller of 2026, wired, over Bluetooth, through its puck and through a Steam Machine's own
-## receiver, named as the Deck's controls are. The engine's SDL knows the second only from 4.8 on:
-## before that it comes through Steam Input alone, told apart by Steam's word, see
-## [member behind_steam].
+## receiver, named as the Deck's controls are. The engine's SDL knows the second since Godot 4.8;
+## through Steam Input it is told apart by Steam's word as well, see [member behind_steam].
 const VALVE := 0x28DE
 const STEAM_DECK_PAD := 0x1205
 const STEAM_CONTROLLERS: Array[int] = [0x1102, 0x1142, 0x1106]

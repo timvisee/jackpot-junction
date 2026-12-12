@@ -20,7 +20,7 @@ Get it on [Steam](https://store.steampowered.com/app/5652730) or
 [itch.io](https://timvisee.itch.io/jackpot-junction), or see
 [Installing](#installing).
 
-Made with Godot 4.7 and GDScript, with the karts modeled in Blender. What changed in each
+Made with Godot 4.8 and GDScript, with the karts modeled in Blender. What changed in each
 release is in [docs/CHANGELOG.md](docs/CHANGELOG.md); the rest of the documentation is listed
 under [Documentation](#documentation).
 

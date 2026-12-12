@@ -4944,10 +4944,9 @@ lane beside it is as wide as it was.
   game, 10.8, is the family Steam says it is, and a pad Steam Input stands in for with
   a pad of the engine's is the pad Steam says is behind it, asked through Steam Input
   by the index the engine gives Steam's pad (`SteamStore`). The Steam Controller of
-  2026 reaches the game through Steam alone until the engine's SDL knows it, from
-  Godot 4.8, Steam Input's type 17;
-  its USB ids, wired, over Bluetooth, through its puck and a Steam Machine's receiver,
-  are known for then. Asked for on 2026-11-23. The words follow too, in the rebinding
+  2026 is Steam Input's type 17 through Steam, and known to the engine's own SDL
+  since Godot 4.8 by its USB ids, wired, over Bluetooth, through its puck and a
+  Steam Machine's receiver. Asked for on 2026-11-23. The words follow too, in the rebinding
   rows and for a screen reader. A debug build started with `++ --pad=playstation`,
   `playstation4`, `nintendo`, `steamdeck`, `steamcontroller`, `xbox` or `generic`
   draws every pad as that family; any build started with `++ --pads` prints each pad
@@ -9811,7 +9810,7 @@ game closed while they played goes the next time the demo starts.
 
 | Setting             | Value                                                        |
 |---------------------|--------------------------------------------------------------|
-| Engine              | Godot 4.7, GDScript                                          |
+| Engine              | Godot 4.8, GDScript                                          |
 | Models              | Blender 5, the karts built from a script, `tools/make_kart.py` |
 | Renderer            | Forward+                                                     |
 | Physics             | Jolt Physics, 60 ticks per second, physics interpolation on  |

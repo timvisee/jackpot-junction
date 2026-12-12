@@ -65,8 +65,12 @@ func test_no_window_is_not_a_small_screen() -> void:
 
 
 ## The screen is the window's own size, not the 1920 by 1080 the HUD is laid out in: the camera and
-## the Video page's Auto measure the same window.
+## the Video page's Auto measure the same window. Headless, as the tests run, there is none, though
+## the display server gives the root's size for one.
 func test_the_screen_is_the_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		assert_vector(ViewChoices.screen_now()).is_equal(Vector2.ZERO)
+		return
 	var window := Vector2(DisplayServer.window_get_size())
 	var scale := maxf(DisplayServer.screen_get_scale(), 1.0)
 	assert_vector(ViewChoices.screen_now()).is_equal_approx(window / scale, Vector2.ONE * 0.01)

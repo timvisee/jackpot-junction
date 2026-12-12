@@ -69,8 +69,12 @@ static func ui_scale_now() -> float:
 
 ## The window the game is played in, in the system's own points: its size on the screen, not the
 ## 1920 by 1080 the menus and the HUD are laid out in, which every window is stretched to and so
-## says nothing of how big it is. Zero where there is no window, as in a test.
+## says nothing of how big it is. Zero where there is no window, as in a test or a dedicated
+## server: from Godot 4.8 the headless display server answers with the root viewport's size, the
+## 64 pixels a side a test runs at, which would read as the smallest of handhelds.
 static func screen_now() -> Vector2:
+	if DisplayServer.get_name() == "headless":
+		return Vector2.ZERO
 	return Vector2(DisplayServer.window_get_size()) / maxf(DisplayServer.screen_get_scale(), 1.0)
 
 
