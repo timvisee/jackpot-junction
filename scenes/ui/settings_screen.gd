@@ -619,6 +619,7 @@ func _start_listening(action: StringName, keyboard: bool, button: Button) -> voi
 		return
 	_listening_action = action
 	_listening_keyboard = keyboard
+	PadPaddles.held_by = self
 	_clear(button)
 	button.text = tr(LISTENING_KEY if keyboard else LISTENING_PAD)
 	var asked := tr("Press a keyboard or mouse input for %s, Escape cancels")
@@ -629,6 +630,7 @@ func _start_listening(action: StringName, keyboard: bool, button: Button) -> voi
 
 func _stop_listening(message: String) -> void:
 	_listening_action = &""
+	PadPaddles.held_by = null
 	_refresh_bindings()
 	status.text = message
 

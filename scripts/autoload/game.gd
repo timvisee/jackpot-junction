@@ -319,6 +319,10 @@ static func _silence(tree: SceneTree) -> bool:
 func _on_window_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_toggle_fullscreen"):
 		_on_window_changed.call_deferred()
+	# A paddle behind a pad, read without Steam, presses the face button it repeats.
+	var face := PadPaddles.stand_in(event)
+	if face != null:
+		Input.parse_input_event(face)
 
 
 func _on_window_changed() -> void:

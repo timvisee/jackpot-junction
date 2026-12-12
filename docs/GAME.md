@@ -11839,7 +11839,10 @@ localization, which Steam showed as it was, and raised a revision whenever one c
 stand in for the right stick and the D-pad it lacks. The buttons behind a controller repeat front
 ones, so a thumb stays on its stick: on the Deck and the 2026 Steam Controller the upper right one
 is A, the lower right X, the upper left Y and the lower left B, and on the 2015 one the right grip
-is A and the left X (`SteamActions.BACK_BUTTONS`). The action manifest, naming the set, its actions, their
+is A and the left X (`SteamActions.BACK_BUTTONS`). Read by the engine itself, without Steam, as
+Godot 4.8 reads the 2026 Steam Controller, an Xbox Elite pad and a DualSense Edge, the four
+paddles repeat the same face buttons (`PadPaddles`), unless the controls bind one to something of
+its own. The action manifest, naming the set, its actions, their
 words in every language the game speaks and the layouts, and the layouts themselves are in `data/steam/input/`, written by
 `make steam-input` from `SteamActions`, and a test fails while they are behind the code.
 `make steam-export` puts them beside the game as `steam_input/`, which Steamworks names,

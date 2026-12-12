@@ -15,6 +15,8 @@ below, and hands the notes to the release workflow.
 
 - **Alt+Enter for fullscreen.** Alt+Enter takes the game in and out of fullscreen, and the
   Fullscreen setting follows it.
+- **Paddles without Steam.** The buttons behind a Steam Controller, Xbox Elite pad or DualSense
+  Edge repeat A, B, X and Y without Steam too, as they do through it.
 
 ### Changed
 
