@@ -202,6 +202,9 @@ func _ready() -> void:
 	# A pad plugged in or out: which family each pad is drawn as is asked again, GAME.md 8.3. A
 	# method rather than a lambda, which the engine's Input would still hold as the game quits.
 	Input.joy_connection_changed.connect(_on_pad_plugged)
+	if not is_headless() and not OS.has_feature("mobile"):
+		get_window().size_changed.connect(_on_window_changed)
+		get_window().window_input.connect(_on_window_input)
 	if Demo.on:
 		add_child(load(DEMO_HOST).new())
 		# So a booth's window says what it is, GAME.md 9.8.
@@ -308,6 +311,28 @@ static func _silence(tree: SceneTree) -> bool:
 
 
 ## A pad plugged in or out, see [method _ready].
+## The engine's own Alt+Enter, from Godot 4.8 on, takes the window in or out of full screen
+## without the settings knowing: the Fullscreen setting follows the window and is kept, so the
+## Video page shows it and the next start opens the same way. Heard as the window takes the
+## event, before any screen can spend it, and looked at once the frame is done, as a window
+## already the size of the screen turns over without its size changing.
+func _on_window_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_toggle_fullscreen"):
+		_on_window_changed.call_deferred()
+
+
+func _on_window_changed() -> void:
+	var mode := DisplayServer.window_get_mode()
+	var full := (
+		mode == DisplayServer.WINDOW_MODE_FULLSCREEN
+		or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	)
+	if full == settings.fullscreen:
+		return
+	settings.fullscreen = full
+	settings.save_to_disk()
+
+
 func _on_pad_plugged(_device: int, _connected: bool) -> void:
 	PadFamily.forget()
 	if "--pads" in OS.get_cmdline_user_args():

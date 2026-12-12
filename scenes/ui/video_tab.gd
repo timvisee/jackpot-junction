@@ -73,6 +73,8 @@ const PERFORMANCE := "Performance"
 const GRAPHICS := "Graphics"
 
 var _settings: Settings
+## The Fullscreen switch, where there is a window to switch.
+var _fullscreen: CheckButton
 ## The page's groups, and the one rows go into as the page is built.
 var _groups: SettingsColumns
 var _column: VBoxContainer
@@ -449,6 +451,9 @@ func _add_window() -> void:
 			_settings.fullscreen = on
 			_apply()
 	)
+	# Alt+Enter turns the window over while the page is open, see Game: the switch follows.
+	_fullscreen = fullscreen
+	get_window().size_changed.connect(_on_window_changed)
 	_add(tr("Fullscreen"), fullscreen)
 	var sizes: Array[String] = []
 	for size: Vector2i in RESOLUTIONS:
@@ -546,6 +551,10 @@ func _group(title: String) -> void:
 
 func _add(label: String, control: Control) -> void:
 	_column.add_child(MenuTheme.row(label, control))
+
+
+func _on_window_changed() -> void:
+	_fullscreen.set_pressed_no_signal(_settings.fullscreen)
 
 
 func _apply() -> void:

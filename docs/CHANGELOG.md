@@ -11,6 +11,11 @@ below, and hands the notes to the release workflow.
 
 ## [Unreleased]
 
+### Added
+
+- **Alt+Enter for fullscreen.** Alt+Enter takes the game in and out of fullscreen, and the
+  Fullscreen setting follows it.
+
 ### Changed
 
 - **The Steam Controller, drawn.** Show controls draws the Steam Controller from Valve's own drawing
