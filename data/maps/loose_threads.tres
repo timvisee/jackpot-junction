@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="ArenaLayout" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ArenaLayout" format=3]
 
 [ext_resource type="Script" path="res://scenes/arena/arena_layout.gd" id="1_layout"]
-
 [ext_resource type="Resource" path="res://data/rooms/stitch.tres" id="2_room"]
 
 [resource]
 script = ExtResource("1_layout")
-room = ExtResource("2_room")
 grid = "##########################################
 #........................................#
 #.S......C...s..F...........s...C......S.#
@@ -31,5 +29,4 @@ grid = "##########################################
 #.S......C...s...........F..s...C......S.#
 #........................................#
 ##########################################"
-cell_size = 1.25
-wall_height = 1.0
+room = ExtResource("2_room")

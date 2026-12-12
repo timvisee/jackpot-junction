@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/direct_debit.gd" id="1_script"]
 
@@ -7,8 +7,7 @@ script = ExtResource("1_script")
 id = &"direct_debit"
 display_name = "Direct Debit"
 description = "{points} points of your pot bank themselves every second, wherever you are. Your mult is left alone."
-suit = 2
 rarity = 1
-kind = 1
+suit = 2
 stackable = true
 most = 3

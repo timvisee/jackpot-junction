@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/slipstream.gd" id="1_script"]
 
@@ -8,8 +8,6 @@ id = &"slipstream"
 display_name = "Slipstream"
 description = "Grazes give {mult} mult instead of +0.5."
 suit = 3
-rarity = 0
-kind = 1
 stackable = true
 most = 3
 starting_deck = true

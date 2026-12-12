@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/pickpocket.gd" id="1_script"]
 
@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"pickpocket"
 display_name = "Pickpocket"
 description = "Kills move 50% of the victim's chips into your pot; the victim drops none."
-suit = 2
 rarity = 1
-kind = 1
+suit = 2
 starting_deck = true

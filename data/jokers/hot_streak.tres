@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/hot_streak.gd" id="1_script"]
 
@@ -7,8 +7,7 @@ script = ExtResource("1_script")
 id = &"hot_streak"
 display_name = "Hot Streak"
 description = "{mult} mult every 10 seconds you stay on the floor."
-suit = 3
 rarity = 2
-kind = 1
+suit = 3
 stackable = true
 most = 3

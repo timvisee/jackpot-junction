@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="PowerUpTable" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="PowerUpTable" format=3]
 
+[ext_resource type="Script" path="res://scenes/items/power_up.gd" id="1_qcwgk"]
 [ext_resource type="Script" path="res://scenes/items/power_up_table.gd" id="1_table"]
 [ext_resource type="Resource" path="res://data/powerups/decoy_kart.tres" id="2_decoy_kart"]
 [ext_resource type="Resource" path="res://data/powerups/spread_cannon.tres" id="3_spread_cannon"]
@@ -17,4 +18,4 @@
 
 [resource]
 script = ExtResource("1_table")
-entries = Array[Resource]([ExtResource("2_decoy_kart"), ExtResource("3_spread_cannon"), ExtResource("4_swivel_cannon"), ExtResource("5_bullet_wipe"), ExtResource("6_rocket"), ExtResource("7_grenade"), ExtResource("8_railgun"), ExtResource("9_chain_lightning"), ExtResource("10_boomerang"), ExtResource("11_flak_cannon"), ExtResource("12_proximity_mine"), ExtResource("13_sticky_bomb"), ExtResource("14_scrambler")])
+entries = Array[ExtResource("1_qcwgk")]([ExtResource("2_decoy_kart"), ExtResource("3_spread_cannon"), ExtResource("4_swivel_cannon"), ExtResource("5_bullet_wipe"), ExtResource("6_rocket"), ExtResource("7_grenade"), ExtResource("8_railgun"), ExtResource("9_chain_lightning"), ExtResource("10_boomerang"), ExtResource("11_flak_cannon"), ExtResource("12_proximity_mine"), ExtResource("13_sticky_bomb"), ExtResource("14_scrambler")])

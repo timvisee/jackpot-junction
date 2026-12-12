@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SwivelCannonPowerUp" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SwivelCannonPowerUp" format=3]
 
 [ext_resource type="Script" path="res://scenes/items/powerups/swivel_cannon.gd" id="1_script"]
 
@@ -8,4 +8,4 @@ id = &"swivel_cannon"
 display_name = "Swivel Cannon"
 description = "Aim anywhere with the right stick, the mouse or a finger, with no aim assist."
 weight = 15.0
-color = Color(0.2392, 0.8510, 0.8863, 1)
+color = Color(0.2392, 0.851, 0.8863, 1)

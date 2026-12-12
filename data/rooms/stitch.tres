@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="RoomLook" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="RoomLook" format=3]
 
 [ext_resource type="Script" path="res://scenes/arena/room_look.gd" id="1_room"]
 [ext_resource type="Script" path="res://scenes/arena/styles/stitch_style.gd" id="2_style"]
-[ext_resource type="Texture2D" uid="uid://dghjtcl8h2mv3" path="res://assets/ui/emblems/stitch.svg" id="3_emblem"]
+[ext_resource type="Texture2D" path="res://assets/ui/emblems/stitch.svg" id="3_emblem"]
 
 [resource]
 script = ExtResource("1_room")
@@ -10,48 +10,39 @@ id = &"stitch"
 display_name = "The Sewing Table"
 style = ExtResource("2_style")
 emblem = ExtResource("3_emblem")
-key_color = Color(1, 0.9137, 0.8118, 1.0)
+key_color = Color(1, 0.9137, 0.8118, 1)
 key_energy = 2.0
 key_angle = Vector3(-50, 40, 0)
-fill_color = Color(0.7216, 0.7686, 1, 1.0)
+fill_color = Color(0.7216, 0.7686, 1, 1)
 fill_energy = 0.5
-lamp_color = Color(1, 0.8863, 0.7216, 1.0)
+lamp_color = Color(1, 0.8863, 0.7216, 1)
 lamp_energy = 6.0
-lamp_height = 26.0
 lamp_angle = 46.0
 lamp_fade = 0.6
 lamp_reach = 75.0
-lamp_shadow = false
 shadow_depth = 0.45
 shadow_softness = 3.2
-ambient_color = Color(0.3529, 0.2902, 0.2824, 1.0)
+ambient_color = Color(0.3529, 0.2902, 0.2824, 1)
 ambient_energy = 0.45
-background = Color(0.07843, 0.0549, 0.04706, 1.0)
-fog_color = Color(0.1333, 0.09412, 0.05882, 1.0)
+background = Color(0.07843, 0.0549, 0.04706, 1)
+fog_color = Color(0.1333, 0.09412, 0.05882, 1)
 fog_density = 0.01
-focus_from = 12.0
 focus_blur = 0.0
 glow = 0.0
 occlusion = 0.0
-white = 6.0
-exposure = 1.0
 saturation = 1.0
 contrast = 1.04
-felt = Color(0.2392, 0.3333, 0.3216, 1.0)
-felt_edge = Color(0.1804, 0.2588, 0.251, 1.0)
-table = Color(0.2314, 0.1373, 0.2, 1.0)
-wall = Color(0.8392, 0.7843, 0.6745, 1.0)
-wall_edge = Color(0.7137, 0.6588, 0.549, 1.0)
-wall_print = Color(0.3686, 0.1843, 0.2902, 1.0)
-lane = Color(0.1804, 0.1725, 0.1882, 1.0)
-marking = Color(0.8863, 0.8392, 0.7294, 1.0)
-trim = Color(0.949, 0.7569, 0.3059, 1.0)
-grain = 1.0
-floor_stone = false
-surround_stone = false
-neon = 1.0
-crowd_dress = 0
-crowd_colors = PackedColorArray(0.4196, 0.2275, 0.3412, 1.0, 0.3373, 0.3765, 0.4784, 1.0, 0.7255, 0.5569, 0.2667, 1.0, 0.4941, 0.5804, 0.4549, 1.0, 0.6392, 0.3686, 0.2706, 1.0, 0.8039, 0.749, 0.6235, 1.0, 0.2275, 0.2196, 0.251, 1.0, 0.7059, 0.4784, 0.4941, 1.0)
-crowd_rim = Color(1, 0.8863, 0.7216, 1.0)
+felt = Color(0.2392, 0.3333, 0.3216, 1)
+felt_edge = Color(0.1804, 0.2588, 0.251, 1)
+table = Color(0.2314, 0.1373, 0.2, 1)
+wall = Color(0.8392, 0.7843, 0.6745, 1)
+wall_edge = Color(0.7137, 0.6588, 0.549, 1)
+wall_print = Color(0.3686, 0.1843, 0.2902, 1)
+lane = Color(0.1804, 0.1725, 0.1882, 1)
+marking = Color(0.8863, 0.8392, 0.7294, 1)
+trim = Color(0.949, 0.7569, 0.3059, 1)
+crowd_colors = PackedColorArray(0.4196, 0.2275, 0.3412, 1, 0.3373, 0.3765, 0.4784, 1, 0.7255, 0.5569, 0.2667, 1, 0.4941, 0.5804, 0.4549, 1, 0.6392, 0.3686, 0.2706, 1, 0.8039, 0.749, 0.6235, 1, 0.2275, 0.2196, 0.251, 1, 0.7059, 0.4784, 0.4941, 1)
+crowd_rim = Color(1, 0.8863, 0.7216, 1)
 crowd_light = 0.9
-stand = Color(0.3529, 0.1843, 0.2824, 1.0)
+disco_colors = PackedColorArray()
+stand = Color(0.3529, 0.1843, 0.2824, 1)

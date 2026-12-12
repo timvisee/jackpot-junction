@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StickyBombPowerUp" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="StickyBombPowerUp" format=3]
 
 [ext_resource type="Script" path="res://scenes/items/powerups/sticky_bomb.gd" id="1_script"]
 

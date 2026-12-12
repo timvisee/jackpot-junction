@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ChainLightningPowerUp" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ChainLightningPowerUp" format=3]
 
 [ext_resource type="Script" path="res://scenes/items/powerups/chain_lightning.gd" id="1_script"]
 
@@ -9,4 +9,4 @@ display_name = "Chain Lightning"
 description = "Your next shots leap from what they hit to the next kart, turret or crate nearby."
 weight = 10.0
 power = 2.5
-color = Color(0.58, 0.78, 1.0, 1)
+color = Color(0.58, 0.78, 1, 1)

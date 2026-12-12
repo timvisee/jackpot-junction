@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/kart/kart.gd" id="1_kart"]
 [ext_resource type="Resource" path="res://data/kart/default.tres" id="2_stats"]

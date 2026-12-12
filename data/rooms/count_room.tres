@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="RoomLook" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="RoomLook" format=3]
 
 [ext_resource type="Script" path="res://scenes/arena/room_look.gd" id="1_room"]
-
 [ext_resource type="Script" path="res://scenes/arena/styles/count_style.gd" id="2_style"]
 
 [resource]
@@ -9,12 +8,12 @@ script = ExtResource("1_room")
 id = &"count_room"
 display_name = "The Count Room"
 style = ExtResource("2_style")
-key_color = Color(0.78, 0.94, 0.82, 1.0)
+key_color = Color(0.78, 0.94, 0.82, 1)
 key_energy = 0.3
 key_angle = Vector3(-70, 0, 0)
-fill_color = Color(0.36, 0.72, 0.5, 1.0)
+fill_color = Color(0.36, 0.72, 0.5, 1)
 fill_energy = 0.3
-lamp_color = Color(0.88, 0.97, 0.9, 1.0)
+lamp_color = Color(0.88, 0.97, 0.9, 1)
 lamp_energy = 24.0
 lamp_height = 24.0
 lamp_angle = 60.0
@@ -23,34 +22,31 @@ lamp_reach = 84.0
 lamp_shadow = true
 shadow_depth = 0.75
 shadow_softness = 1.0
-ambient_color = Color(0.03, 0.06, 0.045, 1.0)
+ambient_color = Color(0.03, 0.06, 0.045, 1)
 ambient_energy = 0.5
-background = Color(0.0, 0.016, 0.008, 1.0)
-fog_color = Color(0.0, 0.045, 0.025, 1.0)
+background = Color(0, 0.016, 0.008, 1)
+fog_color = Color(0, 0.045, 0.025, 1)
 fog_density = 0.01
 focus_from = 9.0
 focus_blur = 0.0
 glow = 1.0
 occlusion = 0.0
-white = 6.0
-exposure = 1.0
 saturation = 1.0
 contrast = 1.15
-felt = Color(0.17, 0.23, 0.19, 1.0)
-felt_edge = Color(0.06, 0.1, 0.08, 1.0)
-table = Color(0.08, 0.09, 0.09, 1.0)
-wall = Color(0.13, 0.15, 0.15, 1.0)
-wall_edge = Color(0.08, 0.09, 0.09, 1.0)
-lane = Color(0.09, 0.11, 0.1, 1.0)
-marking = Color(0.34, 0.86, 0.5, 1.0)
-trim = Color(0.3, 0.88, 0.46, 1.0)
+felt = Color(0.17, 0.23, 0.19, 1)
+felt_edge = Color(0.06, 0.1, 0.08, 1)
+table = Color(0.08, 0.09, 0.09, 1)
+wall = Color(0.13, 0.15, 0.15, 1)
+wall_edge = Color(0.08, 0.09, 0.09, 1)
+lane = Color(0.09, 0.11, 0.1, 1)
+marking = Color(0.34, 0.86, 0.5, 1)
+trim = Color(0.3, 0.88, 0.46, 1)
 grain = 0.4
-floor_stone = false
 surround_stone = true
 neon = 1.4
 crowd_dress = 3
 crowd_colors = PackedColorArray(0.42, 0.43, 0.44, 1)
-crowd_rim = Color(0.34, 0.86, 0.5, 1.0)
+crowd_rim = Color(0.34, 0.86, 0.5, 1)
 crowd_light = 0.5
 disco_colors = PackedColorArray(0.25, 1, 0.4, 1, 0.55, 1, 0.65, 1, 0.12, 0.7, 0.3, 1)
-stand = Color(0.18, 0.2, 0.2, 1.0)
+stand = Color(0.18, 0.2, 0.2, 1)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/deep_pockets.gd" id="1_script"]
 
@@ -7,8 +7,6 @@ script = ExtResource("1_script")
 id = &"deep_pockets"
 display_name = "Deep Pockets"
 description = "{slots} joker slots, and every Deep Pockets stands in one of them."
-suit = 4
 rarity = 2
-kind = 1
 stackable = true
 most = 3

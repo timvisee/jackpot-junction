@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/insurance_policy.gd" id="1_script"]
 
@@ -7,6 +7,5 @@ script = ExtResource("1_script")
 id = &"insurance_policy"
 display_name = "Insurance Policy"
 description = "Bank all that is left of your pot on death."
-suit = 1
 rarity = 1
-kind = 1
+suit = 1

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/carbon_copy.gd" id="1_script"]
 
@@ -7,6 +7,4 @@ script = ExtResource("1_script")
 id = &"carbon_copy"
 display_name = "Carbon Copy"
 description = "A joker your death drops is a copy: you keep your own."
-suit = 4
 rarity = 2
-kind = 1

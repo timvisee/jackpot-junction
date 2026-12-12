@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="PowerUpTable" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="PowerUpTable" format=3]
 
+[ext_resource type="Script" path="res://scenes/items/power_up.gd" id="1_11x8m"]
 [ext_resource type="Script" path="res://scenes/items/power_up_table.gd" id="1_table"]
 [ext_resource type="Resource" path="res://data/powerups/boost.tres" id="2_boost"]
 [ext_resource type="Resource" path="res://data/powerups/shield.tres" id="3_shield"]
@@ -12,4 +13,4 @@
 
 [resource]
 script = ExtResource("1_table")
-entries = Array[Resource]([ExtResource("2_boost"), ExtResource("3_shield"), ExtResource("4_turret"), ExtResource("5_ricochet_cannon"), ExtResource("6_coin_magnet"), ExtResource("7_bomb"), ExtResource("8_oil_stain"), ExtResource("9_windfall")])
+entries = Array[ExtResource("1_11x8m")]([ExtResource("2_boost"), ExtResource("3_shield"), ExtResource("4_turret"), ExtResource("5_ricochet_cannon"), ExtResource("6_coin_magnet"), ExtResource("7_bomb"), ExtResource("8_oil_stain"), ExtResource("9_windfall")])

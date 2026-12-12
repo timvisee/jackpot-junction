@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="RoomLook" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="RoomLook" format=3]
 
 [ext_resource type="Script" path="res://scenes/arena/room_look.gd" id="1_room"]
 [ext_resource type="Script" path="res://scenes/arena/styles/yard_style.gd" id="2_style"]
-[ext_resource type="Texture2D" uid="uid://djcx3gvge0r0n" path="res://assets/ui/emblems/the_yard.svg" id="3_emblem"]
+[ext_resource type="Texture2D" path="res://assets/ui/emblems/the_yard.svg" id="3_emblem"]
 
 [resource]
 script = ExtResource("1_room")
@@ -10,42 +10,37 @@ id = &"the_yard"
 display_name = "The Yard"
 style = ExtResource("2_style")
 emblem = ExtResource("3_emblem")
-key_color = Color(1, 0.9373, 0.8235, 1.0)
-key_energy = 2.2
+key_color = Color(1, 0.9373, 0.8235, 1)
 key_angle = Vector3(-48, -25, 0)
-fill_color = Color(1, 0.8235, 0.6275, 1.0)
+fill_color = Color(1, 0.8235, 0.6275, 1)
 fill_energy = 0.4
-lamp_energy = 0.0
 shadow_depth = 0.5
 shadow_softness = 2.6
-ambient_color = Color(0.6118, 0.5882, 0.549, 1.0)
+ambient_color = Color(0.6118, 0.5882, 0.549, 1)
 ambient_energy = 0.32
-background = Color(0.149, 0.1294, 0.1059, 1.0)
-fog_color = Color(0.6196, 0.5804, 0.5137, 1.0)
+background = Color(0.149, 0.1294, 0.1059, 1)
+fog_color = Color(0.6196, 0.5804, 0.5137, 1)
 fog_density = 0.004
 focus_from = 16.0
 focus_blur = 0.0
 glow = 0.0
 occlusion = 0.0
-white = 6.0
-exposure = 1.0
 saturation = 1.06
 contrast = 1.08
-felt = Color(0.3373, 0.3216, 0.2863, 1.0)
-felt_edge = Color(0.251, 0.2392, 0.2157, 1.0)
-table = Color(0.251, 0.2392, 0.2118, 1.0)
-wall = Color(0.698, 0.6706, 0.6275, 1.0)
-wall_edge = Color(0.5804, 0.5569, 0.5176, 1.0)
-wall_print = Color(0.89, 0.702, 0.255, 1.0)
-lane = Color(0.2275, 0.2275, 0.2118, 1.0)
-marking = Color(0.9216, 0.8902, 0.8078, 1.0)
-trim = Color(0.7529, 0.7294, 0.6824, 1.0)
-grain = 1.0
+felt = Color(0.3373, 0.3216, 0.2863, 1)
+felt_edge = Color(0.251, 0.2392, 0.2157, 1)
+table = Color(0.251, 0.2392, 0.2118, 1)
+wall = Color(0.698, 0.6706, 0.6275, 1)
+wall_edge = Color(0.5804, 0.5569, 0.5176, 1)
+wall_print = Color(0.89, 0.702, 0.255, 1)
+lane = Color(0.2275, 0.2275, 0.2118, 1)
+marking = Color(0.9216, 0.8902, 0.8078, 1)
+trim = Color(0.7529, 0.7294, 0.6824, 1)
 floor_stone = true
 surround_stone = true
 neon = 0.7
 crowd_dress = 2
 crowd_colors = PackedColorArray(0.1843, 0.2941, 0.4314, 1, 0.2549, 0.3412, 0.4196, 1, 0.4314, 0.4706, 0.5137, 1, 0.7059, 0.3333, 0.1804, 1, 0.851, 0.5569, 0.1686, 1, 0.549, 0.6039, 0.6471, 1, 0.3529, 0.3843, 0.4392, 1, 0.7882, 0.8118, 0.8314, 1)
-crowd_rim = Color(1, 0.851, 0.6588, 1.0)
-crowd_light = 1.0
-stand = Color(0.5686, 0.5412, 0.4863, 1.0)
+crowd_rim = Color(1, 0.851, 0.6588, 1)
+disco_colors = PackedColorArray()
+stand = Color(0.5686, 0.5412, 0.4863, 1)

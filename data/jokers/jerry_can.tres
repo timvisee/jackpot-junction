@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/jerry_can.gd" id="1_script"]
 
@@ -7,9 +7,9 @@ script = ExtResource("1_script")
 id = &"jerry_can"
 display_name = "Jerry Can"
 description = "Nitro refills {times} as fast."
-suit = 3
 rarity = 1
 kind = 0
+suit = 3
 stackable = true
 most = 3
 starting_deck = true

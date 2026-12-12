@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/scar_tissue.gd" id="1_script"]
 
@@ -7,9 +7,9 @@ script = ExtResource("1_script")
 id = &"scar_tissue"
 display_name = "Scar Tissue"
 description = "{lives}, but nothing heals you: only coming back does."
-suit = 1
 rarity = 1
 kind = 2
+suit = 1
 stackable = true
 most = 2
 fights = true

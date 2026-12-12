@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/curve_ball.gd" id="1_script"]
 
@@ -7,9 +7,8 @@ script = ExtResource("1_script")
 id = &"curve_ball"
 display_name = "Curve Ball"
 description = "Your bullets curve hard toward enemies, turning up to {turn} a second, further out, and keep curving after a bounce."
-suit = 0
 rarity = 1
-kind = 1
+suit = 0
 stackable = true
 most = 3
 starting_deck = true

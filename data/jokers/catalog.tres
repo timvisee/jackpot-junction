@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="JokerCatalog" load_steps=55 format=3]
+[gd_resource type="Resource" script_class="JokerCatalog" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/joker_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://scenes/jokers/joker.gd" id="1_mabh3"]
 [ext_resource type="Resource" path="res://data/jokers/hair_trigger.tres" id="2_hair_trigger"]
 [ext_resource type="Resource" path="res://data/jokers/big_tank.tres" id="3_big_tank"]
 [ext_resource type="Resource" path="res://data/jokers/magnet_hubcaps.tres" id="4_magnet_hubcaps"]
@@ -24,7 +25,6 @@
 [ext_resource type="Resource" path="res://data/jokers/curve_ball.tres" id="22_curve_ball"]
 [ext_resource type="Resource" path="res://data/jokers/aimbot.tres" id="23_aimbot"]
 [ext_resource type="Resource" path="res://data/jokers/backfire.tres" id="24_backfire"]
-
 [ext_resource type="Resource" path="res://data/jokers/payday.tres" id="25_payday"]
 [ext_resource type="Resource" path="res://data/jokers/hot_streak.tres" id="26_hot_streak"]
 [ext_resource type="Resource" path="res://data/jokers/odometer.tres" id="27_odometer"]
@@ -58,4 +58,4 @@
 
 [resource]
 script = ExtResource("1_catalog")
-jokers = Array[Resource]([ExtResource("2_hair_trigger"), ExtResource("3_big_tank"), ExtResource("4_magnet_hubcaps"), ExtResource("5_nitro_habit"), ExtResource("6_slipstream"), ExtResource("7_green_light"), ExtResource("8_vulture"), ExtResource("9_insurance_policy"), ExtResource("10_getaway_driver"), ExtResource("11_pickpocket"), ExtResource("12_rubber_bumpers"), ExtResource("13_comeback"), ExtResource("14_loaded_dice"), ExtResource("15_toll_booth"), ExtResource("16_high_roller"), ExtResource("17_road_rage"), ExtResource("18_snake_eyes"), ExtResource("19_lucky_seven"), ExtResource("20_wild_card"), ExtResource("21_glass_jackpot"), ExtResource("22_curve_ball"), ExtResource("23_aimbot"), ExtResource("24_backfire"), ExtResource("25_payday"), ExtResource("26_hot_streak"), ExtResource("27_odometer"), ExtResource("28_tailslide"), ExtResource("29_jerry_can"), ExtResource("30_direct_debit"), ExtResource("31_deep_pockets"), ExtResource("32_tight_grip"), ExtResource("33_spare_tire"), ExtResource("34_scar_tissue"), ExtResource("35_guardian_angel"), ExtResource("36_carbon_copy"), ExtResource("37_double_tap"), ExtResource("38_cushion_shot"), ExtResource("39_snowball"), ExtResource("40_second_wind"), ExtResource("41_daredevil"), ExtResource("42_burnout"), ExtResource("43_copy_cat"), ExtResource("44_flush_draw"), ExtResource("45_royal_court"), ExtResource("46_echo"), ExtResource("47_lucky_charm"), ExtResource("48_pit_crew"), ExtResource("49_brake_check"), ExtResource("50_not_today"), ExtResource("51_blind_spot"), ExtResource("52_loose_change"), ExtResource("53_under_the_table"), ExtResource("54_pack_rat")])
+jokers = Array[ExtResource("1_mabh3")]([ExtResource("2_hair_trigger"), ExtResource("3_big_tank"), ExtResource("4_magnet_hubcaps"), ExtResource("5_nitro_habit"), ExtResource("6_slipstream"), ExtResource("7_green_light"), ExtResource("8_vulture"), ExtResource("9_insurance_policy"), ExtResource("10_getaway_driver"), ExtResource("11_pickpocket"), ExtResource("12_rubber_bumpers"), ExtResource("13_comeback"), ExtResource("14_loaded_dice"), ExtResource("15_toll_booth"), ExtResource("16_high_roller"), ExtResource("17_road_rage"), ExtResource("18_snake_eyes"), ExtResource("19_lucky_seven"), ExtResource("20_wild_card"), ExtResource("21_glass_jackpot"), ExtResource("22_curve_ball"), ExtResource("23_aimbot"), ExtResource("24_backfire"), ExtResource("25_payday"), ExtResource("26_hot_streak"), ExtResource("27_odometer"), ExtResource("28_tailslide"), ExtResource("29_jerry_can"), ExtResource("30_direct_debit"), ExtResource("31_deep_pockets"), ExtResource("32_tight_grip"), ExtResource("33_spare_tire"), ExtResource("34_scar_tissue"), ExtResource("35_guardian_angel"), ExtResource("36_carbon_copy"), ExtResource("37_double_tap"), ExtResource("38_cushion_shot"), ExtResource("39_snowball"), ExtResource("40_second_wind"), ExtResource("41_daredevil"), ExtResource("42_burnout"), ExtResource("43_copy_cat"), ExtResource("44_flush_draw"), ExtResource("45_royal_court"), ExtResource("46_echo"), ExtResource("47_lucky_charm"), ExtResource("48_pit_crew"), ExtResource("49_brake_check"), ExtResource("50_not_today"), ExtResource("51_blind_spot"), ExtResource("52_loose_change"), ExtResource("53_under_the_table"), ExtResource("54_pack_rat")])

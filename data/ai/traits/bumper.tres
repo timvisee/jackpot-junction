@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BotTrait" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BotTrait" format=3]
 
 [ext_resource type="Script" path="res://scenes/bots/bot_trait.gd" id="1_script"]
 
@@ -8,7 +8,6 @@ id = &"bumper"
 display_name = "Bumper"
 weight = 10.0
 bank_threshold = 100
-last_call_bank_threshold = 1
 hunt_weight = 3.0
 collect_weight = 0.6
 jackpot_min_chips = 30
@@ -17,5 +16,5 @@ flee_distance = 3.0
 rams = true
 fire_chance = 0.15
 winner_chase = 0.9
-chattiness = 1.3
 slot_appetite = 0.7
+chattiness = 1.3

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AchievementList" load_steps=57 format=3]
+[gd_resource type="Resource" script_class="AchievementList" format=3]
 
 [ext_resource type="Script" path="res://scripts/achievements/achievement_list.gd" id="1_list"]
 [ext_resource type="Script" path="res://scripts/achievements/achievement.gd" id="2_achievement"]
@@ -8,15 +8,12 @@ script = ExtResource("2_achievement")
 id = &"street_legal"
 title = "Street Legal"
 objective = "Pass the driving test and earn your license"
-group = 0
-chip = 0
 
 [sub_resource type="Resource" id="A_honor_roll"]
 script = ExtResource("2_achievement")
 id = &"honor_roll"
 title = "Honor Roll"
 objective = "Pass the driving test with all seven endorsements"
-group = 0
 chip = 2
 
 [sub_resource type="Resource" id="A_flawless"]
@@ -67,6 +64,30 @@ objective = "Win a map against two or more by 50 points or fewer"
 group = 1
 chip = 1
 
+[sub_resource type="Resource" id="A_buzzer_beater"]
+script = ExtResource("2_achievement")
+id = &"buzzer_beater"
+title = "Buzzer Beater"
+objective = "Take the lead with a cash-out in a map's last 5 seconds, and win it"
+group = 1
+chip = 2
+
+[sub_resource type="Resource" id="A_winner_takes_all"]
+script = ExtResource("2_achievement")
+id = &"winner_takes_all"
+title = "Winner Takes All"
+objective = "Win a Grand Prix in its showdown"
+group = 1
+chip = 1
+
+[sub_resource type="Resource" id="A_partners_in_crime"]
+script = ExtResource("2_achievement")
+id = &"partners_in_crime"
+title = "Partners in Crime"
+objective = "Cash out on the Junction at the same time as a teammate, and win the map as a team against two or more"
+group = 1
+chip = 2
+
 [sub_resource type="Resource" id="A_push_your_luck"]
 script = ExtResource("2_achievement")
 id = &"push_your_luck"
@@ -106,6 +127,22 @@ title = "Most Wanted"
 objective = "Cash out 1,000 or more with a bounty on your head"
 group = 2
 chip = 1
+
+[sub_resource type="Resource" id="A_snatch_and_grab"]
+script = ExtResource("2_achievement")
+id = &"snatch_and_grab"
+title = "Snatch and Grab"
+objective = "Take out a kart collecting a Jackpot, then empty that pile yourself"
+group = 2
+chip = 1
+
+[sub_resource type="Resource" id="A_full_house"]
+script = ExtResource("2_achievement")
+id = &"full_house"
+title = "Full House"
+objective = "Make three Royal Flushes in one map"
+group = 2
+chip = 2
 
 [sub_resource type="Resource" id="A_bank_shot"]
 script = ExtResource("2_achievement")
@@ -179,6 +216,38 @@ objective = "Have one turret take out three karts"
 group = 3
 chip = 1
 
+[sub_resource type="Resource" id="A_road_hog"]
+script = ExtResource("2_achievement")
+id = &"road_hog"
+title = "Road Hog"
+objective = "Take out two karts with one Boost"
+group = 3
+chip = 1
+
+[sub_resource type="Resource" id="A_slick_operator"]
+script = ExtResource("2_achievement")
+id = &"slick_operator"
+title = "Slick Operator"
+objective = "Spin out three karts on one oil slick"
+group = 3
+chip = 1
+
+[sub_resource type="Resource" id="A_dead_ringer"]
+script = ExtResource("2_achievement")
+id = &"dead_ringer"
+title = "Dead Ringer"
+objective = "Have your decoy take out a kart"
+group = 3
+chip = 1
+
+[sub_resource type="Resource" id="A_long_way_round"]
+script = ExtResource("2_achievement")
+id = &"long_way_round"
+title = "Long Way Round"
+objective = "Hold one drift for 15 seconds"
+group = 3
+chip = 1
+
 [sub_resource type="Resource" id="A_push_comes_to_shove"]
 script = ExtResource("2_achievement")
 id = &"push_comes_to_shove"
@@ -193,7 +262,15 @@ id = &"a_pit_do_not"
 title = "A Pit. Do Not."
 objective = "Drive into a pit carrying a pot worth 1,000 or more"
 group = 3
-chip = 0
+
+[sub_resource type="Resource" id="A_property_damage"]
+script = ExtResource("2_achievement")
+id = &"property_damage"
+title = "Property Damage"
+objective = "Break 250 crates"
+group = 3
+chip = 2
+bar = true
 
 [sub_resource type="Resource" id="A_a_real_handful"]
 script = ExtResource("2_achievement")
@@ -252,7 +329,6 @@ id = &"plus_one"
 title = "Plus One"
 objective = "Play a map with somebody else at the same screen"
 group = 5
-chip = 0
 
 [sub_resource type="Resource" id="A_long_distance"]
 script = ExtResource("2_achievement")
@@ -260,7 +336,6 @@ id = &"long_distance"
 title = "Long Distance"
 objective = "Play a map online with somebody at another machine"
 group = 5
-chip = 0
 
 [sub_resource type="Resource" id="A_full_table"]
 script = ExtResource("2_achievement")
@@ -268,7 +343,6 @@ id = &"full_table"
 title = "Full Table"
 objective = "Play an online map with eight karts at the table, bots counting"
 group = 5
-chip = 0
 
 [sub_resource type="Resource" id="A_front_row"]
 script = ExtResource("2_achievement")
@@ -276,7 +350,6 @@ id = &"front_row"
 title = "Front Row"
 objective = "Watch an online map from its flag to its whistle, and send some emotes while you do"
 group = 5
-chip = 0
 
 [sub_resource type="Resource" id="A_dressed_to_the_nines"]
 script = ExtResource("2_achievement")
@@ -368,87 +441,6 @@ group = 7
 chip = 5
 hidden = true
 
-[sub_resource type="Resource" id="A_buzzer_beater"]
-script = ExtResource("2_achievement")
-id = &"buzzer_beater"
-title = "Buzzer Beater"
-objective = "Take the lead with a cash-out in a map's last 5 seconds, and win it"
-group = 1
-chip = 2
-
-[sub_resource type="Resource" id="A_winner_takes_all"]
-script = ExtResource("2_achievement")
-id = &"winner_takes_all"
-title = "Winner Takes All"
-objective = "Win a Grand Prix in its showdown"
-group = 1
-chip = 1
-
-[sub_resource type="Resource" id="A_partners_in_crime"]
-script = ExtResource("2_achievement")
-id = &"partners_in_crime"
-title = "Partners in Crime"
-objective = "Cash out on the Junction at the same time as a teammate, and win the map as a team against two or more"
-group = 1
-chip = 2
-
-[sub_resource type="Resource" id="A_snatch_and_grab"]
-script = ExtResource("2_achievement")
-id = &"snatch_and_grab"
-title = "Snatch and Grab"
-objective = "Take out a kart collecting a Jackpot, then empty that pile yourself"
-group = 2
-chip = 1
-
-[sub_resource type="Resource" id="A_full_house"]
-script = ExtResource("2_achievement")
-id = &"full_house"
-title = "Full House"
-objective = "Make three Royal Flushes in one map"
-group = 2
-chip = 2
-
-[sub_resource type="Resource" id="A_road_hog"]
-script = ExtResource("2_achievement")
-id = &"road_hog"
-title = "Road Hog"
-objective = "Take out two karts with one Boost"
-group = 3
-chip = 1
-
-[sub_resource type="Resource" id="A_slick_operator"]
-script = ExtResource("2_achievement")
-id = &"slick_operator"
-title = "Slick Operator"
-objective = "Spin out three karts on one oil slick"
-group = 3
-chip = 1
-
-[sub_resource type="Resource" id="A_dead_ringer"]
-script = ExtResource("2_achievement")
-id = &"dead_ringer"
-title = "Dead Ringer"
-objective = "Have your decoy take out a kart"
-group = 3
-chip = 1
-
-[sub_resource type="Resource" id="A_long_way_round"]
-script = ExtResource("2_achievement")
-id = &"long_way_round"
-title = "Long Way Round"
-objective = "Hold one drift for 15 seconds"
-group = 3
-chip = 1
-
-[sub_resource type="Resource" id="A_property_damage"]
-script = ExtResource("2_achievement")
-id = &"property_damage"
-title = "Property Damage"
-objective = "Break 250 crates"
-group = 3
-chip = 2
-bar = true
-
 [resource]
 script = ExtResource("1_list")
-achievements = Array[Resource]([SubResource("A_street_legal"), SubResource("A_honor_roll"), SubResource("A_flawless"), SubResource("A_beat_the_house"), SubResource("A_clean_sweep"), SubResource("A_last_kart_standing"), SubResource("A_all_in"), SubResource("A_by_a_nose"), SubResource("A_buzzer_beater"), SubResource("A_winner_takes_all"), SubResource("A_partners_in_crime"), SubResource("A_push_your_luck"), SubResource("A_let_it_ride"), SubResource("A_point_of_sale"), SubResource("A_hit_the_jackpot"), SubResource("A_most_wanted"), SubResource("A_snatch_and_grab"), SubResource("A_full_house"), SubResource("A_bank_shot"), SubResource("A_parry"), SubResource("A_long_shot"), SubResource("A_payback"), SubResource("A_payment_interrupted"), SubResource("A_untouchable"), SubResource("A_tough_as_nails"), SubResource("A_two_birds"), SubResource("A_set_and_forget"), SubResource("A_road_hog"), SubResource("A_slick_operator"), SubResource("A_dead_ringer"), SubResource("A_long_way_round"), SubResource("A_push_comes_to_shove"), SubResource("A_a_pit_do_not"), SubResource("A_property_damage"), SubResource("A_a_real_handful"), SubResource("A_stacked"), SubResource("A_asking_for_trouble"), SubResource("A_suit_yourself"), SubResource("A_full_deck"), SubResource("A_toybox"), SubResource("A_plus_one"), SubResource("A_long_distance"), SubResource("A_full_table"), SubResource("A_front_row"), SubResource("A_dressed_to_the_nines"), SubResource("A_know_every_street"), SubResource("A_most_valued_member"), SubResource("A_lap_of_luxury"), SubResource("A_off_the_books"), SubResource("A_terms_accepted"), SubResource("A_not_this_time"), SubResource("A_employee_of_the_month"), SubResource("A_under_the_floorboards"), SubResource("A_a_fresh_start")])
+achievements = Array[ExtResource("2_achievement")]([SubResource("A_street_legal"), SubResource("A_honor_roll"), SubResource("A_flawless"), SubResource("A_beat_the_house"), SubResource("A_clean_sweep"), SubResource("A_last_kart_standing"), SubResource("A_all_in"), SubResource("A_by_a_nose"), SubResource("A_buzzer_beater"), SubResource("A_winner_takes_all"), SubResource("A_partners_in_crime"), SubResource("A_push_your_luck"), SubResource("A_let_it_ride"), SubResource("A_point_of_sale"), SubResource("A_hit_the_jackpot"), SubResource("A_most_wanted"), SubResource("A_snatch_and_grab"), SubResource("A_full_house"), SubResource("A_bank_shot"), SubResource("A_parry"), SubResource("A_long_shot"), SubResource("A_payback"), SubResource("A_payment_interrupted"), SubResource("A_untouchable"), SubResource("A_tough_as_nails"), SubResource("A_two_birds"), SubResource("A_set_and_forget"), SubResource("A_road_hog"), SubResource("A_slick_operator"), SubResource("A_dead_ringer"), SubResource("A_long_way_round"), SubResource("A_push_comes_to_shove"), SubResource("A_a_pit_do_not"), SubResource("A_property_damage"), SubResource("A_a_real_handful"), SubResource("A_stacked"), SubResource("A_asking_for_trouble"), SubResource("A_suit_yourself"), SubResource("A_full_deck"), SubResource("A_toybox"), SubResource("A_plus_one"), SubResource("A_long_distance"), SubResource("A_full_table"), SubResource("A_front_row"), SubResource("A_dressed_to_the_nines"), SubResource("A_know_every_street"), SubResource("A_most_valued_member"), SubResource("A_lap_of_luxury"), SubResource("A_off_the_books"), SubResource("A_terms_accepted"), SubResource("A_not_this_time"), SubResource("A_employee_of_the_month"), SubResource("A_under_the_floorboards"), SubResource("A_a_fresh_start")])

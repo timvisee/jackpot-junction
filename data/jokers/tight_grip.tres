@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scenes/jokers/list/tight_grip.gd" id="1_script"]
 
@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"tight_grip"
 display_name = "Tight Grip"
 description = "Your pot never spills: no chips dropped on death or knocked out by a ram."
-suit = 1
 rarity = 1
-kind = 1
+suit = 1
 starting_deck = true

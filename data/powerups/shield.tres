@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShieldPowerUp" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ShieldPowerUp" format=3]
 
 [ext_resource type="Script" path="res://scenes/items/powerups/shield.gd" id="1_script"]
 
@@ -8,4 +8,4 @@ id = &"shield"
 display_name = "Shield"
 description = "Takes one bullet or ram for you, then pops."
 weight = 25.0
-color = Color(0.2078, 0.8157, 1.0000, 1)
+color = Color(0.2078, 0.8157, 1, 1)
