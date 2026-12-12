@@ -8,17 +8,23 @@ extends GdUnitTestSuite
 func test_a_long_score_is_set_smaller_to_fit() -> void:
 	var label: Label = auto_free(Label.new())
 	Type.numbers(label, Type.SCORE)
+	HudText.fit_to_width(label, Type.SCORE)
 	label.clip_text = true
 	add_child(label)
-	label.size = Vector2(170.0, 80.0)
-	HudText.fit(label, "820", Type.SCORE)
-	assert_int(label.get_theme_font_size(&"font_size")).is_equal(Type.SCORE)
-	HudText.fit(label, "123456", Type.SCORE)
-	var size := label.get_theme_font_size(&"font_size")
+	# As tall as a line at full size, as the corner keeps it, see HudBlock.
+	label.size = Vector2(170.0, label.get_theme_font(&"font").get_height(Type.SCORE))
+	label.text = "820"
+	await get_tree().process_frame
+	assert_int(label.get_rendered_font_size()).is_equal(Type.SCORE)
+	label.text = "123456"
+	await get_tree().process_frame
+	var size := label.get_rendered_font_size()
 	assert_int(size).is_less(Type.SCORE)
+	assert_int(size).is_greater_equal(HudText.FIT_SMALLEST)
 	var font := label.get_theme_font(&"font")
 	var wide := font.get_string_size("123456", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	assert_float(wide).is_less_equal(label.size.x)
-	HudText.fit(label, "900", Type.SCORE)
-	assert_int(label.get_theme_font_size(&"font_size")).is_equal(Type.SCORE)
+	label.text = "900"
+	await get_tree().process_frame
+	assert_int(label.get_rendered_font_size()).is_equal(Type.SCORE)
 	remove_child(label)

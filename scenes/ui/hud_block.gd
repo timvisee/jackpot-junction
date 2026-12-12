@@ -122,8 +122,10 @@ static func make(hud: CanvasLayer, slot: PlayerSlot, corner: int, lives_each: in
 	var banked := Label.new()
 	# The banked score is the number a player checks mid-corner, so it is set the largest and in the
 	# heaviest cut there is, GAME.md 8.3; smaller where it runs to more figures than the corner is
-	# wide, see [method HudText.fit], the line keeping its height so the corner never moves.
+	# wide, see [method HudText.fit_to_width], the line keeping its height so the corner never
+	# moves.
 	Type.numbers(banked, Type.SCORE)
+	HudText.fit_to_width(banked, Type.SCORE)
 	banked.custom_minimum_size.y = banked.get_theme_font(&"font").get_height(Type.SCORE)
 	banked.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	for label: Label in [name_label, banked, stats]:
@@ -326,7 +328,7 @@ static func follow(block: Dictionary, slot: PlayerSlot) -> void:
 ## Shows the robot's head of [param block] while a bot drives [param slot], GAME.md 9.8, just
 ## after the end of the name, on whichever side the name is lined up from, and hides it once
 ## somebody has taken the seat. The name keeps clear of it, a little smaller where the two would
-## not fit side by side, as the banked score does, see [method HudText.fit].
+## not fit side by side, as the banked score does, see [method HudText.fit_to_width].
 static func place_bot(block: Dictionary, slot: PlayerSlot) -> void:
 	var bot: Control = block["bot"]
 	var label: Label = block["name"]
@@ -364,13 +366,9 @@ static func _keep_clear(label: Label, room: float) -> void:
 	margin.content_margin_left = room if right else 0.0
 	margin.content_margin_right = 0.0 if right else room
 	label.add_theme_stylebox_override(&"normal", margin)
-	var font := label.get_theme_font(&"font")
-	var need := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Type.LARGE).x
-	var wide := label.size.x - room
-	var size := Type.LARGE
-	if room > 0.0 and wide > 0.0 and need > wide:
-		size = maxi(floori(Type.LARGE * wide / need), HudText.FIT_SMALLEST)
-	label.add_theme_font_size_override(&"font_size", size)
+	# Only beside the head: a long name of a seat a person has keeps its size and is clipped.
+	HudText.fit_to_width(label, Type.LARGE)
+	label.resize_font_to_fit = room > 0.0
 
 
 ## The tag the HUD's smaller pieces stand on, GAME.md 8.1a: the driving test's checklist, its
@@ -436,7 +434,7 @@ static func _worn(slot: PlayerSlot) -> String:
 ## bank, big, with the player's own share of it small beside their lives, 3.14.
 static func show_bank(block: Dictionary, slot: PlayerSlot, slots: Array[PlayerSlot]) -> void:
 	var banked: Label = block["banked"]
-	HudText.fit(banked, str(Teams.score_of(slots, slot)), Type.SCORE)
+	banked.text = str(Teams.score_of(slots, slot))
 	var share: Label = block["share"]
 	share.visible = slot.team >= 0 and banked.visible
 	var text := Lang.t("yours %d") % slot.banked

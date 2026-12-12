@@ -209,14 +209,6 @@ static func fitting(text: String, font: Font, wanted: int, widest: float) -> int
 	return wanted if wide <= widest else maxi(floori(wanted * widest / wide), 1)
 
 
-## The size to set [param text] at in [param font] on a line [param across] wide that it wraps on:
-## [param wanted] if it fits on one line, else [param smaller], so the two lines a longer name
-## takes, as a translation's can, stand no higher than they have to, GAME.md 10.9.
-static func wrapping(text: String, font: Font, wanted: int, smaller: int, across: float) -> int:
-	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, wanted).x
-	return wanted if wide <= across else smaller
-
-
 ## [param text] in [param font] at [param size] broken into rows no wider than [param width], at
 ## the places the text server says a line may break, GAME.md 10.9: after a space in English,
 ## between any two characters of Chinese, which has none, but never before a closing mark, nor

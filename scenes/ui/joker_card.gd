@@ -45,8 +45,9 @@ const GEM_ABOVE := 12.0
 ## How far in a card's hairline runs, kept for the backs that are drawn to match, see [CardBack].
 const HAIRLINE := 0.35
 const INSET := 5.0
-## How big a card's name is: on one line, or smaller on the two a longer name wraps onto, see
-## [method Type.wrapping]; and how far in from the card's edges Kit's words stand.
+## How big a card's name is at most, and the least it is set at: a longer name, as a translation's
+## can be, is set as large as still fits the stub, on one line or the two it wraps onto,
+## GAME.md 10.9; and how far in from the card's edges Kit's words stand.
 const TITLE := 15
 const TITLE_WRAPPED := 12
 const MARGIN := 8
@@ -502,8 +503,12 @@ func _build() -> void:
 	_content.append(art)
 	# The name alone on the stub, in its middle.
 	var title := Label.new()
+	title.name = "Title"
 	title.text = tr(joker.display_name)
-	Type.set_font(title, Type.STRONG, title_size(title.text))
+	Type.set_font(title, Type.STRONG, TITLE)
+	title.minimum_font_size = TITLE_WRAPPED
+	title.maximum_font_size = TITLE
+	title.resize_font_to_fit = true
 	title.add_theme_color_override("font_color", Palette.CHIP_WHITE)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -513,11 +518,6 @@ func _build() -> void:
 	title.size = NAME_ON.size
 	add_child(title)
 	_content.append(title)
-
-
-## The size a card's name [param text] is set at on its stub, see [constant TITLE].
-static func title_size(text: String) -> int:
-	return Type.wrapping(text, Type.STRONG, TITLE, TITLE_WRAPPED, NAME_ON.size.x)
 
 
 ## One of Kit's cards: K. in its corner in pencil where the suit and kind would be, its picture, its

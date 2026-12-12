@@ -51,13 +51,20 @@ func test_every_cut_can_fall_back() -> void:
 	assert_bool(Type.FALLBACK.has_char("Ж".unicode_at(0))).is_true()
 
 
-## A card's name too long for one line, as a translation's can be, is set smaller on the two it
-## wraps onto, GAME.md 10.9; one that fits keeps its size, as every English one does.
+## A card's name too long for one line at full size, as a translation's can be, is set smaller, as
+## large as still fits the stub on one line or the two it wraps onto, GAME.md 10.9; one that fits
+## keeps its size, as every English one does.
 func test_a_name_too_long_for_one_line_is_set_smaller() -> void:
-	assert_int(JokerCard.title_size("Big Tank")).is_equal(JokerCard.TITLE)
-	assert_int(JokerCard.title_size("Onder de toonbank")).is_equal(JokerCard.TITLE_WRAPPED)
-	assert_int(Type.wrapping("Paid", Type.STRONG, 20, 10, 10.0)).is_equal(10)
-	assert_int(Type.wrapping("Paid", Type.STRONG, 20, 10, 400.0)).is_equal(20)
+	var card: JokerCard = auto_free(JokerCard.create(load("res://data/jokers/big_tank.tres")))
+	add_child(card)
+	var title := card.find_child("Title", true, false) as Label
+	await get_tree().process_frame
+	assert_int(title.get_rendered_font_size()).is_equal(JokerCard.TITLE)
+	title.text = "Onder de toonbank"
+	await get_tree().process_frame
+	assert_int(title.get_rendered_font_size()).is_less(JokerCard.TITLE)
+	assert_int(title.get_rendered_font_size()).is_greater_equal(JokerCard.TITLE_WRAPPED)
+	remove_child(card)
 
 
 ## English breaks into rows at its spaces, GAME.md 10.9.

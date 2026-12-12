@@ -5,7 +5,7 @@ extends RefCounted
 ## shadow: without one, a label is legible over half the table and gone over the other half.
 
 const SHADOW := Color(0.0, 0.0, 0.0, 0.8)
-## The smallest a number fitted to its label is set, see [method fit].
+## The smallest a number fitted to its label is set, see [method fit_to_width].
 const FIT_SMALLEST := 16
 
 
@@ -18,23 +18,12 @@ static func shadowed(label: Label, offset: int = 2) -> Label:
 	return label
 
 
-## [param text] in [param label] at [param full] size, or smaller as far as it takes to fit the
-## label's width rather than be clipped by it: a banked score of five figures and more in a
-## player's corner, GAME.md 8.3. Worked out again only when the text or the width changes.
-## TODO: Godot 4.8's Label.auto_font_size does this; once the game is on 4.8 it can stand in for
-## this, see "Resize font to fit option for Label and RichTextLabel" under GUI in
-## https://godotengine.org/article/dev-snapshot-godot-4-8-dev-4/
-static func fit(label: Label, text: String, full: int) -> void:
-	var wide := label.size.x
-	if label.text == text and is_equal_approx(float(label.get_meta(&"fit_wide", -1.0)), wide):
-		return
-	label.text = text
-	label.set_meta(&"fit_wide", wide)
-	var size := full
-	if wide > 0.0:
-		var font := label.get_theme_font(&"font")
-		var need := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
-		if need > wide:
-			size = maxi(floori(full * wide / need), FIT_SMALLEST)
-	if label.get_theme_font_size(&"font_size") != size:
-		label.add_theme_font_size_override(&"font_size", size)
+## Sets [param label] at [param full] size, or smaller as far as it takes to fit the label rather
+## than be clipped by it, [constant FIT_SMALLEST] at the least: a banked score of five figures and
+## more in a player's corner, GAME.md 8.3. The engine works the size out again whenever the text or
+## the label's size changes, see [member Label.resize_font_to_fit].
+static func fit_to_width(label: Label, full: int) -> void:
+	label.add_theme_font_size_override(&"font_size", full)
+	label.minimum_font_size = FIT_SMALLEST
+	label.maximum_font_size = full
+	label.resize_font_to_fit = true
