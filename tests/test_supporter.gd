@@ -325,13 +325,14 @@ func test_the_trails_are_stardust_and_a_ribbon() -> void:
 	var ribbon := prism.ribbon
 	assert_object(ribbon).is_not_null()
 	ribbon.set_process(false)
+	assert_float(ribbon.lifetime).is_equal_approx(PrismRibbon.LIFE, 0.0001)
+	# The engine lays a trail just before a frame is drawn, which a run without a screen never does.
 	for i: int in 5:
 		ribbon.step(0.05, Vector3(0.3 * i, 0.0, 0.0))
-	assert_int(ribbon.length()).is_equal(5)
-	ribbon.step(PrismRibbon.LIFE + 0.5, Vector3(1.6, 0.0, 0.0))
-	assert_int(ribbon.length()).is_equal(1)
+		RenderingServer.frame_pre_draw.emit()
+	assert_float(ribbon.get_current_length()).is_greater(0.5)
 	ribbon.step(0.05, Vector3(20.0, 0.0, 0.0))
-	assert_int(ribbon.length()).is_equal(1)
+	assert_float(ribbon.get_current_length()).is_equal(0.0)
 	prism.dress(Color.RED, 0)
 	assert_object(prism.ribbon).is_null()
 	assert_bool(prism.emitting).is_true()
@@ -339,33 +340,22 @@ func test_the_trails_are_stardust_and_a_ribbon() -> void:
 	prism.free()
 
 
-## The prism's bands meet at every point however the kart turns: a stretch's far edge is the next
-## one's near edge, so no gap opens between them on a bend.
-func test_the_prism_has_no_gaps_on_a_bend() -> void:
-	var ribbon := PrismRibbon.new()
+## The prism lies flat on the felt across the way the kart goes, as the engine lays a trail's width
+## across the way it looks, so it never turns on its edge on a bend; and keeps facing that way
+## while the kart stands still.
+func test_the_prism_lies_flat_along_the_way_it_goes() -> void:
+	var ribbon: PrismRibbon = auto_free(PrismRibbon.new())
 	add_child(ribbon)
 	ribbon.set_process(false)
-	for at: Vector3 in [
-		Vector3(0.0, 0.0, 0.0),
-		Vector3(0.3, 0.0, 0.0),
-		Vector3(0.6, 0.0, 0.0),
-		Vector3(0.85, 0.0, 0.2),
-		Vector3(0.95, 0.0, 0.5),
-		Vector3(0.95, 0.0, 0.8),
-	]:
-		ribbon.step(0.02, at)
-	var corners: PackedVector3Array = ribbon.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var per_stretch := PrismRibbon.BANDS.size() * 6
-	var stretches := corners.size() / per_stretch
-	assert_int(stretches).is_equal(5)
-	for stretch: int in stretches - 1:
-		for band: int in PrismRibbon.BANDS.size():
-			var here := stretch * per_stretch + band * 6
-			var next := (stretch + 1) * per_stretch + band * 6
-			assert_vector(corners[here + 1]).is_equal_approx(corners[next], Vector3.ONE * 0.001)
-			assert_vector(corners[here + 2]).is_equal_approx(corners[next + 5], Vector3.ONE * 0.001)
+	ribbon.step(0.02, Vector3(0.0, 0.0, 0.0))
+	ribbon.step(0.02, Vector3(0.3, 0.0, 0.0))
+	assert_vector(ribbon.global_basis.z).is_equal_approx(Vector3.RIGHT, Vector3.ONE * 0.001)
+	assert_vector(ribbon.global_basis.y).is_equal_approx(Vector3.UP, Vector3.ONE * 0.001)
+	ribbon.step(0.02, Vector3(0.3, 0.2, 0.3))
+	assert_vector(ribbon.global_basis.z).is_equal_approx(Vector3.BACK, Vector3.ONE * 0.001)
+	ribbon.step(0.02, Vector3(0.3, 0.2, 0.3))
+	assert_vector(ribbon.global_basis.z).is_equal_approx(Vector3.BACK, Vector3.ONE * 0.001)
 	remove_child(ribbon)
-	ribbon.free()
 
 
 ## The house of cards stands three storeys on a kart only to look at, one for a small pot and

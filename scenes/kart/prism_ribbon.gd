@@ -1,10 +1,10 @@
 class_name PrismRibbon
-extends MeshInstance3D
+extends Trail3D
 ## The supporter pack's Prism trail, GAME.md 10.8: a thin ribbon of light split into the colors of
 ## the spectrum across its width, laid along the kart's line where its exhaust has been and gone in
 ## under a second, narrower and fainter toward its tail, so a slide leaves an arc of rainbow on the
-## felt; brighter in a drift. Light added over the table rather than particles: the last second of
-## where the exhaust was, kept as points and built again each frame, a few hundred triangles.
+## felt; brighter in a drift. Light added over the table rather than particles: a band the engine
+## lays where the exhaust has been, its spectrum painted across it by [constant SPECTRUM].
 ## Worked out on every screen from where the kart is, the look alone.
 
 ## How long a stretch of it lasts, in seconds; how far apart its points are laid, and how far a
@@ -29,25 +29,38 @@ const BANDS: Array[Color] = [
 	Color(0.6, 0.3, 1.0),
 ]
 const EDGE := 0.6
+## The paint, which lays the spectrum across the band and fades it toward the tail.
+const SPECTRUM: Shader = preload("res://scenes/kart/prism_ribbon.gdshader")
 
 ## Whether the kart is drifting, which the exhaust says, see [method ExhaustSmoke.update_state].
 var drifting := false
-## Where the exhaust has been, newest last, each with when, in seconds.
-var _points: PackedVector3Array = PackedVector3Array()
-var _times := PackedFloat64Array()
 var _strength := DRIVEN
-var _drawn: ImmediateMesh
-## Its own clock, in seconds of the game rather than of the wall, so it stops with the game.
-var _clock := 0.0
+## Where the exhaust was the frame before; nowhere yet at first.
+var _last := Vector3.INF
 
 
-func _ready() -> void:
+func _init() -> void:
 	top_level = true
-	global_transform = Transform3D.IDENTITY
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_drawn = ImmediateMesh.new()
-	mesh = _drawn
-	material_override = SupporterDress.added(Color.WHITE)
+	mesh_alignment = LineBase3D.MESH_ALIGNMENT_LOCAL
+	tiling_mode = LineBase3D.TILING_MODE_STRETCH
+	lifetime = LIFE
+	min_section_length = STEP
+	width = WIDE
+	var taper := Curve.new()
+	taper.add_point(Vector2(0.0, 1.0))
+	taper.add_point(Vector2(1.0, TAIL))
+	width_curve = taper
+	var paint := ShaderMaterial.new()
+	paint.shader = SPECTRUM
+	var colors := PackedVector3Array()
+	for band: Color in BANDS:
+		colors.append(Vector3(band.r, band.g, band.b))
+	paint.set_shader_parameter(&"bands", colors)
+	paint.set_shader_parameter(&"edge", EDGE)
+	material_mode = LineBase3D.MATERIAL_MODE_CUSTOM
+	material = paint
+	color = Color(1.0, 1.0, 1.0, _strength)
 
 
 func _process(delta: float) -> void:
@@ -57,88 +70,22 @@ func _process(delta: float) -> void:
 	step(delta, holder.global_position)
 
 
-## One frame of [param delta] seconds with the exhaust at [param at]: a point laid where it has gone
-## far enough from the last, the stretch older than [constant LIFE] let go, and the ribbon built
-## again.
+## One frame of [param delta] seconds with the exhaust at [param at]: the ribbon's head moved there,
+## brighter or fainter as the kart drifts or not, and started again after a jump too far to drive.
 func step(delta: float, at: Vector3) -> void:
-	_clock += delta
-	var now := _clock
 	_strength = lerpf(_strength, DRIFTING if drifting else DRIVEN, 1.0 - exp(-EASE * delta))
-	if not _points.is_empty() and _points[_points.size() - 1].distance_to(at) > MOST_JUMP:
-		_points.clear()
-		_times.clear()
-	if _points.is_empty() or _points[_points.size() - 1].distance_to(at) >= STEP:
-		_points.append(at)
-		_times.append(now)
-	while not _times.is_empty() and now - _times[0] > LIFE:
-		_points.remove_at(0)
-		_times.remove_at(0)
-	_build(at, now)
+	color = Color(1.0, 1.0, 1.0, _strength)
+	if _last.is_finite() and _last.distance_to(at) > MOST_JUMP:
+		clear()
+	global_transform = Transform3D(PrismRibbon.heading(basis, at - _last), at)
+	_last = at
 
 
-## How many points it holds now.
-func length() -> int:
-	return _points.size()
-
-
-## The ribbon from the exhaust at [param at] back along its points, each band a strip whose light
-## fades with how old the point is. Each point is crossed one way for both stretches it joins, along
-## the line through its neighbors, so the bands meet at it with no gap however the kart turns.
-func _build(at: Vector3, now: float) -> void:
-	_drawn.clear_surfaces()
-	var line := _points.duplicate()
-	var ages := PackedFloat32Array()
-	for i: int in _times.size():
-		ages.append(clampf((now - _times[i]) / LIFE, 0.0, 1.0))
-	if line.is_empty() or line[line.size() - 1].distance_to(at) > 0.01:
-		line.append(at)
-		ages.append(0.0)
-	if line.size() < 2:
-		return
-	var sides := PackedVector3Array()
-	var last_side := Vector3.ZERO
-	for i: int in line.size():
-		var through := line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]
-		through.y = 0.0
-		if through.length_squared() > 0.0001:
-			last_side = through.normalized().cross(Vector3.UP)
-		sides.append(last_side)
-	var corners := PackedVector3Array()
-	var lights := PackedColorArray()
-	for i: int in range(line.size() - 1, 0, -1):
-		var near := line[i]
-		var far := line[i - 1]
-		var along := near - far
-		along.y = 0.0
-		if along.length_squared() < 0.0001:
-			continue
-		var near_age := ages[i]
-		var far_age := ages[i - 1]
-		var near_wide := WIDE * lerpf(1.0, TAIL, near_age)
-		var far_wide := WIDE * lerpf(1.0, TAIL, far_age)
-		var near_light := _strength * pow(1.0 - near_age, 1.4)
-		var far_light := _strength * pow(1.0 - far_age, 1.4)
-		for band: int in BANDS.size():
-			var left := float(band) / BANDS.size() - 0.5
-			var right := float(band + 1) / BANDS.size() - 0.5
-			var edge := 1.0 if band > 0 and band < BANDS.size() - 1 else EDGE
-			var color := BANDS[band]
-			for corner: Array in [
-				[near, left, near_wide, near_light, sides[i]],
-				[far, left, far_wide, far_light, sides[i - 1]],
-				[far, right, far_wide, far_light, sides[i - 1]],
-				[near, left, near_wide, near_light, sides[i]],
-				[far, right, far_wide, far_light, sides[i - 1]],
-				[near, right, near_wide, near_light, sides[i]],
-			]:
-				var point: Vector3 = corner[0]
-				var side: Vector3 = corner[4]
-				lights.append(Color(color, float(corner[3]) * edge))
-				corners.append(point + side * float(corner[1]) * float(corner[2]))
-	if corners.is_empty():
-		return
-	_drawn.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in corners.size():
-		_drawn.surface_set_color(lights[i])
-		_drawn.surface_add_vertex(corners[i])
-	_drawn.surface_end()
+## Which way a flat trail of the engine's faces when it has moved [param moved] since it last faced
+## [param was]: along the move, flat on the table, as the trail lays its width across the way the
+## node looks; still the same way when it hardly moved.
+static func heading(was: Basis, moved: Vector3) -> Basis:
+	moved.y = 0.0
+	if not moved.is_finite() or moved.length_squared() < 0.000001:
+		return was
+	return Basis.looking_at(moved, Vector3.UP, true)
