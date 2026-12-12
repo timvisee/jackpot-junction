@@ -584,7 +584,8 @@ func go_to_driving_test() -> void:
 func speak() -> void:
 	var own := not serving and not scripted_run(OS.get_cmdline_args())
 	var steam := Store.language() if own else ""
-	Lang.apply(Lang.resolve(settings.language, steam, OS.get_locale() if own else ""))
+	var system := OS.get_preferred_locales() if own else PackedStringArray()
+	Lang.apply(Lang.resolve(settings.language, steam, system))
 
 
 func go_to_settings(return_to: String = TITLE_SCENE) -> void:

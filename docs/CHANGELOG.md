@@ -22,6 +22,8 @@ below, and hands the notes to the release workflow.
   of it, rather than as the Steam Deck.
 - **Godot 4.8.** The game is built with Godot 4.8, which reads the 2026 Steam Controller without
   Steam, too.
+- **Language by your list.** On Automatic, the game speaks the first language your system lists
+  that it has, not only your first.
 - **Screen readers on Android.** On Android, a screen reader such as TalkBack reads the menus as
   it does on a computer.
 

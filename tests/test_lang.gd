@@ -36,27 +36,31 @@ func after_test() -> void:
 
 func test_a_chosen_language_is_spoken_if_there_is_a_translation_into_it() -> void:
 	var known: Array[String] = [Lang.ENGLISH, DUTCH]
-	assert_str(Lang.resolve(DUTCH, "english", "en_US", known)).is_equal(DUTCH)
-	assert_str(Lang.resolve(Lang.ENGLISH, "dutch", "nl_NL", known)).is_equal(Lang.ENGLISH)
-	assert_str(Lang.resolve("zh_CN", "", "", known)).is_equal(Lang.ENGLISH)
+	assert_str(Lang.resolve(DUTCH, "english", ["en_US"], known)).is_equal(DUTCH)
+	assert_str(Lang.resolve(Lang.ENGLISH, "dutch", ["nl_NL"], known)).is_equal(Lang.ENGLISH)
+	assert_str(Lang.resolve("zh_CN", "", [], known)).is_equal(Lang.ENGLISH)
 
 
+## The system's locales are tried most wanted first, so a player who reads French first and Dutch
+## second hears Dutch rather than English.
 func test_automatic_is_steams_language_then_the_systems_then_english() -> void:
 	var known: Array[String] = [Lang.ENGLISH, DUTCH, "zh_CN"]
-	assert_str(Lang.resolve("", "dutch", "en_US.UTF-8", known)).is_equal(DUTCH)
-	assert_str(Lang.resolve("", "german", "nl_BE.UTF-8", known)).is_equal(DUTCH)
-	assert_str(Lang.resolve("", "", "nl", known)).is_equal(DUTCH)
-	assert_str(Lang.resolve("", "", "fr_FR", known)).is_equal(Lang.ENGLISH)
-	assert_str(Lang.resolve("", "", "", known)).is_equal(Lang.ENGLISH)
+	assert_str(Lang.resolve("", "dutch", ["en_US.UTF-8"], known)).is_equal(DUTCH)
+	assert_str(Lang.resolve("", "german", ["nl_BE.UTF-8"], known)).is_equal(DUTCH)
+	assert_str(Lang.resolve("", "", ["nl"], known)).is_equal(DUTCH)
+	assert_str(Lang.resolve("", "", ["fr_FR"], known)).is_equal(Lang.ENGLISH)
+	assert_str(Lang.resolve("", "", [], known)).is_equal(Lang.ENGLISH)
+	assert_str(Lang.resolve("", "", ["fr_FR", "nl_BE", "en_US"], known)).is_equal(DUTCH)
+	assert_str(Lang.resolve("", "", ["en_GB", "nl_NL"], known)).is_equal(Lang.ENGLISH)
 
 
 func test_chinese_is_matched_by_script() -> void:
 	var known: Array[String] = [Lang.ENGLISH, "zh_CN"]
-	assert_str(Lang.resolve("", "schinese", "", known)).is_equal("zh_CN")
-	assert_str(Lang.resolve("", "", "zh_SG", known)).is_equal("zh_CN")
-	assert_str(Lang.resolve("", "", "zh_Hans_CN", known)).is_equal("zh_CN")
-	assert_str(Lang.resolve("", "", "zh_TW", known)).is_equal(Lang.ENGLISH)
-	assert_str(Lang.resolve("", "", "zh_Hant_HK", known)).is_equal(Lang.ENGLISH)
+	assert_str(Lang.resolve("", "schinese", [], known)).is_equal("zh_CN")
+	assert_str(Lang.resolve("", "", ["zh_SG"], known)).is_equal("zh_CN")
+	assert_str(Lang.resolve("", "", ["zh_Hans_CN"], known)).is_equal("zh_CN")
+	assert_str(Lang.resolve("", "", ["zh_TW"], known)).is_equal(Lang.ENGLISH)
+	assert_str(Lang.resolve("", "", ["zh_Hant_HK"], known)).is_equal(Lang.ENGLISH)
 
 
 ## The game's own translations are offered, English first, with Dutch's and Chinese's files in the

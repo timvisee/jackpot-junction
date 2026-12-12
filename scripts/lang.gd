@@ -55,18 +55,21 @@ static func spoken() -> Array[String]:
 
 
 ## The language to speak: [param chosen] if the game speaks it, or with none chosen the one Steam
-## says, [param steam] as Steam names it, or else the system's [param system] locale, by its
-## language alone where its country has no translation of its own; English if the game speaks
-## none of them. Chinese is matched by script, Simplified for the mainland and Singapore, as
-## Taiwan, Hong Kong and Macau read Traditional. [param known] stands in for [method spoken].
+## says, [param steam] as Steam names it, or else the first it speaks of the system's
+## [param system] locales, most wanted first, by its language alone where its country has no
+## translation of its own; English if the game speaks none of them. Chinese is matched by script,
+## Simplified for the mainland and Singapore, as Taiwan, Hong Kong and Macau read Traditional.
+## [param known] stands in for [method spoken].
 static func resolve(
-	chosen: String, steam: String, system: String, known: Array[String] = []
+	chosen: String, steam: String, system: PackedStringArray, known: Array[String] = []
 ) -> String:
 	if known.is_empty():
 		known = spoken()
 	if chosen in known:
 		return chosen
-	for wanted: String in [STEAM_NAMES.get(steam, ""), system]:
+	var wanted_in_turn: Array[String] = [str(STEAM_NAMES.get(steam, ""))]
+	wanted_in_turn.append_array(system)
+	for wanted: String in wanted_in_turn:
 		var locale := _matched(wanted, known)
 		if not locale.is_empty():
 			return locale

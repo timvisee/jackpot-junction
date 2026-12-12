@@ -164,7 +164,7 @@ func _add_hud() -> void:
 func _add_language() -> void:
 	_group(LANGUAGE)
 	var spoken := Lang.spoken()
-	var automatic := Lang.resolve("", Store.language(), OS.get_locale())
+	var automatic := Lang.resolve("", Store.language(), OS.get_preferred_locales())
 	var words: Array[String] = [
 		tr("Automatic ({language})").format({"language": Lang.name_of(automatic)})
 	]
