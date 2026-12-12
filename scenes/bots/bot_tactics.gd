@@ -40,6 +40,8 @@ var bank_way := Vector3.ZERO
 var _cover_left := 0.0
 var _cover_wait := 0.0
 var _ray := PhysicsRayQueryParameters3D.new()
+## What [member _ray] last met, filled in place rather than handed back as a new Dictionary.
+var _hit := PhysicsIntersectRayResult3D.new()
 
 
 func _init(of: BotBrain) -> void:
@@ -76,10 +78,9 @@ func bounces_back() -> bool:
 	var way := aim()
 	_ray.from = _eye(kart.global_position)
 	_ray.to = _ray.from + way * BOUNCE_BACK
-	var hit := _space().intersect_ray(_ray)
-	if hit.is_empty() or (hit["normal"] as Vector3).dot(-way) <= SQUARE:
+	if not _space().intersect_ray_into(_ray, _hit) or _hit.normal.dot(-way) <= SQUARE:
 		return false
-	return hit["collider"] is Bumper or kart.cannon.current_stats().bounces > 0
+	return _hit.collider is Bumper or kart.cannon.current_stats().bounces > 0
 
 
 ## At the pace the bot thinks: the way, off its aim by no more than [constant BANK_FAN], a shot
@@ -142,13 +143,12 @@ func think_cover(threat: Kart) -> Vector3:
 func _banks(from: Vector3, way: Vector3, mark: Vector3, reach: float, walls := true) -> bool:
 	_ray.from = from
 	_ray.to = from + way * reach
-	var hit := _space().intersect_ray(_ray)
-	if hit.is_empty() or hit["collider"] is Crate:
+	if not _space().intersect_ray_into(_ray, _hit) or _hit.collider is Crate:
 		return false
-	if not walls and not (hit["collider"] is Bumper):
+	if not walls and not (_hit.collider is Bumper):
 		return false
-	var at: Vector3 = hit["position"]
-	var normal: Vector3 = hit["normal"]
+	var at := _hit.position
+	var normal := _hit.normal
 	normal = Vector3(normal.x, 0.0, normal.z).normalized()
 	var off := way.bounce(normal)
 	var along := (mark - at).dot(off)
@@ -158,7 +158,7 @@ func _banks(from: Vector3, way: Vector3, mark: Vector3, reach: float, walls := t
 		return false
 	_ray.from = at + normal * 0.05
 	_ray.to = at + off * along
-	return _space().intersect_ray(_ray).is_empty()
+	return not _space().intersect_ray_into(_ray, _hit)
 
 
 ## The nearest open place within [constant COVER_RANGE] no nearer the threat at [param threat_at]
@@ -206,7 +206,7 @@ func _hidden(eye: Vector3, at: Vector3) -> bool:
 	for offset: Vector3 in [Vector3.ZERO, side, -side]:
 		_ray.from = eye
 		_ray.to = at + offset
-		if _space().intersect_ray(_ray).is_empty():
+		if not _space().intersect_ray_into(_ray, _hit):
 			return false
 	return true
 

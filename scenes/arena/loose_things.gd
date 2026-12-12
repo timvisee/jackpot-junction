@@ -13,6 +13,9 @@ class_name LooseThings
 ## What the room does to them is the host's alone, as everything else a match's floor holds is,
 ## GAME.md 10.3: where each one is goes to the clients in the snapshot, see [MatchSnapshot].
 
+## How far along its motion the last thing slid went, filled in place, see [method slid].
+static var _fit := PhysicsCastMotionResult3D.new()
+
 
 ## How fast everything that moves loose things moves [param loose] where it lies, flat.
 static func pull_at(loose: Node3D) -> Vector3:
@@ -37,8 +40,8 @@ static func slid(loose: Node3D, radius: float, motion: Vector3) -> Vector3:
 	probe.transform = Transform3D(Basis(), Vector3(at.x, radius + 0.05, at.z))
 	probe.motion = Vector3(motion.x, 0.0, motion.z)
 	probe.collision_mask = Layers.WORLD
-	var fit := loose.get_world_3d().direct_space_state.cast_motion(probe)
-	return at + probe.motion * fit[0]
+	loose.get_world_3d().direct_space_state.cast_motion_into(probe, _fit)
+	return at + probe.motion * _fit.safe_fraction
 
 
 ## The match [param node] is part of, or null.

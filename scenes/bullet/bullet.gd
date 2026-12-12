@@ -79,6 +79,10 @@ const STICKY_WARN_RANGE := 2.6
 ## The ray every shot looks along to see whether a target is in the open, set up once and pointed
 ## again each time, as each bullet's own [member _ray] is.
 static var _sight := PhysicsRayQueryParameters3D.new()
+## What the last of every shot's rays met, filled in place rather than handed back as a new
+## Dictionary each time; read at once, before anything can ask the space again. Public for the
+## lob-motion script, see [constant LOB_MOTION_SCRIPT].
+static var ray_hit := PhysicsIntersectRayResult3D.new()
 ## The blast, drawing and lob-motion scripts, loaded once at runtime rather than preloaded, see
 ## [constant BLAST_SCRIPT], [constant BULLET_ART_SCRIPT] and [constant LOB_MOTION_SCRIPT].
 static var _blast: GDScript
@@ -159,6 +163,8 @@ var _armed_left := 0.0
 var _spawn_checked := false
 var _shape := SphereShape3D.new()
 var _shape_query := PhysicsShapeQueryParameters3D.new()
+## What [member _shape_query] last overlapped, four things at most.
+var _overlaps := PhysicsIntersectShapeResult3D.new()
 ## The ray a bullet moves along each tick, set up once and pointed again each time: a query made
 ## new for every bullet on every tick is thousands of them a second in a busy match.
 var _ray := PhysicsRayQueryParameters3D.new()
@@ -248,6 +254,7 @@ func _ready() -> void:
 	add_to_group(&"bullets")
 	_shape.radius = radius
 	_shape_query.shape = _shape
+	_overlaps.max_intersections = 4
 	_shape_query.collision_mask = Layers.KART | Layers.TURRET
 	_ray.collision_mask = Layers.WORLD | Layers.KART | Layers.TURRET | Layers.BOMB | Layers.BALL
 	_build_visuals()
@@ -436,7 +443,7 @@ static func in_the_open(space: PhysicsDirectSpaceState3D, from: Vector3, target:
 	var body := target as CollisionObject3D
 	# The target itself is on the wall layer when it is a box, a bomb or a shooting target.
 	_sight.exclude = [body.get_rid()] if body != null else []
-	return space.intersect_ray(_sight).is_empty()
+	return not space.intersect_ray_into(_sight, ray_hit)
 
 
 func _move(delta: float) -> void:
@@ -446,17 +453,16 @@ func _move(delta: float) -> void:
 	var space := get_world_3d().direct_space_state
 	_ray.from = from
 	_ray.to = to
-	var hit := space.intersect_ray(_ray)
-	if hit.is_empty():
+	if not space.intersect_ray_into(_ray, ray_hit):
 		global_position = to
 		_hit_overlapping_targets(space)
 		return
-	var collider: Object = hit["collider"]
+	var collider := ray_hit.collider
 	if collider is Crate or collider.has_method("take_hit"):
 		if not _resolve_hit(collider):
 			global_position = to
 		return
-	_bounce(hit["position"], hit["normal"], collider is Bumper)
+	_bounce(ray_hit.position, ray_hit.normal, collider is Bumper)
 
 
 ## Acts on [param collider] -- a crate, kart, turret or bomb -- the shot reached, GAME.md 5.3.
@@ -799,10 +805,9 @@ func _check_spawn_path() -> void:
 		global_position,
 		Layers.WORLD | Layers.KART | Layers.TURRET | Layers.BOMB | Layers.BALL
 	)
-	var hit := space.intersect_ray(ray)
-	if hit.is_empty():
+	if not space.intersect_ray_into(ray, ray_hit):
 		return
-	var collider: Object = hit["collider"]
+	var collider := ray_hit.collider
 	if collider is Crate:
 		(collider as Crate).hit(owner_slot)
 	elif collider.has_method("take_hit") and collider.get("slot") != owner_slot:
@@ -871,10 +876,11 @@ func _pierce_wall(point: Vector3) -> bool:
 		Vector3(point.x, HEIGHT, point.z) + dir * SKIN,
 		Layers.WORLD
 	)
-	var hit := space.intersect_ray(ray)
-	if hit.is_empty():
+	if not space.intersect_ray_into(ray, ray_hit):
 		return false
-	global_position = Vector3(hit["position"].x, HEIGHT, hit["position"].z) + dir * (radius + SKIN)
+	global_position = (
+		Vector3(ray_hit.position.x, HEIGHT, ray_hit.position.z) + dir * (radius + SKIN)
+	)
 	return true
 
 
@@ -887,11 +893,9 @@ func _rail_tracer() -> void:
 	dir = dir.normalized()
 	var to := global_position + dir * RAIL_TRACER_RANGE
 	var space := get_world_3d().direct_space_state
-	var hit := space.intersect_ray(
-		PhysicsRayQueryParameters3D.create(global_position, to, Layers.WORLD)
-	)
-	if not hit.is_empty():
-		to = Vector3(hit["position"].x, HEIGHT, hit["position"].z)
+	var way := PhysicsRayQueryParameters3D.create(global_position, to, Layers.WORLD)
+	if space.intersect_ray_into(way, ray_hit):
+		to = Vector3(ray_hit.position.x, HEIGHT, ray_hit.position.z)
 	Events.tracer.emit(global_position, to, color)
 
 
@@ -914,8 +918,9 @@ func _kick_counts() -> bool:
 ## Catches targets the ray passed next to, within the bullet's radius.
 func _hit_overlapping_targets(space: PhysicsDirectSpaceState3D) -> void:
 	_shape_query.transform = Transform3D(Basis.IDENTITY, global_position)
-	for result: Dictionary in space.intersect_shape(_shape_query, 4):
-		var collider: Object = result["collider"]
+	space.intersect_shape_into(_shape_query, _overlaps)
+	for i: int in _overlaps.get_intersection_count():
+		var collider := _overlaps.get_collider(i)
 		if collider.has_method("take_hit") and _resolve_hit(collider):
 			return
 

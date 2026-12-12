@@ -107,6 +107,8 @@ var slots := BotSlots.new()
 ## The last word on its driving, which keeps it out of the holes, see [BotPits].
 var pits := BotPits.new(self)
 
+## What the last line of sight met, filled in place, see [method has_line_of_sight].
+var _sight := PhysicsIntersectRayResult3D.new()
 var _decision_left := 0.0
 var _dodge_left := 0.0
 var _dodge_steer := 0.0
@@ -592,7 +594,7 @@ func has_line_of_sight(point: Vector3) -> bool:
 	var from := kart.global_position + Vector3(0.0, BULLET_HEIGHT, 0.0)
 	var to := Vector3(point.x, BULLET_HEIGHT, point.z)
 	var ray := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD)
-	return space.intersect_ray(ray).is_empty()
+	return not space.intersect_ray_into(ray, _sight)
 
 
 func _clamp_to_arena(point: Vector3) -> Vector3:

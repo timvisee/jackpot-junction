@@ -73,9 +73,12 @@ var _halo_left := 0.0
 var _halo_color := NEUTRAL
 ## The question [method would_take] asks the physics, made once and pointed again each time.
 var _query := PhysicsShapeQueryParameters3D.new()
+## What [member _query] last overlapped, filled in place, sixteen things at most.
+var _found := PhysicsIntersectShapeResult3D.new()
 
 
 func _ready() -> void:
+	_found.max_intersections = 16
 	collision_layer = Layers.TRIGGER
 	collision_mask = Layers.KART | Layers.PROTECTED
 	var shape := CollisionShape3D.new()
@@ -174,8 +177,9 @@ func would_take(body: CollisionShape3D, where: Transform3D) -> bool:
 	_query.collide_with_areas = true
 	_query.collide_with_bodies = false
 	_query.collision_mask = Layers.TRIGGER
-	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(_query, 16):
-		if hit["collider"] == self:
+	get_world_3d().direct_space_state.intersect_shape_into(_query, _found)
+	for i: int in _found.get_intersection_count():
+		if _found.get_collider(i) == self:
 			return true
 	return false
 

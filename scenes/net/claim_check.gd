@@ -24,6 +24,8 @@ const WALL_HEIGHT := 0.5
 
 ## The one ray every claim's way is looked along, see [method through_wall].
 static var _way: PhysicsRayQueryParameters3D
+## What [member _way] met, filled in place.
+static var _wall := PhysicsIntersectRayResult3D.new()
 
 
 ## Whether [param claim] is a kart's state at all, the way [method KartPrediction.capture] puts it:
@@ -80,7 +82,7 @@ static func through_wall(on: Kart, from: Vector3, to: Vector3) -> bool:
 		_way.collision_mask = Layers.WORLD
 	_way.from = Vector3(from.x, from.y + WALL_HEIGHT, from.z)
 	_way.to = Vector3(to.x, from.y + WALL_HEIGHT, to.z)
-	return not on.get_world_3d().direct_space_state.intersect_ray(_way).is_empty()
+	return on.get_world_3d().direct_space_state.intersect_ray_into(_way, _wall)
 
 
 ## What the host made of the tick itself, before the client's word is laid over it.

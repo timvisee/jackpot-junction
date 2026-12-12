@@ -64,14 +64,13 @@ static func _tick(bullet: Bullet, delta: float) -> void:
 	# A wall or target in the flat path, cast at the shot's height so the floor is not read as one.
 	bullet._ray.from = from
 	bullet._ray.to = Vector3(to.x, from.y, to.z)
-	var hit := space.intersect_ray(bullet._ray)
-	if not hit.is_empty():
-		var collider: Object = hit["collider"]
+	if space.intersect_ray_into(bullet._ray, Bullet.ray_hit):
+		var collider := Bullet.ray_hit.collider
 		if collider is Crate or collider.has_method("take_hit"):
 			if bullet._resolve_hit(collider):
 				return
 		else:
-			_off_wall(bullet, hit["position"], hit["normal"], from.y)
+			_off_wall(bullet, Bullet.ray_hit.position, Bullet.ray_hit.normal, from.y)
 			return
 	if to.y <= Bullet.GRENADE_REST_Y:
 		to.y = Bullet.GRENADE_REST_Y
