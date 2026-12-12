@@ -34,7 +34,9 @@ func test_a_linux_build_lists_what_it_carries() -> void:
 		"Wayland core protocol",
 	]:
 		assert_bool(names.has(name)).override_failure_message("%s is missing" % name).is_true()
-	for name: String in ["D3D12 Memory Allocator", "ANGLE", "metal-cpp", "Swappy", "libjingle"]:
+	for name: String in [
+		"D3D12 Memory Allocator", "ANGLE", "metal-cpp", "OffsetAllocator", "Swappy"
+	]:
 		assert_bool(names.has(name)).override_failure_message("%s is listed" % name).is_false()
 
 
@@ -44,12 +46,12 @@ func test_other_platforms_list_their_own() -> void:
 		assert_bool(windows.has(name)).is_true()
 	assert_bool(windows.has("Wayland core protocol")).is_false()
 	var android := _names("Android")
-	for name: String in ["Swappy", "libjingle", "ProcessPhoenix"]:
+	for name: String in ["Swappy", "libjingle", "ProcessPhoenix", "AccessKit"]:
 		assert_bool(android.has(name)).is_true()
-	for name: String in ["SDL", "AccessKit", "Wayland core protocol"]:
+	for name: String in ["SDL", "OffsetAllocator", "Wayland core protocol"]:
 		assert_bool(android.has(name)).is_false()
 	var mac := _names("macOS")
-	for name: String in ["metal-cpp", "SPIRV-Cross", "ANGLE"]:
+	for name: String in ["metal-cpp", "SPIRV-Cross", "OffsetAllocator", "ANGLE"]:
 		assert_bool(mac.has(name)).is_true()
 
 

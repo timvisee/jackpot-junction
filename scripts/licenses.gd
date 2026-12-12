@@ -14,7 +14,7 @@ extends RefCounted
 
 ## Prints the notices and quits, in the game and in a dedicated server, see boot.gd.
 const FLAG := "--licenses"
-## The pieces of Godot that are in no build of a game, by name, each with why: Godot 4.7.2's build
+## The pieces of Godot that are in no build of a game, by name, each with why: Godot 4.8's build
 ## files leave them out of export templates. A test holds each name to the engine's list, so an
 ## upgrade that renames or drops one says so. NO_TRANSLATE: the engine's names and notes for us.
 const NOT_SHIPPED := {
@@ -34,10 +34,10 @@ const NOT_SHIPPED := {
 	"Vazirmatn font": "the editor's, built by editor/themes",
 }
 ## The pieces of Godot that only some platforms' builds carry, by name, with the names
-## [method OS.get_name] gives those platforms, as Godot 4.7.2's platform build files have them.
+## [method OS.get_name] gives those platforms, as Godot 4.8's platform build files have them.
 ## NO_TRANSLATE: names.
 const PLATFORMS := {
-	"AccessKit": ["Windows", "macOS", "Linux"],
+	"AccessKit": ["Windows", "macOS", "Linux", "Android", "iOS"],
 	"SDL": ["Windows", "macOS", "Linux", "iOS", "visionOS"],
 	"hidapi": ["Windows", "macOS", "Linux", "iOS", "visionOS"],
 	"ANGLE": ["Windows", "macOS"],
@@ -47,6 +47,7 @@ const PLATFORMS := {
 	"mingw-std-threads": ["Windows"],
 	"metal-cpp": ["macOS", "iOS", "visionOS"],
 	"SPIRV-Cross": ["macOS", "iOS", "visionOS"],
+	"OffsetAllocator": ["macOS", "iOS", "visionOS"],
 	"The Android Open Source Project": ["Android"],
 	"ProcessPhoenix": ["Android"],
 	"Swappy": ["Android"],
