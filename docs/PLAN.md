@@ -3788,7 +3788,7 @@ Asked on 2026-10-15 with a default each. Answered the same day: the defaults, wi
 ### Decisions fixed for implementation
 
 - **The addon.** `tools/steam_addon`, run by `make steam-addon`, downloads GodotSteam's
-  `godotsteam-4.23.1-gdextension-plugin-4.4.zip.tar.xz` from its Codeberg release, checks its
+  `godotsteam-4.24-gdextension-plugin-4.4.zip` from its Codeberg release, checks its
   SHA-256, and unpacks `linux64`, `linuxarm64`, `win64`, `osx` and `license.md` into
   `addons/godotsteam/`, with a `godotsteam.gdextension` listing only those; `.gitignore` takes the
   folder. It never runs by itself: `ci.yml` and `release.yml` never fetch it.

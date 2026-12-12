@@ -11235,7 +11235,7 @@ PLAN.md M19. Its store page, app 5652730, is https://store.steampowered.com/app/
 #### Two builds from one project
 
 Steam is reached through GodotSteam, a GDExtension under the MIT license, pinned to one version
-(4.23.1, Steamworks SDK 1.65): a library per platform beside Valve's `steam_api`, loaded by
+(4.24, Steamworks SDK 1.65): a library per platform beside Valve's `steam_api`, loaded by
 Godot's own export templates, so no engine of our own is built. It is not in the repository.
 `make steam-addon` fetches the pinned release, checks it against its checksum, and unpacks only
 what the Steam builds use into `addons/godotsteam/`, which git ignores: Windows x86_64, Linux
