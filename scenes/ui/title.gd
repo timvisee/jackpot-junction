@@ -343,7 +343,7 @@ func _advertise(ad: SchoolAd, button: Button) -> void:
 	_ad = ad
 	_ad_button = button
 	add_child(_ad)
-	_ad.chosen.connect(func() -> void: button.pressed.emit())
+	_ad.chosen.connect(button.press)
 	resized.connect(_place_ad)
 	button.item_rect_changed.connect(_place_ad)
 	_ad.resized.connect(_place_ad)

@@ -78,7 +78,7 @@ func turn(event: InputEvent) -> bool:
 		arrow = on if pressed == ON_KEY else arrow
 	if arrow == null or arrow.disabled:
 		return false
-	arrow.pressed.emit()
+	arrow.press()
 	return true
 
 

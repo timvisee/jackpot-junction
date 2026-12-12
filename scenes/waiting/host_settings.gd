@@ -462,7 +462,7 @@ func _next_preset(step := 1) -> void:
 	var next := bar.along(step)
 	if next.disabled:
 		return
-	next.pressed.emit()
+	next.press()
 	# Custom lights by itself only once the rows match no preset; gone round to, it is lit at once,
 	# so the next press goes on to the first.
 	if next == bar.button(-1):
@@ -476,7 +476,7 @@ func _switch_mode(grand_prix: bool) -> void:
 	var picker := options.mode_picker
 	if picker.locked or picker.grand_prix == grand_prix:
 		return
-	picker.button(grand_prix).pressed.emit()
+	picker.button(grand_prix).press()
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused == null or not focused.is_visible_in_tree():
 		picker.button(grand_prix).grab_focus()

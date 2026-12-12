@@ -719,7 +719,7 @@ func _input(event: InputEvent) -> void:
 		if _settled and _tag_up and focused != null and _tag.is_ancestor_of(focused):
 			# Press the go button the cursor is on, so a pad's A continues as a click or a key does:
 			# the tour swallows the pad's buttons below, so a focused button never hears it itself.
-			focused.pressed.emit()
+			focused.press()
 		else:
 			_on()
 		return

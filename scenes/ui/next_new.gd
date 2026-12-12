@@ -134,5 +134,5 @@ func show_bind(keyboard: bool, shown: bool) -> void:
 func heard(event: InputEvent) -> bool:
 	if not visible or not event.is_action_pressed(ACTION):
 		return false
-	button.pressed.emit()
+	button.press()
 	return true

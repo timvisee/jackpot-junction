@@ -168,8 +168,8 @@ func _tap(at: Vector2) -> void:
 	picked.grab_focus()
 	# A button tapped is pressed, as a click would press it.
 	var button := picked as BaseButton
-	if button != null and not button.disabled:
-		button.pressed.emit()
+	if button != null:
+		button.press()
 
 
 ## Whether the list goes across rather than up and down: one that cannot scroll up and down.

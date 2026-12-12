@@ -69,4 +69,4 @@ func _process(delta: float) -> void:
 	if turning:
 		screen.turn_to(1)
 	else:
-		way.pressed.emit()
+		way.press()
